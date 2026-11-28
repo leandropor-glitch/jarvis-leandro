@@ -994,7 +994,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <script src="base/iris-sons.js?v=20261127leda"></script>
 <script src="base/iris.js?v=20261127leda"></script>
 <script src="base/esqueci-senha.js?v=20261127leda"></script>
-<script src="base/onboarding-ui.js?v=20261127leda"></script><script src="base/liveavatar-contract.js?v=20261127leda"></script><script src="base/house-display-adapter.js?v=20261127leda"></script><script src="duo-house-v2.js?v=20261127-v2"></script><script src="base/onboarding-contexto.js?v=20261127leda"></script><script src="base/contexto-adapter.js?v=20261127leda"></script>
+<script src="base/onboarding-ui.js?v=20261127leda"></script><script src="base/liveavatar-contract.js?v=20261127leda"></script><script src="base/house-display-adapter.js?v=20261127leda"></script><script src="duo-house-v2.js?v=20261128-edit1"></script><script src="base/onboarding-contexto.js?v=20261127leda"></script><script src="base/contexto-adapter.js?v=20261127leda"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1489,13 +1489,13 @@ function isSceneTile(t){ return !!t && /\b(?:ativar|acionar)\s+(?:a\s+)?cena\b/i
 function roomForTile(t){const r=roomForTileBase(t);return salas.ocultas.includes(r)?(roomConfig.semComodo||'Outros'):r;}
 function roomForTileBase(t){if(t&&t.s)return t.s;const r0=roomForTileAuto(t);return salas.renomes[r0]||r0;}
 function roomForTileAuto(t){const phrase=String(t&&t.f||''),match=phrase.match(/\b(?:ativar|acionar)\s+(?:a\s+)?cena\s+(.+)/i),name=(match&&match[1]||t&&t.n||'').trim(),fixed=roomConfig.fixos&&(roomConfig.fixos[name+'|CENA']||roomConfig.fixos[name]);if(fixed)return fixed;const n=normRoom(name);for(const c of roomConfig.comodos||[])if((c.palavras||[]).some(p=>{const q=normRoom(p);return q.length<=3?n.split(/[^a-z0-9]+/).includes(q):n.includes(q)}))return c.nome;return roomConfig.semComodo||'Outros';}
-function listaSalas(){const sem=roomConfig.semComodo||'Outros',base=[...(roomConfig.ordemTela||[]),...(roomConfig.comodos||[]).map(c=>c.nome)].map(c=>salas.renomes[c]||c);return [...new Set([...base,...salas.extras,...tiles.filter(t=>t.s&&!coTile(t)).map(t=>t.s),salas.renomes[sem]||sem])].filter(c=>!salas.ocultas.includes(c));} /* 13/11/2026: ambientes na ordem em que foram criados; Outros sempre por último */
-function renderRoomTabs(){const counts=new Set([...tiles.filter(t=>t&&t.n&&!coTile(t)).map(roomForTile),...tiles.filter(t=>t.s&&!coTile(t)).map(t=>t.s)]),order=[...(tiles.some(t=>t.fav&&!coTile(t))?['Favoritos']:[]),...listaSalas().filter(c=>counts.has(c)||salas.extras.includes(c)||editMode)];if(!order.includes(roomActive))roomActive=order[0]||'';const bts=order.map(c=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',c===roomActive?'true':'false');b.textContent=c;b.onclick=()=>{if(editMode&&roomActive===c&&c!=='Favoritos'){abrirSala(c);return;}roomActive=c;try{localStorage.setItem(roomStoreKey,c)}catch(e){}renderMatrix()};return b;});if(editMode){const a=document.createElement('button');a.type='button';a.className='addSala';a.textContent='+ ambiente';a.onclick=()=>abrirSala('');bts.push(a);}roomBar.replaceChildren(...bts);const sel=document.getElementById('edRoom');if(sel){const v=sel.value;sel.replaceChildren(...[['','automática'],...listaSalas().map(c=>[c,c])].map(([v2,t])=>{const o=document.createElement('option');o.value=v2;o.textContent=t;return o;}));sel.value=v;}}
+function listaSalas(){const sem=roomConfig.semComodo||'Outros',base=[...(roomConfig.ordemTela||[]),...(roomConfig.comodos||[]).map(c=>c.nome)].map(c=>salas.renomes[c]||c);return VinciHouseV2.orderedRooms([...new Set([...base,...salas.extras,...tiles.filter(t=>t.s&&!coTile(t)).map(t=>t.s),salas.renomes[sem]||sem])].filter(c=>!salas.ocultas.includes(c)));} /* 13/11/2026: ambientes na ordem em que foram criados; Outros sempre por último */
+function renderRoomTabs(){const counts=new Set([...tiles.filter(t=>t&&t.n&&!coTile(t)).map(roomForTile),...tiles.filter(t=>t.s&&!coTile(t)).map(t=>t.s)]),order=[...(tiles.some(t=>t.fav&&!coTile(t))?['Favoritos']:[]),...listaSalas().filter(c=>counts.has(c)||salas.extras.includes(c)||editMode)];if(!order.includes(roomActive))roomActive=order[0]||'';const bts=order.map(c=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',c===roomActive?'true':'false');b.textContent=c;b.dataset.houseRoom=c;b.onclick=()=>{if(editMode&&roomActive===c&&c!=='Favoritos'){abrirSala(c);return;}roomActive=c;try{localStorage.setItem(roomStoreKey,c)}catch(e){}renderMatrix()};return b;});if(editMode){const a=document.createElement('button');a.type='button';a.className='addSala';a.textContent='+ ambiente';a.onclick=()=>abrirSala('');bts.push(a);}roomBar.replaceChildren(...bts);const sel=document.getElementById('edRoom');if(sel){const v=sel.value;sel.replaceChildren(...[['','automática'],...listaSalas().map(c=>[c,c])].map(([v2,t])=>{const o=document.createElement('option');o.value=v2;o.textContent=t;return o;}));sel.value=v;}}
 /* editor de salas (09/11/2026): no modo editar, toque na sala selecionada para renomear ou excluir; "+ sala" cria uma nova */
 let salaEditando=null;
 function abrirSala(nome){salaEditando=nome;const ed=document.getElementById('roomEditor');document.getElementById('rmName').value=nome;{const sel=document.getElementById('rmPav'),pv=salas.pavimentos||[];sel.innerHTML='<option value="">sem pavimento</option>'+pv.map(p=>`<option>${esc(p)}</option>`).join('');sel.value=(salas.pavDe||{})[nome]||pavAtivo||'';sel.parentElement.hidden=!pv.length;}document.getElementById('rmDel').hidden=!nome;ed.hidden=false;document.getElementById('rmName').focus();}
 function fecharSala(){document.getElementById('roomEditor').hidden=true;salaEditando=null;}
-function renomearSala(velho,novo){if(salas.extras.includes(velho))salas.extras=salas.extras.map(c=>c===velho?novo:c);else{let orig=Object.keys(salas.renomes).find(k=>salas.renomes[k]===velho)||velho;salas.renomes[orig]=novo;}tiles.forEach(t=>{if(t.s===velho)t.s=novo;});}
+function renomearSala(velho,novo){VinciHouseV2.renameRoom(velho,novo);if(salas.extras.includes(velho))salas.extras=salas.extras.map(c=>c===velho?novo:c);else{let orig=Object.keys(salas.renomes).find(k=>salas.renomes[k]===velho)||velho;salas.renomes[orig]=novo;}tiles.forEach(t=>{if(t.s===velho)t.s=novo;});}
 function salvarSala(){const novo=document.getElementById('rmName').value.trim().slice(0,22);if(!novo)return;const velho=salaEditando;salas.pavDe=salas.pavDe||{};{const pv=document.getElementById('rmPav').value;if(velho&&velho!==novo)delete salas.pavDe[velho];if(pv)salas.pavDe[novo]=pv;else delete salas.pavDe[novo];}salas.ocultas=salas.ocultas.filter(c=>c!==novo);if(!velho){if(!salas.extras.includes(novo))salas.extras.push(novo);}else if(velho!==novo)renomearSala(velho,novo);roomActive=novo;try{localStorage.setItem(roomStoreKey,novo)}catch(e){}saveSalas();saveTiles();fecharSala();renderMatrix();}
 function excluirSala(){const c=salaEditando;if(!c)return;if(salas.extras.includes(c))salas.extras=salas.extras.filter(x=>x!==c);else salas.ocultas.push(c);tiles.forEach(t=>{if(t.s===c||roomForTile(t)===c)t.s=roomConfig.semComodo||'Sem ambiente';});saveSalas();saveTiles();fecharSala();renderMatrix();}
 try{localStorage.removeItem('leda.tab')}catch(e){}document.getElementById('hud').dataset.tab='home';scrollTo(0,0);
@@ -1554,12 +1554,12 @@ function renderPavimentos(){
   bar.hidden = !naSala || (!pavs.length && !editMode);
   if(bar.hidden) return;
   if(pavAtivo && !pavs.includes(pavAtivo)) pavAtivo = '';
-  const bts = [['', 'Todos'], ...pavs.map(p=>[p, p])].map(([v, t])=>{ const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-selected', v === pavAtivo ? 'true' : 'false'); b.onclick = ()=>{ if(editMode && v && v === pavAtivo){ editarPavimento(v); return; } pavAtivo = v; renderMatrix(); }; return b; });
+  const bts = [['', 'Todos'], ...pavs.map(p=>[p, p])].map(([v, t])=>{ const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.houseFloor=v; b.setAttribute('aria-selected', v === pavAtivo ? 'true' : 'false'); b.onclick = ()=>{ if(editMode && v && v === pavAtivo){ editarPavimento(v); return; } pavAtivo = v; renderMatrix(); }; return b; });
   if(editMode){ const a = document.createElement('button'); a.type = 'button'; a.className = 'addPav'; a.textContent = '+ pavimento'; a.onclick = ()=> editarPavimento(''); bts.push(a); }
   bar.replaceChildren(...bts);
 }
 function editarPavimento(nome){
-  const novo = (prompt(nome ? 'Nome do pavimento (apague tudo para excluir):' : 'Nome do novo pavimento (ex.: Térreo, 1º andar):', nome) || '').trim().slice(0,22);
+  const resposta=prompt(nome ? 'Nome do pavimento (apague tudo para excluir):' : 'Nome do novo pavimento (ex.: Térreo, 1º andar):', nome); if(resposta===null)return; const novo=resposta.trim().slice(0,22);
   salas.pavimentos = salas.pavimentos || []; salas.pavDe = salas.pavDe || {};
   if(nome && !novo){ salas.pavimentos = salas.pavimentos.filter(p=>p !== nome); Object.keys(salas.pavDe).forEach(k=>{ if(salas.pavDe[k] === nome) delete salas.pavDe[k]; }); pavAtivo = ''; }
   else if(nome && novo && novo !== nome){ salas.pavimentos = salas.pavimentos.map(p=> p === nome ? novo : p); Object.keys(salas.pavDe).forEach(k=>{ if(salas.pavDe[k] === nome) salas.pavDe[k] = novo; }); pavAtivo = novo; }
@@ -1649,13 +1649,13 @@ gridEl.addEventListener('click', (e)=>{
 let pressTimer = null;
 gridEl.addEventListener('pointerdown', (e)=>{ const b = e.target.closest('.tile'); if(!b || b.dataset.add === '1') return; clearTimeout(pressTimer); pressTimer = setTimeout(()=>{ pressTimer = null; openEditor(Number(b.dataset.i), true); }, 650); });
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>gridEl.addEventListener(ev, ()=>{ clearTimeout(pressTimer); }));
-function setEdit(on){ editMode = on; matrixEl.dataset.edit = on ? '1' : '0'; editBtn.dataset.on = on ? '1' : '0'; editBtn.textContent = on ? 'pronto' : 'editar'; if(!on){ closeEditor(); fecharSala(); } renderMatrix(); }
+function setEdit(on){ editMode = on; matrixEl.dataset.edit = on ? '1' : '0'; editBtn.dataset.on = on ? '1' : '0'; editBtn.textContent = on ? 'Concluir' : 'Editar'; if(!on){ closeEditor(); fecharSala(); } renderMatrix(); }
 editBtn.addEventListener('click', ()=>setEdit(!editMode));
 document.getElementById('rmSave').addEventListener('click', salvarSala);
 document.getElementById('rmDel').addEventListener('click', excluirSala);
 document.getElementById('rmCancel').addEventListener('click', fecharSala);
 function openEditor(i, temp){
-  editing = i; if(temp && !editMode){ matrixEl.dataset.edit = '1'; }
+  editing = i; if(temp && !editMode){ setEdit(true); }
   edName.value = tiles[i].n || ''; edName.dataset.auto = '1'; edPhrase.value = tiles[i].f || ''; edPhrase2.value = tiles[i].f2 || ''; { const tp = tipoDoTile(tiles[i]); document.getElementById('edTipo').value = tp; edPreencherAlvos(tp, alvoDoTile(tiles[i], tp)); } renderRoomTabs(); document.getElementById('edRoom').value = tiles[i].s || ''; document.getElementById('edRc').value = tiles[i].rc || ''; document.getElementById('edFav').checked = !!tiles[i].fav;
   editorEl.hidden = false; edName.focus();
   editorEl.scrollIntoView({ block:'nearest', behavior:'smooth' });
@@ -1702,7 +1702,7 @@ function moverBotao(de, para){
 }
 (function(){
   let arr = null, semClique = false;
-  gridEl.addEventListener('pointerdown', (e)=>{ if(!editMode || hud.dataset.tab !== 'dashboard') return; const b = e.target.closest('.tile'); if(!b) return; arr = { b, i:Number(b.dataset.i), x:e.clientX, y:e.clientY, id:e.pointerId, on:false, alvo:null }; });
+  gridEl.addEventListener('pointerdown', (e)=>{ if(window.VinciHouseEditor || !editMode || hud.dataset.tab !== 'dashboard') return; const b = e.target.closest('.tile'); if(!b) return; arr = { b, i:Number(b.dataset.i), x:e.clientX, y:e.clientY, id:e.pointerId, on:false, alvo:null }; });
   gridEl.addEventListener('pointermove', (e)=>{
     if(!arr || e.pointerId !== arr.id) return;
     const dx = e.clientX - arr.x, dy = e.clientY - arr.y;
@@ -2509,7 +2509,7 @@ class GeminiLive {
       this.ws.onmessage = async (ev)=>{
         const data = typeof ev.data === 'string' ? ev.data : await ev.data.text();
         let m; try{ m = JSON.parse(data); }catch(e){ return; }
-        if(m.setupComplete && !setupDone){ setupDone=true; await this.startAudio(); ok(); return; }
+        if(m.setupComplete && !setupDone){ setupDone=true; try{ await this.startAudio(); if(!this.closed) ok(); else fail(new Error('Conversa encerrada durante a abertura do microfone.')); }catch(e){ fail(e); } return; }
         if(m.toolCall) this.handleToolCall(m.toolCall);
         const sc = m.serverContent;
         if(sc){
@@ -2555,7 +2555,7 @@ class GeminiLive {
     this.ouvido=''; this.decisao=null; this.liberado=false;
     if(!this.sources.length) this.abrirMic();
   }
-  abrirMic(){ setTimeout(()=>{ if(!this.sources.length && !this.pensando) this.mudo = false; }, this.ecoRosto ? 1500 : 350); }   // voz pelo rosto chega atrasada: espera ela acabar
+  abrirMic(){ setTimeout(()=>{ if(!this.closed && !this.sources.length && !this.pensando){ this.mudo = false; this.retomarEntrada(); } }, this.ecoRosto ? 1500 : 350); }   // voz pelo rosto chega atrasada: espera ela acabar
   sayText(texto){
     if(!this.ws || this.ws.readyState!==1) return;
     this.liberado = true;
@@ -2603,14 +2603,17 @@ class GeminiLive {
     this.playhead = this.outCtx.currentTime;
     this.inCtx = (window.__felyxIn && window.__felyxIn.state !== 'closed') ? window.__felyxIn : new (window.AudioContext||window.webkitAudioContext)();
     try{ if(this.inCtx.state === 'suspended') await this.inCtx.resume(); }catch(e){}
-    const src = this.inCtx.createMediaStreamSource(this.micStream);
+    const src = this.inputSource = this.inCtx.createMediaStreamSource(this.micStream);
     const code = `class Cap extends AudioWorkletProcessor{constructor(){super();this.buf=[];this.n=0;}process(inputs){const ch=inputs[0]&&inputs[0][0];if(!ch)return true;this.buf.push(ch.slice(0));this.n+=ch.length;if(this.n>=2048){const all=new Float32Array(this.n);let o=0;for(const b of this.buf){all.set(b,o);o+=b.length;}this.buf=[];this.n=0;this.port.postMessage(all,[all.buffer]);}return true;}}registerProcessor('cap',Cap);`;
     const url = URL.createObjectURL(new Blob([code], {type:'application/javascript'}));
-    await this.inCtx.audioWorklet.addModule(url);
+    try{ await this.inCtx.audioWorklet.addModule(url); }finally{ URL.revokeObjectURL(url); }
+    if(this.closed) throw new Error('Conversa encerrada durante a abertura do microfone.');
     this.worklet = new AudioWorkletNode(this.inCtx, 'cap');
     const ratio = this.inCtx.sampleRate / 16000;
     this.worklet.port.onmessage = (ev)=>{
+      if(this.closed) return;
       const f = ev.data;
+      this.lastInputAt = Date.now();
       let s2=0; for(let i=0;i<f.length;i+=4) s2+=f[i]*f[i]; this.inLevel = Math.sqrt(s2/(f.length/4));
       if(!this.ws || this.ws.readyState!==1 || !this.micOpen || this.mudo) return;
       const n = Math.floor(f.length/ratio); const pcm = new Int16Array(n);
@@ -2619,12 +2622,22 @@ class GeminiLive {
       this.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(bin), mimeType: 'audio/pcm;rate=16000' } } }));
     };
     src.connect(this.worklet);
+    // Mantém a captura no grafo renderizado, sem reproduzir o próprio microfone.
+    this.inputSink = this.inCtx.createGain(); this.inputSink.gain.value = 0;
+    this.worklet.connect(this.inputSink); this.inputSink.connect(this.inCtx.destination);
+    this.inCtx.onstatechange = ()=>this.retomarEntrada();
     this.onState('listening');
     this.vigiarSom();
     carregarFraseEspera(this.outCtx);   // deixa a frase do plano B pronta
   }
   // o som do aparelho nunca trava em "falando": se o sistema suspender o áudio, retoma na hora; se o relógio do som
   // ficar parado ~4 s com fala na fila, destrava, recria a saída de áudio, volta a ouvir e avisa o Claude em silêncio
+  retomarEntrada(){
+    const c = this.inCtx;
+    if(this.closed || !c || c.state === 'closed' || c.state === 'running' || this.inputResumePending) return;
+    this.inputResumePending = true;
+    Promise.resolve().then(()=>c.resume()).catch(()=>{}).finally(()=>{ this.inputResumePending = false; });
+  }
   vigiarSom(){
     const retomar = ()=>{ const c = this.outCtx; if(!this.closed && c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(()=>{}); };
     try{ this.outCtx.onstatechange = retomar; }catch(e){}
@@ -2632,6 +2645,7 @@ class GeminiLive {
     clearInterval(this.vigiaSom);
     this.vigiaSom = setInterval(()=>{
       if(this.closed){ clearInterval(this.vigiaSom); return; }
+      this.retomarEntrada();
       const c = this.outCtx; if(!c || !this.sources.length){ parado = 0; tAnt = -1; return; }
       retomar();
       parado = (c.currentTime === tAnt) ? parado + 1 : 0; tAnt = c.currentTime;
@@ -2780,6 +2794,10 @@ class GeminiLive {
     if(this.closed) return; this.closed=true;
     clearInterval(this.vigiaSom);
     this.stopPlayback();
+    if(this.inCtx) this.inCtx.onstatechange = null;
+    if(this.worklet) this.worklet.port.onmessage = null;
+    try{ this.inputSource && this.inputSource.disconnect(); }catch(e){}
+    try{ this.inputSink && this.inputSink.disconnect(); }catch(e){}
     try{ this.worklet && this.worklet.disconnect(); }catch(e){}
     try{ this.micStream && this.micStream.getTracks().forEach(t=>t.stop()); }catch(e){}
     try{ this.inCtx && this.inCtx.close(); }catch(e){}
@@ -2845,7 +2863,7 @@ async function start(){
     g.soltar();                    // ...e o cumprimento sai na hora, sincronizado com a boca
     await fimDoCumprimento(g);     // o microfone segue ignorado até a fala acabar (com o rosto, até ele parar de falar)
     if(conv !== g) return;
-    g.micOpen = !g.mutado; statusText.textContent = 'pode falar';
+    g.micOpen = !g.mutado; g.retomarEntrada(); statusText.textContent = 'pode falar';
     setTimeout(()=>{ if(statusText.textContent === 'pode falar') statusText.textContent = ''; }, 4000);
   }catch(e){
     FelyxAvatar.esconder(false);
@@ -2862,7 +2880,7 @@ function stop(){ if(conv){ conv.end(); } }
 // 14/11/2026 (modo live): durante a conversa, tocar no microfone MUTA e DESMUTA (a conversa continua aberta);
 // segurar o botão por 1 segundo encerra a conversa. Fora da conversa, tocar começa.
 let seguraTalk = null, encerrouSegurando = false;
-function mutarConversa(sim){ if(!conv) return; conv.mutado = !!sim; conv.micOpen = !sim; talkBtn.dataset.mudo = sim ? '1' : '0';
+function mutarConversa(sim){ if(!conv) return; conv.mutado = !!sim; conv.micOpen = !sim; if(!sim) conv.retomarEntrada(); talkBtn.dataset.mudo = sim ? '1' : '0';
   talkBtn.title = sim ? 'Microfone mudo (toque para falar, segure para encerrar)' : 'Toque para mutar, segure para encerrar'; statusText.textContent = sim ? 'microfone mudo' : 'pode falar'; }
 talkBtn.addEventListener('pointerdown', ()=>{ encerrouSegurando = false; clearTimeout(seguraTalk); if(conv) seguraTalk = setTimeout(()=>{ encerrouSegurando = true; talkBtn.dataset.mudo = '0'; stop(); }, 1000); });
 ['pointerup','pointercancel'].forEach(ev => talkBtn.addEventListener(ev, ()=> clearTimeout(seguraTalk)));
@@ -3017,5 +3035,15 @@ try{ var l=(window.ledaReceitas&&window.ledaReceitas.lista())||[]; if(l.length){
 <link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
 <link rel="stylesheet" href="duo-layout-v2.css?v=duo-rotulos-inteiros">
 <script src="duo-layout-v2.js?v=20261127-duo2" defer></script>
+<script src="../app-assets/house-editor.js?v=20261128-edit1"></script>
+<script>
+VinciHouseEditor.bind({getTiles:()=>tiles,getRooms:()=>listaSalas(),getSalas:()=>salas,
+ getEdit:()=>editMode,setEdit:on=>setEdit(on),getEditing:()=>editing,
+ reorder:(a,b)=>moverBotao(a,b),render:()=>renderMatrix(),
+ save:()=>{tiles=VinciHouseV2.prepareSave(tiles);const t=JSON.stringify(tiles),s=JSON.stringify(salas);localStorage.setItem(MATRIX_KEY,t);localStorage.setItem(SALAS_KEY,s);if(localStorage.getItem(MATRIX_KEY)!==t||localStorage.getItem(SALAS_KEY)!==s)throw new Error('Falha ao salvar organização');},cancelPress:()=>clearTimeout(pressTimer),
+ setRoom:name=>{roomActive=name;pavAtivo='';localStorage.setItem(roomStoreKey,name);},
+ setFloor:name=>{pavAtivo=name;},roomForTile:t=>roomForTile(t),
+ closeEditors:()=>{closeEditor();fecharSala();},preferences:VinciHouseV2});
+</script>
 </body>
 </html>

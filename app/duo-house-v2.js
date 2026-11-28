@@ -3,7 +3,7 @@
 'use strict';
 const LEGACY=['felyx.matrix.v2','felyx.matrix.on.v2','felyx.salas.v1','felyx.room.active','leda.casaGen','vinci.casaGoogle','felyx.casa'];
 const OWNER='felyx.house.owner.v2', PREFIX='felyx.house.preferences.v2:';
-const empty=()=>({version:2,edits:{},removed:{}});
+const empty=()=>({version:2,edits:{},removed:{},order:[],roomOrder:[]});
 const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
 function category(t){
  if(t&&t.ctl || /^(?:abrir\s+(?:o\s+)?controle)\b/i.test(t&&t.f||''))return 'Controles';
@@ -57,7 +57,8 @@ function mergeImport(incoming,previous,prefs){
  });
  (previous||[]).forEach(t=>{const k=key(t);if(t.n&&!seen.has(k)&&(t.ctl||category(t)==='Controles'||t.houseRemoved)){seen.add(k);result.push((prefs.removed||{})[k]?archived(prefs.removed[k]):{...t});}});
  Object.entries(prefs.removed||{}).forEach(([k,t])=>{if(!seen.has(k)){seen.add(k);result.push(archived(t));}});
- return result;
+ const order=Array.isArray(prefs.order)?prefs.order:[];
+ return result.sort((a,b)=>{const ai=order.indexOf(key(a)),bi=order.indexOf(key(b));return (ai<0?Infinity:ai)-(bi<0?Infinity:bi);});
 }
 let storage,scope,prefs=empty(),bound,filter='Tudo',queued=false;
 function init(s){storage=s||root.localStorage;scope=storage.getItem(OWNER)||'signed-out';prefs=parse(storage.getItem(PREFIX+scope),empty());prefs.edits=prefs.edits||{};prefs.removed=prefs.removed||{};}
@@ -70,8 +71,11 @@ function prepareSave(list){
   if(prefs.removed[k])return archived({...t,...prefs.removed[k]});
   const copy={...t};delete copy.houseRemoved;prefs.edits[k]=copy;return copy;
  });
- Object.entries(prefs.removed).forEach(([k,t])=>{if(!present.has(k))result.push(archived(t));});persist();return result;
+ Object.entries(prefs.removed).forEach(([k,t])=>{if(!present.has(k))result.push(archived(t));});prefs.order=result.filter(t=>t.n).map(key);persist();return result;
 }
+function orderedRooms(names){ensure();const order=prefs.roomOrder||[];return [...names].sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b);return(ai<0?Infinity:ai)-(bi<0?Infinity:bi);});}
+function setRoomOrder(names){ensure();prefs.roomOrder=[...new Set(names)];persist();}
+function renameRoom(oldName,newName){ensure();prefs.roomOrder=(prefs.roomOrder||[]).map(n=>n===oldName?newName:n);persist();}
 function importTiles(incoming,previous){ensure();return mergeImport(incoming,previous,prefs);}
 function resetCurrent(){
  ensure();storage.removeItem(PREFIX+scope);storage.removeItem(PREFIX+scope+':snapshot');prefs=empty();filter='Tudo';return true;
@@ -130,6 +134,6 @@ function bind(options){
  const hud=root.document.getElementById('hud');if(hud)new root.MutationObserver(schedule).observe(hud,{attributes:true,attributeFilter:['data-tab']});
  bound.render();afterRender();
 }
-const api={category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,resetCurrent,setFilter,bind,afterRender,remove,restore};
+const api={orderedRooms,setRoomOrder,renameRoom,category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,resetCurrent,setFilter,bind,afterRender,remove,restore};
 if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciHouseV2=api;
 })(typeof window==='object'?window:null);

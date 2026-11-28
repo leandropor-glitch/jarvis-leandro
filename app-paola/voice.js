@@ -7,7 +7,7 @@
  function activeTab(){return !location.hash||location.hash==='#paola';}
  function stop(message='Toque no microfone para conversar com a Paola.'){
   const s=current;current=null;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Falar com a Paola');button.dataset.state='idle';
-  if(s){s.closed=true;clearTimeout(s.timer);s.abort.abort();s.stream?.getTracks().forEach(t=>t.stop());s.worklet?.disconnect();s.source?.disconnect();s.sources.forEach(source=>{try{source.stop();}catch{}});s.socket?.close();s.audio?.close().catch(()=>{});}
+  if(s){s.closed=true;if(s.audio)s.audio.onstatechange=null;clearTimeout(s.timer);s.abort.abort();s.stream?.getTracks().forEach(t=>t.stop());s.worklet?.disconnect();s.source?.disconnect();s.sources.forEach(source=>{try{source.stop();}catch{}});s.socket?.close();s.audio?.close().catch(()=>{});}
   label(message);
  }
  function play(s,data,mime){
@@ -24,6 +24,10 @@
   try{
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia)throw new Error('unsupported');
    s.audio=new AC();await s.audio.resume();
+   s.audio.onstatechange=()=>{
+    if(s.closed||current!==s||s.audio.state==='running'||s.audio.state==='closed'||s.resuming)return;
+    s.resuming=true;Promise.resolve().then(()=>s.audio.resume()).catch(()=>{}).finally(()=>{s.resuming=false;});
+   };
    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(s.closed){stream.getTracks().forEach(t=>t.stop());return;}s.stream=stream;
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:s.abort.signal});
    if(!response.ok)throw new Error(response.status===401?'session':response.status===429?'limit':'service');

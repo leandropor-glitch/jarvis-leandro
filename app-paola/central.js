@@ -3,6 +3,11 @@ const controls = document.getElementById('paola-house-status');
 const status = document.getElementById('central-status');
 const sessionKey = 'paola.session.v1';
 let token = sessionStorage.getItem(sessionKey) || '';
+let houseOwner = sessionStorage.getItem('paola.house-owner.v1') || '';
+async function ownerKey(phone) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('paola:' + phone));
+  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+}
 
 function showPanel() {
   form.hidden = true;
@@ -48,6 +53,8 @@ form.addEventListener('submit', async event => {
       senha: data.get('senha'), aparelho: 'Paola Web'});
     if (!result.token) throw new Error('A central não devolveu uma sessão.');
     token = result.token;
+    houseOwner = await ownerKey(telefone);
+    sessionStorage.setItem('paola.house-owner.v1', houseOwner);
     sessionStorage.setItem(sessionKey, token);
     showPanel();
     location.hash = 'paola';
@@ -69,28 +76,16 @@ importButton.addEventListener('click', async () => {
   houseList.replaceChildren();
   try {
     const result = await request({acao: 'casa', token});
-    let count = 0;
-    for (const [title, entries] of [['Dispositivos', result.aparelhos], ['Cenas', result.cenas]]) {
-      const names = (Array.isArray(entries) ? entries : [])
-        .map(entry => typeof entry === 'string' ? entry : entry?.nome || entry?.name)
-        .filter(name => typeof name === 'string' && name.trim());
-      if (!names.length) continue;
-      count += names.length;
-      const heading = document.createElement('h3');
-      heading.textContent = title;
-      const list = document.createElement('ul');
-      for (const name of names) {
-        const item = document.createElement('li');
-        item.textContent = name;
-        list.append(item);
-      }
-      houseList.append(heading, list);
-    }
+    const entries = [['Dispositivos', result.aparelhos], ['Cenas', result.cenas], ['Controles', result.controles]];
+    const count = window.PaolaHouseEditor.normalize(entries).length;
+    window.PaolaHouseEditor.mount(houseList, entries, houseOwner);
     houseStatus.textContent = count ? 'Casa encontrada na central VINCI.' : 'A central não retornou cenas ou dispositivos para esta conta.';
   } catch (error) {
     houseStatus.textContent = error.message;
     if (error.expired) {
       sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem('paola.house-owner.v1');
+      houseOwner = '';
       token = '';
       form.hidden = false;
       controls.hidden = true;
@@ -123,3 +118,9 @@ googleButton.addEventListener('click',()=>{
 });
 const googleHouses=document.createElement('button'); googleHouses.type='button';googleHouses.textContent='Ver casas conectadas no Google';googleButton.after(googleHouses);
 googleHouses.addEventListener('click',async()=>{googleHouses.disabled=true;googleResult.textContent='Consultando suas casas no Google…';try{const data=await googleRequest('casas');googleResult.textContent=data.structures.map(h=>h.displayName||h.structureId).join(', ')||'O Google não retornou casas.';}catch(e){googleResult.textContent=e.message;}finally{googleHouses.disabled=false;}});
+
+const dashboardEdit = document.createElement('button');
+dashboardEdit.type = 'button';
+dashboardEdit.textContent = 'Editar organização da casa';
+dashboardEdit.onclick = () => { location.hash = 'ambientes'; const edit = document.getElementById('paola-edit-organization'); if (edit && edit.getAttribute('aria-pressed') !== 'true') edit.click(); else if (!edit) houseStatus.textContent = 'Busque sua casa para organizar ambientes e pavimentos.'; };
+document.querySelector('#dashboard .house-card').append(dashboardEdit);
