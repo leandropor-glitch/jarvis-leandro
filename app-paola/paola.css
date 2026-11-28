@@ -130,3 +130,10 @@ body:not(.signed-out) #paola .paola-portrait {
   font-size: 0.875rem;
   text-underline-offset: 0.16em;
 }
+
+/* 28/11: app controls do not trigger double-tap/focus zoom on iPhone.
+   Manipulation keeps scrolling; the drag handle's touch-action:none stays intact. */
+html, body, button, a, input, select, textarea { touch-action:manipulation; }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+input, select, textarea { font-size:16px; }
+#central-login input { width:100%; min-width:0; font-size:16px; }
