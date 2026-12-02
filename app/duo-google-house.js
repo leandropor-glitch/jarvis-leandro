@@ -1,99 +1,130 @@
-/* Official native Google Home bridge. No credentials are collected by this page. */
+/* Native Google contract: authenticated account + explicit structure, no legacy house fallback. */
 (function(root){
 'use strict';
+const REQUIRED=['status','conectar','desconectar','listar'];
+const message=error=>String(error||'O Google não confirmou a solicitação.').replace(/Google Home/g,'Google');
 function createBridge(host, options={}){
- const pending=new Map(); let sequence=0,generation=0;
+ const pending=new Map();let sequence=0,generation=0,inventory=null;
+ let state={connected:false,verified:false,email:'',structureId:'',house:'',available:available(),checked:false,capable:false,operations:[]};
  const previous=host.felyxGoogleHomeResposta;
+ const owner=()=>options.getOwner?.();
+ const emit=()=>options.onState?.({...state,operations:[...state.operations]});
+ function invalidate(){inventory=null;state={...state,connected:false,verified:false,email:'',structureId:'',house:''};emit();}
+ function cancel(){generation++;invalidate();for(const [id,job] of pending){host.clearTimeout(job.timer);job.reject(Error('A sessão da casa mudou. Tente novamente.'));pending.delete(id);}}
  host.felyxGoogleHomeResposta=function(id,raw){
-  const job=pending.get(String(id));
-  if(!job){if(typeof previous==='function')previous(id,raw);return;}
+  const job=pending.get(String(id));if(!job){if(typeof previous==='function')previous(id,raw);return;}
   pending.delete(String(id));host.clearTimeout(job.timer);
-  if(job.generation!==generation||(options.getOwner&&job.owner!==options.getOwner())){job.reject(Error('A conta do aplicativo mudou. Tente novamente.'));return;}
+  if(job.generation!==generation||job.owner!==owner()){job.reject(Error('A conta do aplicativo mudou. Tente novamente.'));return;}
   try{const value=typeof raw==='string'?JSON.parse(raw):raw;if(!value||typeof value!=='object')throw Error('Resposta Google inválida.');job.resolve(value);}catch(e){job.reject(e);}
  };
- function available(){return !!(host.webkit?.messageHandlers?.felyx?.postMessage || host.FelyxAndroid?.googleHome);}
+ function available(){return !!(host.webkit?.messageHandlers?.felyx?.postMessage||host.FelyxAndroid?.googleHome);}
+ function identity(){return {email:state.email,structureId:state.structureId};}
  function request(op,args={}){
-  if(!available())return Promise.reject(Error('Abra o aplicativo para conectar sua conta Google.'));
+  if(!available())return Promise.reject(Error('A vinculação Google precisa de um aplicativo compatível.'));
   return new Promise((resolve,reject)=>{
-   const id='duo-google-'+Date.now()+'-'+(++sequence);
+   const id='vinci-google-'+Date.now()+'-'+(++sequence);
    const timer=host.setTimeout(()=>{pending.delete(id);reject(Error('O Google não respondeu a tempo. Tente novamente.'));},op==='conectar'?180000:30000);
-   pending.set(id,{resolve,reject,timer,owner:options.getOwner?.(),generation});
+   pending.set(id,{resolve,reject,timer,owner:owner(),generation});
    try{if(host.webkit?.messageHandlers?.felyx?.postMessage)host.webkit.messageHandlers.felyx.postMessage({tipo:'googleHome',id,op,args});else host.FelyxAndroid.googleHome(JSON.stringify({id,op,args}));}
    catch(e){host.clearTimeout(timer);pending.delete(id);reject(e);}
   });
  }
- let state={connected:false,email:'',house:'',available:available(),checked:false,capable:false};
- function invalidate(){state={...state,connected:false,email:'',house:'',structureId:''};options.onState?.({...state});}
- function snapshot(){const g=generation,o=options.getOwner?.();return ()=>{if(g!==generation||o!==options.getOwner?.())throw Error('A sessão da casa mudou. Tente novamente.');};}
+ function snapshot(){const g=generation,o=owner();return ()=>{if(g!==generation||o!==owner())throw Error('A sessão da casa mudou. Tente novamente.');};}
  function update(response,connecting=false){
-  if(response.ok===false){invalidate();throw Error(response.aviso||response.erro||'O Google não confirmou a solicitação.');}
-  state={...state,checked:true,available:response.disponivel!==false,capable:response.houseContractVersion>=2,connected:response.conectado===true,email:typeof response.email==='string'?response.email:'',house:response.casa||'',structureId:response.structureId||''};
+  if(response.ok!==true){invalidate();throw Error(message(response.aviso||response.erro));}
+  const operations=Array.isArray(response.operations)?response.operations.filter(x=>typeof x==='string'):[];
+  const capable=response.houseContractVersion>=3&&REQUIRED.every(op=>operations.includes(op));
   const binding=options.getBinding?.();
-  if(!state.email||!state.structureId||(!connecting&&(!binding||binding.provider!=='google'||binding.email!==state.email||binding.structureId!==state.structureId)))state={...state,connected:false,email:'',house:'',structureId:''};
-  options.onState?.({...state});return {...state};
+  const sameBinding=binding?.provider==='google'&&binding.disconnected!==true&&binding.email===response.email&&binding.structureId===response.structureId;
+  const connected=capable&&response.conectado===true&&typeof response.email==='string'&&!!response.email&&typeof response.structureId==='string'&&!!response.structureId&&(connecting||sameBinding);
+  const same=connected&&state.email===response.email&&state.structureId===response.structureId;
+  if(!same)inventory=null;
+  state={checked:true,available:response.disponivel!==false,capable,operations,connected,verified:!!(same&&state.verified),email:connected?response.email:'',structureId:connected?response.structureId:'',house:connected?String(response.casa||''):''};
+  emit();return {...state};
  }
- async function status(){try{return update(await request('status'));}catch(e){invalidate();throw e;}}
- async function list(){const check=snapshot(),expected={...state};const response=await request('listar');check();if(!response.ok||!expected.connected||response.email!==expected.email||response.structureId!==expected.structureId)throw Error('A identidade da casa Google não foi confirmada.');return response;}
- async function connect(){
-  const check=snapshot();
-  if(!(await status()).capable)throw Error('Atualize o aplicativo para conectar sua conta Google com identificação segura.');
-  check();const response=await request('conectar');check();const next=update(response,true);
-  if(!next.capable||!next.email)throw Error('O aplicativo não confirmou a identidade da conta Google.');
-  if(!next.connected)throw Error('A conexão Google não foi concluída.');
-  const house=await list();check();await options.onImport?.(house,{reset:!!options.shouldReset?.()});return {...next,data:house};
+ async function status(){
+  const g=generation,o=owner(),check=snapshot();
+  const binding=options.getBinding?.();const args=binding?.provider==='google'&&!binding.disconnected?{email:binding.email,structureId:binding.structureId}:{};
+  try{const response=await request('status',args);check();return update(response);}catch(e){if(g===generation&&o===owner())invalidate();throw e;}
+ }
+ async function list(){
+  const check=snapshot(),expected={...state};
+  if(!expected.connected||!expected.capable)throw Error('Vincule sua conta Google primeiro.');
+  const response=await request('listar',identity());check();
+  if(response.ok!==true||response.email!==expected.email||response.structureId!==expected.structureId||!Array.isArray(response.dispositivos)||!Array.isArray(response.cenas||[]))throw Error(message(response.aviso||response.erro||'A identidade e os itens da casa Google não foram confirmados.'));
+  inventory=response;emit();return response;
+ }
+ async function importHouse(reset){
+  const check=snapshot(),house=await list();check();await options.onImport?.(house,{reset});check();
+  state={...state,verified:true};emit();return house;
+ }
+ async function connect(args={}){
+  const check=snapshot();const current=await status();check();
+  if(!current.capable)throw Error('Atualize o aplicativo para vincular sua conta Google com segurança.');
+  let response=await request('conectar',args);check();let next=update(response,true);
+  if(response.requiresStructureSelection===true){
+   if(!next.capable||!next.operations.includes('selecionarCasa')||typeof options.selectHouse!=='function')throw Error('A seleção de casa não está disponível neste aplicativo.');
+   const raw=response.structures;
+   if(!Array.isArray(raw)||!raw.length||raw.some(h=>!h||typeof h.structureId!=='string'||!h.structureId.trim()))throw Error('O Google não confirmou a lista de casas disponíveis.');
+   const choices=raw.map((h,i)=>({structureId:h.structureId,displayName:typeof h.displayName==='string'&&h.displayName.trim()?h.displayName:'Casa '+(i+1)}));
+   if(new Set(choices.map(h=>h.structureId)).size!==choices.length)throw Error('O Google devolveu identificadores de casa duplicados.');
+   const selected=await options.selectHouse(choices);check();
+   if(selected===null||selected===undefined||selected==='')return {cancelled:true};
+   if(typeof selected!=='string'||!choices.some(h=>h.structureId===selected))throw Error('Selecione uma das casas autorizadas pelo Google.');
+   response=await request('selecionarCasa',{structureId:selected});check();next=update(response,true);
+   if(next.structureId!==selected)throw Error('O Google não confirmou a casa selecionada.');
+  }
+  if(!next.connected)throw Error('O Google não confirmou a conta e a casa selecionada.');
+  await importHouse(true);return {...state};
  }
  async function refresh(){
-  const check=snapshot();
-  const current=await status();if(!current.capable)throw Error('Atualize o aplicativo para importar sua conta Google com identificação segura.');if(!current.connected||!current.email)throw Error('Conecte sua conta Google primeiro.');
-  const house=await list();check();await options.onImport?.(house,{reset:false});return house;
+  const check=snapshot();state={...state,verified:false};emit();
+  const current=await status();check();if(!current.connected)throw Error('Vincule sua conta Google primeiro.');
+  return importHouse(false);
  }
  async function disconnect(){
-  const check=snapshot();
-  const active=await status();
-  if(!active.capable)throw Error('Atualize o aplicativo para desconectar esta casa com segurança.');
+  const check=snapshot(),active=await status();check();
   if(!active.connected)throw Error('Esta conta não tem uma casa Google vinculada.');
-  const confirmed=await (options.confirmDisconnect||(()=>host.confirm('Desconectar sua casa Google e apagar a configuração deste aplicativo? Ao reconectar, a casa será importada novamente com a configuração padrão.')))();
-  if(!confirmed)return {cancelled:true};check();
-  generation++;invalidate();const disconnectCheck=snapshot();
-  const response=await request('desconectar');
-  if(response.manual)throw Error(response.aviso||'Desvincule este aplicativo nas configurações do Google Home.');
-  if(!response.ok || response.conectado!==false)throw Error(response.erro||'O Google não confirmou a desconexão.');
-  disconnectCheck();await options.onDisconnected?.();return update(response);
+  if(!await (options.confirmDisconnect||(()=>host.confirm('Desvincular Google e apagar a configuração da casa neste aplicativo?')))())return {cancelled:true};
+  check();const args=identity();generation++;invalidate();const verify=snapshot();
+  await options.onDisconnectIntent?.();verify();
+  const response=await request('desconectar',args);verify();
+  if(response.ok!==true||response.conectado!==false||response.manual)throw Error(message(response.aviso||response.erro||'O Google não confirmou a desvinculação.'));
+  await options.onDisconnected?.();return update(response);
  }
- const safe=fn=>async(...args)=>{try{return await fn(...args);}catch(e){invalidate();throw e;}};
- return {available,request,status,list:safe(list),connect:safe(connect),refresh:safe(refresh),disconnect:safe(disconnect),snapshot,getState:()=>({...state})};
+ const safe=fn=>async(...args)=>{const g=generation,o=owner();try{return await fn(...args);}catch(e){if(g===generation&&o===owner())invalidate();throw e;}};
+ return {available,request,status,list:safe(list),connect:safe(connect),refresh:safe(refresh),disconnect:safe(disconnect),snapshot,cancel,getState:()=>({...state,operations:[...state.operations]}),getInventory:()=>inventory};
 }
 function createHouseRouter(host,getBridge,getMode,legacy){
  return async function(body){
-  const owner=host.VinciGoogleHouseOwner?.();const check=()=>{if(host.VinciGoogleHouseOwner&&owner!==host.VinciGoogleHouseOwner())throw Error('A conta do aplicativo mudou. Tente novamente.');};
   if(!['casa','comando','estados'].includes(body.acao))return legacy(body);
-  if(!getMode()){const result=await legacy(body);check();if(!getMode())return result;return {ok:false,status:409,json:async()=>({ok:false,erro:'casa_alterada',mensagem:'A conexão da casa mudou. Atualize novamente.'})};}
-  const reply=data=>({ok:data.ok!==false,status:data.ok===false?409:200,json:async()=>data});
+  const reply=data=>({ok:data.ok===true,status:data.ok===true?200:409,json:async()=>data});
   const bridge=getBridge();
-  if(!bridge)return reply({ok:false,erro:'casa_desconectada',mensagem:'Conecte sua conta Google.'});
   try{
-   const sessionCheck=bridge.snapshot();const state=await bridge.status();sessionCheck();
-   if(!state.capable||!state.connected||!state.email)throw Error('Conecte sua conta Google neste aplicativo atualizado.');
-   check();const house=await bridge.list(),devices=house.dispositivos||[];check();sessionCheck();
-   if(body.acao==='casa')return reply({ok:true,conectado:true,email:state.email,aparelhos:devices,cenas:house.cenas||[]});
+   if(!bridge||host.VinciGoogleHouseAllowed?.()!==true)throw Error('Vincule sua conta Google primeiro.');
+   const check=bridge.snapshot(),state=await bridge.status();check();
+   if(!state.connected||!state.capable||!state.verified)throw Error('O vínculo atual da casa não foi confirmado.');
+   const house=await bridge.list();check();const devices=house.dispositivos||[],scenes=house.cenas||[];
+   if(body.acao==='casa')return reply({ok:true,conectado:true,email:state.email,structureId:state.structureId,aparelhos:devices,cenas:scenes.map(c=>c.nome)});
    if(body.acao==='estados')return reply({ok:true,estados:devices.map(d=>({nome:d.nome,ligado:d.ligado})),aparelhos:devices});
+   const args={email:state.email,structureId:state.structureId};
    const sceneMatch=/^(?:ativar|ativa|acionar)\s+(?:a\s+)?cena\s+(.+)$/i.exec(String(body.texto||''));
+   let result;
    if(sceneMatch||body.googleSceneId){
-    const name=sceneMatch?.[1]?.trim().toLocaleLowerCase(),matches=(house.cenas||[]).filter(c=>body.googleSceneId?String(c.id)===String(body.googleSceneId):String(c.nome||'').trim().toLocaleLowerCase()===name);
-    if(matches.length!==1||!matches[0].executavel)throw Error('Cena não disponível para execução nesta conta Google.');
-    check();const result=await bridge.request('executarCena',{id:String(matches[0].id)});
-    return reply({...result,ok:result.ok===true&&result.confirmado===true,text:result.ok?'Solicitação enviada ao Google; execução ainda não confirmada.':(result.erro||'O Google não aceitou a cena.')});
+    const name=sceneMatch?.[1]?.trim().toLocaleLowerCase();const matches=scenes.filter(c=>body.googleSceneId?String(c.id)===String(body.googleSceneId):String(c.nome||'').trim().toLocaleLowerCase()===name);
+    if(!state.operations.includes('executarCena')||matches.length!==1||matches[0].executavel!==true)throw Error('Cena não disponível nesta conta Google.');
+    check();result=await bridge.request('executarCena',{...args,id:String(matches[0].id)});
+   }else{
+    const match=/^(ligar|liga|acender|acende|desligar|desliga|apagar|apaga)\s+(.+)$/i.exec(String(body.texto||''));if(!match)throw Error('Escolha um dispositivo para ligar ou desligar.');
+    const name=match[2].trim().toLocaleLowerCase(),matches=devices.filter(d=>body.googleDeviceId?String(d.id)===String(body.googleDeviceId):String(d.nome||'').trim().toLocaleLowerCase()===name);
+    const op=/^(deslig|apag)/i.test(match[1])?'desligar':'ligar';
+    if(!state.operations.includes(op)||matches.length!==1||matches[0].liga_desliga!==true)throw Error('Dispositivo não disponível nesta conta Google.');
+    check();result=await bridge.request(op,{...args,dispositivo:String(matches[0].id)});
    }
-   const match=/^(ligar|liga|acender|acende|desligar|desliga|apagar|apaga)\s+(.+)$/i.exec(String(body.texto||''));
-   if(!match)throw Error('Escolha um dispositivo para ligar/desligar ou uma cena para ativar.');
-   const name=match[2].trim().toLocaleLowerCase(),matches=devices.filter(d=>body.googleDeviceId?String(d.id)===String(body.googleDeviceId):String(d.nome||'').trim().toLocaleLowerCase()===name);
-   if(matches.length!==1)throw Error('Escolha um dispositivo único da conta Google.');
-   const device=matches[0];
-   if(!device||!device.liga_desliga)throw Error('Dispositivo não disponível para ligar/desligar nesta conta Google.');
-   const result=await bridge.request(/^(deslig|apag)/i.test(match[1])?'desligar':'ligar',{dispositivo:String(device.id)});
-   return reply({...result,text:result.ok?'Comando confirmado pela casa Google.':(result.erro||'O Google não confirmou o comando.')});
-  }catch(e){return reply({ok:false,erro:'google_casa',mensagem:e.message,text:e.message});}
+   check();const confirmed=result.ok===true&&result.confirmado===true;
+   return reply({...result,ok:confirmed,text:confirmed?'Comando confirmado pela casa Google.':message(result.erro||'Solicitação não confirmada pelo Google.')});
+  }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
 }
-const api={createBridge,createHouseRouter};if(typeof module==='object'&&module.exports)module.exports=api;if(root){root.VinciGoogleHouse=api;root.VinciGoogleHouseMode=()=>{try{const owner=root.localStorage.getItem('felyx.house.owner.v2')||'signed-out',v=JSON.parse(root.localStorage.getItem('felyx.google.house.v2:'+owner)||'{}');return v.provider==='google'||v.disconnected===true;}catch(e){return false;}};}
+const api={createBridge,createHouseRouter};if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciGoogleHouse=api;
 })(typeof window==='object'?window:null);
