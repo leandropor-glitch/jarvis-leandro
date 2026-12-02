@@ -584,6 +584,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 #ghome{flex-wrap:wrap}#ghomeBtn{text-transform:none}
 #matrix .addTile,#matrix [data-add],#matrix .edTipoLinha,#edReset{display:none!important}
 </style>
+<script src="session-expiry.js?v=1"></script>
 </head>
 <body>
 <div class="unlock" id="unlock" hidden role="button" tabindex="0" aria-label="Toque para ler a sua íris">
@@ -975,7 +976,16 @@ function salvarSessao(t,telefone){
 }
 function comS(url){ return url + (url.indexOf('?') < 0 ? '?' : '&') + 's=' + encodeURIComponent(SESSAO); }
 try{ VinciOnboarding.iniciar({ ia:'felyx', sessao: ()=>SESSAO, salas: ()=> (typeof listaSalas === 'function' ? listaSalas() : []) }); }catch(e){}   // onboarding Vinci (14/11/2026)
-function sessaoCaiu(resp, j){ if((resp && resp.status === 401) || (j && j.relogar)){ salvarSessao(''); try{ if(conv) stop(); }catch(e){} mostrarLogin('A sessão expirou. Entre de novo.'); return true; } return false; }
+const confirmarExpiracao = felyxSessionGuard(()=>SESSAO, ()=>{
+  salvarSessao('');
+  try{ if(conv) stop(); }catch(e){}
+  mostrarLogin('A sessão expirou. Entre de novo.');
+});
+function sessaoCaiu(resp, j){
+  if(resp?.status !== 401 && !j?.relogar) return false;
+  void confirmarExpiracao(SESSAO);
+  return true;
+}
 (function montarLogin(){
   const st = document.createElement('style');
   st.textContent = '#felyxLogin{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#06070a;font-family:inherit}#felyxLogin[data-on="1"]{display:flex}#felyxLogin .cx{width:min(88vw,340px);text-align:center}#felyxLogin h1{color:#e9eae6;font-size:22px;letter-spacing:.3em;margin:0 0 4px;font-weight:600}#felyxLogin p{color:#8a8d86;font-size:12px;margin:0 0 22px}#felyxLogin input{width:100%;box-sizing:border-box;background:#0f1116;border:1px solid #23262d;color:#e9eae6;border-radius:12px;padding:14px 16px;font-size:16px;margin:7px 0;outline:none}#felyxLogin input:focus{border-color:#d6ff1a}#felyxLogin button{width:100%;margin-top:14px;background:#d6ff1a;color:#000;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;cursor:pointer}#felyxLogin button:disabled{opacity:.5}#felyxLogin .er{color:#ff6a62;font-size:13px;min-height:18px;margin-top:12px}';
@@ -1859,7 +1869,7 @@ async function apoioGen(acao, dados){
   if(acao==='automacao'&&window.VinciGoogleHouseMode?.())return {ok:false,erro:'Programação de automações Google ainda não disponível neste aplicativo.'};
   const r = await fetch(APOIO_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({ sessao: SESSAO, acao }, dados)) });
   const j = await r.json().catch(()=>({}));
-  if(sessaoCaiu(r, j)) return { erro:'sessão expirada' };
+  if(sessaoCaiu(r, j)) return { erro:'indisponível agora' };
   return j.dados || { erro:'indisponível agora' };
 }
 let casaGen = { aparelhos:[], cenas:[] };
@@ -2180,8 +2190,9 @@ class GeminiLive {
     const contextoPronto = contextoGen().catch(()=> '');   // 14/11/2026: lê casa e memória junto com o microfone e o token, sem esperar depois
     try{ if(window.VinciIA) VinciIA.atualizarModo(); }catch(e){}
     this.micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+    const tokenVoz = SESSAO;
     const r = await fetch(comS(TOKEN_URL), { cache:'no-store' });
-    if(r.status === 401){ salvarSessao(''); mostrarLogin('Entre de novo para usar a voz.'); throw new Error('sessao'); }
+    if(r.status === 401){ void confirmarExpiracao(tokenVoz); throw new Error('Voz indisponível agora.'); }
     if(!r.ok) throw new Error('n8n não devolveu o token ('+r.status+')');
     const tk = await r.json();
     if(!tk.token) throw new Error('token vazio do n8n');
