@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const button=document.querySelector('.voice-button'),status=document.getElementById('voice-status');
- const endpoint='https://felyx-local.uservinci.com/webhook/paola-voice/token';
+ const endpoint='https://felyx-local.uservinci.com/webhook/paola-voice/token';const casaEndpoint='https://felyx-local.uservinci.com/webhook/paola-voice/casa';
  let current=null;
  function label(text){status.textContent=text;}
  function activeTab(){return !location.hash||location.hash==='#paola';}
@@ -43,6 +43,7 @@
    s.socket.onmessage=async event=>{if(s.closed)return;try{const msg=JSON.parse(typeof event.data==='string'?event.data:await event.data.text());if(s.closed)return;
     if(msg.setupComplete){s.ready=true;clearTimeout(s.timer);button.dataset.setupComplete='true';button.dataset.state='listening';label('Pode falar. Estou ouvindo.');s.socket.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:'Empieza como Paola, sin tiempo, directa, rápida e impaciente: una pulla breve y pregunta qué vamos a resolver. Habla en español predominante, con tu voz femenina fina adulta y personalidad habitual.'}]}],turnComplete:true}}));}
     if(msg.error){stop('A voz ficou indisponível. Toque para tentar novamente.');return;}
+    if(msg.toolCall?.functionCalls?.length){const calls=msg.toolCall.functionCalls;label('Paola está consultando a casa…');const functionResponses=await Promise.all(calls.map(async c=>{let response;try{const r=await fetch(casaEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,name:c.name,args:c.args||{}})});response=await r.json();}catch{response={ok:false,erro:'casa_indisponivel'};}return {id:c.id,name:c.name,response};}));if(!s.closed&&s.socket.readyState===1)s.socket.send(JSON.stringify({toolResponse:{functionResponses}}));}
     const content=msg.serverContent;if(content?.interrupted){s.sources.forEach(source=>{try{source.stop();}catch{}});s.sources.clear();s.playhead=s.audio.currentTime;button.dataset.state='listening';}
     for(const part of content?.modelTurn?.parts||[])if(part.inlineData?.data)play(s,part.inlineData.data,part.inlineData.mimeType);
     if(content?.turnComplete&&!s.sources.size){button.dataset.state='listening';label('Pode falar. Estou ouvindo.');}
