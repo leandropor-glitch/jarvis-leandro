@@ -137,3 +137,6 @@ html, body, button, a, input, select, textarea { touch-action:manipulation; }
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 input, select, textarea { font-size:16px; }
 #central-login input { width:100%; min-width:0; font-size:16px; }
+
+/* Keep the password visibility control readable inside the recovery dialog. */
+#felyxEsqueci .vsCaixa .vsMostrar{background:transparent!important;color:#f5f6f1!important;opacity:1;min-height:44px!important;right:4px!important;padding:8px!important}

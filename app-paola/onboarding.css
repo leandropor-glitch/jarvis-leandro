@@ -1,0 +1,12 @@
+#paola-profile { box-sizing:border-box; width:min(420px,calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto; margin:auto; border:1px solid #2c6379; border-radius:16px; padding:clamp(16px,5vw,28px); background:#10293b; color:#f5f6f1; font:16px/1.45 system-ui,sans-serif; }
+#paola-profile::backdrop { background:rgba(7,11,21,.94); }
+#paola-profile form { display:grid; gap:14px; min-width:0; }
+#paola-profile h2 { font-size:22px; line-height:1.2; margin:0; color:#8af6ff; }
+#paola-profile p { margin:0; }
+#paola-profile label { display:grid; gap:6px; text-align:left; }
+#paola-profile input { box-sizing:border-box; width:100%; min-width:0; border:1px solid #2c6379; border-radius:10px; padding:12px; color:#f5f6f1; background:#070b15; font:16px/1.4 system-ui,sans-serif; }
+#paola-profile button { min-height:44px; padding:12px; border:0; border-radius:10px; background:#8af6ff; color:#10293b; font:600 16px/1.4 system-ui,sans-serif; }
+#paola-profile button.profile-exit { color:#bdcfdf; background:transparent; border:1px solid #2c6379; }
+#paola-profile button:disabled { opacity:.65; }
+#paola-profile [hidden] { display:none!important; }
+#paola-profile .profile-status { color:#bdcfdf; min-height:1.45em; }

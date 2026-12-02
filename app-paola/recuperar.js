@@ -17,10 +17,10 @@
   const CSS = '#felyxEsqueci{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#050505;padding:16px;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif}'
     + '#felyxEsqueci .cx{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}'
     + '#felyxEsqueci h2{margin:0 0 4px;font-size:20px;font-weight:600;color:#d6ff1a;text-align:center}'
-    + '#felyxEsqueci p{margin:0;color:#9aa27a;font-size:14px;line-height:1.45;text-align:center}'
-    + '#felyxEsqueci input{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #2a2f15;background:#101208;color:#eef7cc;font-size:16px}'
+    + '#felyxEsqueci p{margin:0;color:#bdcfdf;font-size:14px;line-height:1.45;text-align:center}'
+    + '#felyxEsqueci input{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #2c6379;background:#10293b;color:#f5f6f1;font-size:16px}'
     + '#felyxEsqueci button{padding:14px;border-radius:10px;border:0;background:#d6ff1a;color:#111;font-size:16px;font-weight:600;cursor:pointer}'
-    + '#felyxEsqueci button.sec{background:none;color:#9aa27a;font-weight:400;padding:6px}'
+    + '#felyxEsqueci button.sec{background:none;color:#bdcfdf;font-weight:400;padding:6px}'
     + '#felyxEsqueci .er{min-height:1.3em;font-size:14px;color:#ff8a7a;text-align:center}#felyxEsqueci .er.ok{color:#d6ff1a}';
 
   window.paolaRecuperar = function (opcoes) {
@@ -76,7 +76,7 @@
     }
 
     function passoSenha() {
-      el.innerHTML = '<form class="cx"><h2>Senha nova</h2><p>Vale para o app, o GEM e o FULL.</p>'
+      el.innerHTML = '<form class="cx"><h2>Paola · Senha nova</h2><p>Use sua nova senha para entrar na Paola.</p>'
         + '<input id="feS1" type="password" autocomplete="new-password" placeholder="Senha nova (mínimo 6)" required>'
         + '<input id="feS2" type="password" autocomplete="new-password" placeholder="Repita a senha" required>'
         + '<button type="submit">Salvar e entrar</button><div class="er"></div></form>';
@@ -87,7 +87,7 @@
         if (a !== b) return msg('As senhas não são iguais.');
         try {
           const j = await api('senha', { telefone: tel, ticket, senha: a, aparelho: opcoes.aparelho || 'Felyx web' });
-          if (j.ok) { fechar(); if (opcoes.aoEntrar) opcoes.aoEntrar(j); } else msg(j.mensagem || 'Não deu certo.');
+          if (j.ok) { fechar(); if (opcoes.aoEntrar) opcoes.aoEntrar(Object.assign({}, j, { telefone: tel })); } else msg(j.mensagem || 'Não deu certo.');
         } catch (err) { msg('Sem conexão.'); }
       };
     }
