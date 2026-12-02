@@ -277,7 +277,8 @@ body.vision .tile,body.vision .chip{border-radius:28px}
   addEventListener('DOMContentLoaded', folgas); addEventListener('resize', folgas); addEventListener('orientationchange', ()=>setTimeout(folgas, 250));
 })();
 </script>
-<script src="../vinci/senha-campos.js?v=4" defer></script></head>
+<script src="../vinci/senha-campos.js?v=4" defer></script><script src="session-expiry.js?v=1"></script>
+</head>
 <body>
 
 <!-- ================= LOGIN ================= -->
@@ -615,9 +616,13 @@ function avisarNativo(tipo, dados){
   try{ window.FelyxAndroid && window.FelyxAndroid.evento && window.FelyxAndroid.evento(JSON.stringify({ tipo, ...dados })); }catch(e){}
 }
 async function sair(){
-  try{ await api('sair', { token: sessao && sessao.token }); }catch(e){}
+  const token = tokenSessao();
+  limparSessaoLocal();
+  try{ await api('sair', { token }); }catch(e){}
+  }
+function limparSessaoLocal(){
   if (conv) conv.end();
-  sessao = null; store.del('felyx.sessao'); avisarNativo('logout', {});
+  sessao = null; store.del('felyx.sessao'); localStorage.removeItem('felyx_sessao'); avisarNativo('logout', {});
   $('#app').hidden = true; $('#login').hidden = false; mostraForm('fTel'); $('#senha').value = '';
 }
 $('#bSair').addEventListener('click', sair);
@@ -929,10 +934,10 @@ function quemFala(p){
 }
 // a ponte do Felyx exige a sessão do app em cada pedido de voz e de cérebro (401 = entrar de novo)
 function tokenSessao(){ return (sessao && sessao.token) ? sessao.token : ''; }
-function sessaoCaiu(r, j){
-  if ((r && r.status === 401) || (j && j.relogar)){ toast('Sua sessão expirou. Entre de novo.'); sair(); return true; }
-  return false;
-}
+const confirmarExpiracao = felyxSessionGuard(tokenSessao, ()=>{
+  toast('Sua sessão expirou. Entre de novo.');
+  limparSessaoLocal();
+});
 /* ===================== permissão de IA (Google e Anthropic) ===================== */
 // nada vai para os serviços de IA de terceiros antes de a pessoa tocar em "Permitir"; a escolha fica por número
 function chaveIA(){ return 'felyx.ia.' + digitos(sessao && sessao.telefone); }
@@ -962,9 +967,10 @@ function permissaoIA(){
 const SEM_IA = 'Sem a sua permissão, o Felyx não envia perguntas aos serviços de IA. Você pode permitir em Ajustes.';
 async function perguntar(p){
   if (!(await permissaoIA())) throw new Error('ia');
+  const tokenPedido = tokenSessao();
   const r = await fetch(PERGUNTA_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pergunta: quemFala(felyxCumprimento.ajustar(p)), sessionId: SESSION_ID, origem: 'app-' + (PLAT || 'web'), usuario: sessao ? sessao.nome : '', sessao: tokenSessao() }) });
   const j = await r.json().catch(() => ({}));
-  if (sessaoCaiu(r, j)) throw new Error('sessao');
+  if (r.status === 401 || j.relogar){ if(await confirmarExpiracao(tokenPedido)) throw new Error('sessao'); throw new Error('indisponível'); }
   return String(j.text || '');
 }
 function bolha(txt, quem){ const el = document.createElement('div'); el.className = 'bub ' + quem; el.textContent = txt; $('#chat').appendChild(el); $('#chat').scrollTop = 1e9; $('#vFelyx').classList.add('conversa'); return el; }
@@ -1130,8 +1136,9 @@ class GeminiLive {
     this.ouvido = ''; this.temTranscricao = false; this.decisao = null; this.pendentes = []; this.timerDecisao = null; this.liberado = false; this.janelaAte = 0; }
   async start(){
     this.micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    const r = await fetch(TOKEN_URL + '?s=' + encodeURIComponent(tokenSessao()), { cache: 'no-store' });
-    if (r.status === 401){ const e = new Error('sessao'); e.sessao = true; throw e; }
+    const tokenPedido = tokenSessao();
+    const r = await fetch(TOKEN_URL + '?s=' + encodeURIComponent(tokenPedido), { cache: 'no-store' });
+    if (r.status === 401){ const e = new Error('sessao'); e.sessao = await confirmarExpiracao(tokenPedido); throw e; }
     if (!r.ok) throw new Error('n8n não devolveu o token (' + r.status + ')');
     const tk = await r.json();
     if (!tk.token) throw new Error('token vazio');
@@ -1503,7 +1510,7 @@ async function iniciarVozDeVerdade(){
   }catch(e){
     FelyxAvatar.esconder(false);
     g.teardown('');
-    if (e && e.sessao){ estado('idle', 'sessão expirada: entre de novo'); sessaoCaiu({ status: 401 }, null); return; }
+    if (e && e.sessao){ estado('idle', 'sessão expirada: entre de novo'); return; }
     estado('idle', (e && e.name === 'NotAllowedError') ? 'microfone bloqueado: libere nas permissões' : 'não consegui conectar a voz');
   }
 }
@@ -1542,7 +1549,7 @@ async function abrirApp(){
   $('#ajIA').checked = iaAceita(); avisarNativo('ia', { aceito: iaAceita() });
   if (store.get(chaveIA(), null) === null) permissaoIA();
   // confere a sessão no servidor (expirou ou foi encerrada em outro lugar)
-  try{ const j = await api('sessao', { token: sessao.token }); if (j.ok){ sessao.nome = j.nome || sessao.nome; sessao.demo = !!j.demo; store.set('felyx.sessao', sessao); $('#ajNome').textContent = sessao.nome; } else if (j.erro === 'sessao'){ toast('Sua sessão expirou. Entre de novo.'); sair(); } }catch(e){}
+  try{ const token = tokenSessao(); const j = await api('sessao', { token }); if(token !== tokenSessao()) return; if (j.ok){ sessao.nome = j.nome || sessao.nome; sessao.demo = !!j.demo; store.set('felyx.sessao', sessao); $('#ajNome').textContent = sessao.nome; } else if (j.ok === false && j.erro === 'sessao'){ toast('Sua sessão expirou. Entre de novo.'); limparSessaoLocal(); } }catch(e){}
 }
 setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carregarMercado(); } }, 5 * 60e3);
 setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carregarNoticias(); } }, 30 * 60e3);
