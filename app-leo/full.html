@@ -1118,7 +1118,7 @@ class NewsPanel {
     this.items = list; this.i = -1;
     this.slides.innerHTML = list.map((n, k)=>`
       <a class="slide" data-k="${k}" href="${esc(urlSegura(n.link))}" target="_blank" rel="noopener noreferrer" data-on="0" tabindex="-1">
-        ${urlSegura(n.image) !== '#' ? `<img alt="" src="${esc(urlSegura(n.image))}" referrerpolicy="no-referrer" loading="${k===0?'eager':'lazy'}" decoding="async" data-fonte="${esc((n.source||'').slice(0,2))}">` : `<div class="noimg">${esc((n.source||'nt').slice(0,2))}</div>`}
+        ${n.image && urlSegura(n.image) !== '#' ? `<img alt="" src="${esc(urlSegura(n.image))}" referrerpolicy="no-referrer" loading="${k===0?'eager':'lazy'}" decoding="async" data-fonte="${esc((n.source||'').slice(0,2))}">` : `<div class="noimg">${esc((n.source||'nt').slice(0,2))}</div>`}
         <div class="shade"></div>
         <div class="cap"><div class="src">${esc(n.source||'')}${n.cat ? ' · '+esc(n.cat) : ''}${n.date ? ' · '+esc(timeAgo(n.date)) : ''}</div><div class="tt">${esc(n.title)}</div></div>
       </a>`).join('') + '<div class="bar"></div><div class="tag" data-tag></div>';
