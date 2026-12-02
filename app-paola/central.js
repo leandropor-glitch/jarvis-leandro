@@ -25,6 +25,7 @@ async function acceptSession(result, telefone) {
   sessionStorage.setItem(sessionKey, token);
   await finishProfile();
   location.hash = 'paola';
+  try{googleSync();}catch{}
   status.textContent = '';
 }
 
@@ -120,25 +121,42 @@ async function finishProfile() {
 }
 if (token) finishProfile().catch(error => { status.textContent = error.message; });
 
-// Google Home desktop: OAuth próprio da Paola, sem catálogo de demonstração.
-const googleButton=document.createElement('button');
-googleButton.style.margin='8px';
-googleButton.type='button'; googleButton.textContent='Conectar Google Home';
-const googleResult=document.createElement('p'); googleResult.setAttribute('role','status');
-importButton.before(googleButton,googleResult);
+// Vincular Google (02/12/2026, ordem do Leandro): só Vincular/Desvincular Google. Vinculado: Atualizar, Desvincular e editar.
+// Desvinculado: só "Vincular Google", sem casa na tela. Sem conta disponível: nenhum botão.
+importButton.hidden=true;
+const googleBox=document.createElement('div');googleBox.className='google-box';
+const linkBtn=document.createElement('button');linkBtn.type='button';linkBtn.textContent='Vincular Google';
+const refreshBtn=document.createElement('button');refreshBtn.type='button';refreshBtn.textContent='Atualizar';
+const unlinkBtn=document.createElement('button');unlinkBtn.type='button';unlinkBtn.textContent='Desvincular Google';
+googleBox.append(linkBtn,refreshBtn,unlinkBtn);[linkBtn,refreshBtn,unlinkBtn].forEach(b=>b.hidden=true);
+importButton.before(googleBox);
+let googleLinked=false;
 async function googleRequest(action){
  const response=await fetch('https://felyx-local.uservinci.com/webhook/paola-google/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
- const data=await response.json();if(!response.ok)throw new Error((data.detalhe==='At least one Home Premium Advanced subscription is required.'?'O Google exige uma assinatura Home Premium Advanced para liberar o acesso à sua casa por esta integração. Sua autorização foi preservada.':data.detalhe)||({sessao_expirada:'Entre na Paola antes de conectar sua casa.',google_oauth_nao_configurado:'A conexão Google está sendo configurada.',google_nao_conectado:'Conecte sua conta Google para buscar sua casa.'}[data.erro])||'O Google não confirmou acesso à casa.');return data;
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data.ok===false){const e=new Error({sessao_expirada:'Entre na Paola novamente.',google_nao_vinculado:'Vincule sua conta Google.'}[data.erro]||'O Google não respondeu agora. Tente de novo.');e.expired=response.status===401;throw e;}
+ return data;
 }
-googleButton.addEventListener('click',()=>{
- // Navegação principal permite o cookie OAuth seguro também no Safari.
- const redirectForm=document.createElement('form');redirectForm.method='POST';
- redirectForm.action='https://felyx-local.uservinci.com/webhook/paola-google/iniciar';
- const input=document.createElement('input');input.type='hidden';input.name='token';input.value=token;
- redirectForm.append(input);document.body.append(redirectForm);redirectForm.submit();
-});
-const googleHouses=document.createElement('button'); googleHouses.type='button';googleHouses.textContent='Ver casas conectadas no Google';googleButton.after(googleHouses);
-googleHouses.addEventListener('click',async()=>{googleHouses.disabled=true;googleResult.textContent='Consultando suas casas no Google…';try{const data=await googleRequest('casas');googleResult.textContent=data.structures.map(h=>h.displayName||h.structureId).join(', ')||'O Google não retornou casas.';}catch(e){googleResult.textContent=e.message;}finally{googleHouses.disabled=false;}});
+function clearHouse(){houseList.replaceChildren();houseStatus.textContent='';try{if(houseOwner)localStorage.removeItem('paola.house-layout.v1:'+houseOwner);}catch{}}
+function showHouse(data){
+ const devs=(data.dispositivos||[]).filter(d=>d.tipo!=='CENA'),cenas=(data.dispositivos||[]).filter(d=>d.tipo==='CENA');
+ window.PaolaHouseEditor.mount(houseList,[['Dispositivos',devs.map(d=>({nome:d.nome}))],['Cenas',cenas.map(c=>({nome:c.nome}))]],houseOwner);
+ houseStatus.textContent='';
+}
+function drawGoogle(available){linkBtn.hidden=!available||googleLinked;refreshBtn.hidden=!available||!googleLinked;unlinkBtn.hidden=!available||!googleLinked;const e=document.querySelector('#dashboard .house-card button');if(e)e.hidden=!googleLinked;}
+async function googleSync(){
+ if(!token)return;
+ try{const st=await googleRequest('estado');googleLinked=!!st.vinculado;drawGoogle(!!st.disponivel);
+  if(!st.disponivel||!googleLinked){clearHouse();return;}
+  showHouse(await googleRequest('atualizar'));
+ }catch(e){houseStatus.textContent=e.message;}
+}
+async function busy(btn,fn){[linkBtn,refreshBtn,unlinkBtn].forEach(b=>b.disabled=true);try{await fn();}catch(e){houseStatus.textContent=e.message;}finally{[linkBtn,refreshBtn,unlinkBtn].forEach(b=>b.disabled=false);}}
+linkBtn.addEventListener('click',()=>busy(linkBtn,async()=>{houseStatus.textContent='Vinculando sua conta Google…';const data=await googleRequest('vincular');googleLinked=true;drawGoogle(true);clearHouse();showHouse(data);}));
+refreshBtn.addEventListener('click',()=>busy(refreshBtn,async()=>{houseStatus.textContent='Atualizando…';showHouse(await googleRequest('atualizar'));}));
+unlinkBtn.addEventListener('click',()=>busy(unlinkBtn,async()=>{if(!confirm('Desvincular sua conta Google? A casa, as cenas e a organização somem desta conta.'))return;await googleRequest('desvincular');googleLinked=false;clearHouse();drawGoogle(true);}));
+window.addEventListener('hashchange',()=>{if(location.hash==='#ambientes')googleSync();});
+if(token)googleSync();
 
 const dashboardEdit = document.createElement('button');
 dashboardEdit.type = 'button';
