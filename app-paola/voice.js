@@ -18,7 +18,7 @@
   s.playhead=Math.max(s.audio.currentTime,s.playhead);source.start(s.playhead);s.playhead+=buffer.duration;
   button.dataset.audioChunks=String(Number(button.dataset.audioChunks||0)+1);button.dataset.state='speaking';label('Paola está falando…');
  }
- function sessionValid(s){return !!s && !s.closed && current===s && activeTab() && !document.body.classList.contains('signed-out') && sessionStorage.getItem('paola.session.v1')===s.token;}
+ function sessionValid(s){return !!s && !s.closed && current===s && activeTab() && !document.body.classList.contains('signed-out') && localStorage.getItem('paola.session.v1')===s.token;}
  function sendRequest(s){
   if(!s.pending)return false;
   if(!sessionValid(s)){stop('O pedido foi cancelado. Entre na Paola e tente novamente.');return false;}
@@ -33,7 +33,7 @@
  function ask(text){
   const message=String(text||'').trim();
   if(!message||message.length>1200)return Promise.reject(new Error('Escolha uma receita para pedir à Paola.'));
-  const token=sessionStorage.getItem('paola.session.v1');
+  const token=localStorage.getItem('paola.session.v1');
   if(!token||document.body.classList.contains('signed-out'))return Promise.reject(new Error('Entre na Paola para pedir uma receita.'));
   if(current?.pending)return Promise.reject(new Error('Aguarde o envio do pedido atual.'));
   if(current && current.token!==token)stop('A sessão mudou. Conectando novamente.');
@@ -45,7 +45,7 @@
   });
  }
  async function start(pending=null){
-  const token=sessionStorage.getItem('paola.session.v1');if(!token||document.body.classList.contains('signed-out')){const message='Entre na Paola para conversar.';label(message);pending?.reject(new Error(message));return;}
+  const token=localStorage.getItem('paola.session.v1');if(!token||document.body.classList.contains('signed-out')){const message='Entre na Paola para conversar.';label(message);pending?.reject(new Error(message));return;}
   const s={token,pending,closed:false,abort:new AbortController(),sources:new Set(),ready:false,playhead:0};current=s;button.dataset.state='connecting';button.dataset.setupComplete='false';button.dataset.audioChunks='0';button.dataset.sentAudio='0';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Encerrar conversa com a Paola');label('Conectando a Paola…');
   try{
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia)throw new Error('unsupported');

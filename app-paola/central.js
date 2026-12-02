@@ -2,8 +2,8 @@ const form = document.getElementById('central-login');
 const controls = document.getElementById('paola-house-status');
 const status = document.getElementById('central-status');
 const sessionKey = 'paola.session.v1';
-let token = sessionStorage.getItem(sessionKey) || '';
-let houseOwner = sessionStorage.getItem('paola.house-owner.v1') || '';
+let token = localStorage.getItem(sessionKey) || '';
+let houseOwner = localStorage.getItem('paola.house-owner.v1') || '';
 async function ownerKey(phone) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('paola:' + phone));
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
@@ -21,8 +21,8 @@ async function acceptSession(result, telefone) {
   const owner = await ownerKey(telefone);
   token = result.token;
   houseOwner = owner;
-  sessionStorage.setItem('paola.house-owner.v1', houseOwner);
-  sessionStorage.setItem(sessionKey, token);
+  localStorage.setItem('paola.house-owner.v1', houseOwner);
+  localStorage.setItem(sessionKey, token);
   await finishProfile();
   location.hash = 'paola';
   try{googleSync();}catch{}
@@ -90,8 +90,8 @@ importButton.addEventListener('click', async () => {
   } catch (error) {
     houseStatus.textContent = error.message;
     if (error.expired) {
-      sessionStorage.removeItem(sessionKey);
-      sessionStorage.removeItem('paola.house-owner.v1');
+      localStorage.removeItem(sessionKey);
+      localStorage.removeItem('paola.house-owner.v1');
       houseOwner = '';
       token = '';
       form.hidden = false;
@@ -110,8 +110,8 @@ async function finishProfile() {
     showPanel();
   } catch (error) {
     if (error.expired || error.cancelled) {
-      sessionStorage.removeItem(sessionKey);
-      sessionStorage.removeItem('paola.house-owner.v1');
+      localStorage.removeItem(sessionKey);
+      localStorage.removeItem('paola.house-owner.v1');
       token = ''; houseOwner = '';
     }
     form.hidden = false; controls.hidden = true;
