@@ -20,7 +20,7 @@
   async function atualizar(btn){
     btn.disabled = true; const antes = btn.textContent; btn.textContent = 'atualizando…'; aviso('Buscando os dispositivos e as cenas no Google…');
     try{
-      const r = await fetch('/api/vinci/casa-atualizar', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ token: sessao() }) });
+      const r = await fetch((location.hostname === 'leandropor-glitch.github.io' && /^\/jarvis-leandro\/app\//.test(location.pathname) ? 'https://ia.uservinci.com' : '') + '/api/vinci/casa-atualizar', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ token: sessao() }) });
       const j = await r.json().catch(()=>({}));
       if(!r.ok || !j.ok){ aviso(j.mensagem || (j.erro === 'sessao' ? 'Entre de novo para atualizar.' : j.erro === 'casa_de_outro' ? 'Esta casa não é da sua conta.' : 'O Google não respondeu agora. Tente de novo.')); return; }
       try{ localStorage.removeItem('felyx.casa'); }catch(e){}
