@@ -15,13 +15,26 @@ function showPanel() {
   document.body.classList.remove('signed-out');
 }
 
+// Login and code recovery enter the same account with the session returned by the server.
+async function acceptSession(result, telefone) {
+  if (!result.token) throw new Error('A central não devolveu uma sessão.');
+  const owner = await ownerKey(telefone);
+  token = result.token;
+  houseOwner = owner;
+  sessionStorage.setItem('paola.house-owner.v1', houseOwner);
+  sessionStorage.setItem(sessionKey, token);
+  await finishProfile();
+  location.hash = 'paola';
+  status.textContent = '';
+}
+
 document.getElementById('paola-recovery').addEventListener('click', () => {
   window.paolaRecuperar({
     telefone: form.elements.telefone.value,
     aparelho: 'Paola Web',
-    aoEntrar: () => {
-      status.textContent = 'Senha VINCI salva. Entre com o telefone e a senha que você acabou de definir.';
-      form.elements.senha.focus();
+    aoEntrar: async (result) => {
+      try { await acceptSession(result, result.telefone); }
+      catch (error) { status.textContent = error.message; }
     },
   });
 });
@@ -44,21 +57,14 @@ async function request(data) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const data = new FormData(form);
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
     const digits = String(data.get('telefone')).replace(/\D/g, '');
     const telefone = /^(55)?0{10,11}$/.test(digits) ? '0000000000' : (digits.length === 11 || digits.length === 10 ? '55' + digits : digits);
     const result = await request({acao: 'entrar', telefone,
       senha: data.get('senha'), aparelho: 'Paola Web'});
-    if (!result.token) throw new Error('A central não devolveu uma sessão.');
-    token = result.token;
-    houseOwner = await ownerKey(telefone);
-    sessionStorage.setItem('paola.house-owner.v1', houseOwner);
-    sessionStorage.setItem(sessionKey, token);
-    showPanel();
-    location.hash = 'paola';
-    status.textContent = '';
+    await acceptSession(result, telefone);
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -97,7 +103,22 @@ importButton.addEventListener('click', async () => {
   }
 });
 
-if (token) showPanel();
+async function finishProfile() {
+  try {
+    await window.PaolaOnboarding.confirmar({token});
+    showPanel();
+  } catch (error) {
+    if (error.expired || error.cancelled) {
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem('paola.house-owner.v1');
+      token = ''; houseOwner = '';
+    }
+    form.hidden = false; controls.hidden = true;
+    document.body.classList.add('signed-out');
+    throw error;
+  }
+}
+if (token) finishProfile().catch(error => { status.textContent = error.message; });
 
 // Google Home desktop: OAuth próprio da Paola, sem catálogo de demonstração.
 const googleButton=document.createElement('button');
