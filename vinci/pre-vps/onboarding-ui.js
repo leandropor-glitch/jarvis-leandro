@@ -230,14 +230,13 @@
       podeSeguir = opt.ia === 'leda' || rascunho.chamar.trim().length > 0;
     } else if(id === 'casa'){
       rascunho.casa = opt.ia === 'felyx' ? 'vinci' : 'google';
-      const imp = rascunho.importado;
       corpo = opt.ia === 'felyx' ? `<h2>Conectar sua casa ao Felyx</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
         <p>Eu trago os seus cômodos e aparelhos do jeito que você já organizou no Google.</p>
         <p>Autorize o acesso na tela oficial do Google, pelo app instalado no celular.</p>
         <button type="button" class="pri" id="vonbImportar">Conectar Google Home</button>
         <p class="st" id="vonbStatus" role="status" aria-live="polite"></p>
-        <div id="vonbImportado">${imp ? resumoImportado(imp) : ''}</div>`;
-      podeSeguir = true;
+        <div id="vonbImportado"></div>`;
+      podeSeguir = false;
     } else if(id === 'ambientes'){
       const amb = (rascunho.importado && rascunho.importado.ok && rascunho.importado.comodos.length) ? rascunho.importado.comodos.map(c=>c.nome) : ambientesDisponiveis();
       corpo = `<h2>Em quais ambientes eu vou atuar?</h2>
@@ -277,7 +276,7 @@
       <div class="tela">${corpo}</div><div class="er" id="vonbErro" aria-live="polite"></div>
       <div class="bt"><button type="button" class="pri" id="vonbSeguir" ${podeSeguir ? '' : 'disabled'}>${rotulo}</button>
       ${voltar ? '<button type="button" class="sec" id="vonbVoltar">Voltar</button>' : ''}
-      ${passo === 0 ? '<button type="button" class="sec" id="vonbDepois">Fazer depois</button>' : ''}</div></div>`;
+      ${passo === 0 || id === 'casa' ? '<button type="button" class="sec" id="vonbDepois">Fazer depois</button>' : ''}</div></div>`;
     ligar(id);
   }
 
@@ -291,6 +290,37 @@
 
   function atualizarBotao(ok){ const b = document.getElementById('vonbSeguir'); if(b) b.disabled = !ok; }
 
+  function casaConfirmada(){
+    if(!window.VinciGoogleHouseAllowed?.()) return null;
+    const bridge = window.VinciGoogleHouseBridge;
+    const state = bridge.getState();
+    const inventory = bridge.getInventory();
+    if(!state.verified || !inventory || inventory.email !== state.email || inventory.structureId !== state.structureId) return null;
+    const rooms = new Map();
+    for(const device of inventory.dispositivos){
+      const room = device.ambiente || 'Sem ambiente';
+      if(!rooms.has(room)) rooms.set(room, []);
+      rooms.get(room).push({nome:device.nome});
+    }
+    return {ok:true,casa:state.house,total:inventory.dispositivos.length,
+      comodos:Array.from(rooms, ([nome,aparelhos])=>({nome,aparelhos}))};
+  }
+
+  function sincronizarCasa(){
+    if(!rascunho) return;
+    const current = rascunho.importado = casaConfirmada();
+    const link = el?.querySelector('#vonbImportar');
+    if(!link) return;
+    const out = el.querySelector('#vonbImportado');
+    if(current) out.innerHTML = resumoImportado(current);
+    else out.replaceChildren();
+    el.querySelector('#vonbStatus').textContent = current ? 'Casa conectada.' : '';
+    el.querySelector('#vonbErro').textContent = '';
+    el.querySelector('#vonbSeguir').disabled = !current || link.disabled;
+  }
+
+  document.addEventListener('vinci-google-house-change', sincronizarCasa);
+
   function ligar(id){
     const seguir = document.getElementById('vonbSeguir');
     const v = document.getElementById('vonbVoltar'); if(v) v.onclick = ()=>{ passo--; desenhar(); };
@@ -303,46 +333,32 @@
     }
     if(id === 'casa'){
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
+      sincronizarCasa();
       bi.onclick = async ()=>{
         const er = document.getElementById('vonbErro'), st = document.getElementById('vonbStatus');
-        er.textContent = ''; st.textContent = 'Verificando a conexão…';
+        const form = rascunho;
+        er.textContent = '';
+        st.textContent = 'Verificando a conexão…';
         bi.disabled = true;
+        seguir.disabled = true;
+        form.importado = null;
+        out.replaceChildren();
         try{
-          if(opt.ia === 'felyx' && window.VinciGoogleHouseBridge) {
-            await window.VinciGoogleHouseBridge.connect();
-            st.textContent = window.VinciGoogleHouseAllowed?.() ? 'Casa conectada.' : 'O vínculo ainda não foi confirmado.';
-            return;
-          }
-          if(opt.ia === 'felyx'){
-            const data = await window.VinciCasa.conectar();
-            const j = {ok:true,casa:'Sua casa VINCI',total:data.aparelhos.length+data.cenas.length,comodos:[{nome:'Minha casa',aparelhos:data.aparelhos.concat(data.cenas)}]};
-            rascunho.importado = j;
-            out.innerHTML = resumoImportado(j);
-            st.textContent = 'Casa VINCI conectada.';
-            return;
-          }
-          const bridge = typeof GHome === 'undefined' ? null : GHome;
-          let estado = await bridge?.atualizar();
-          if(!estado?.disponivel){ st.textContent = 'Abra o app instalado no celular para vincular sua casa. Você pode continuar agora.'; return; }
-          if(!estado.conectado){
-            const resposta = await bridge.pedir('conectar');
-            estado = await bridge.atualizar();
-            if(!estado.conectado){ st.textContent = resposta.erro || resposta.aviso || 'A autorização não foi concluída.'; return; }
-          }
-          const lista = await bridge.pedir('listar');
-          if(!Array.isArray(lista.dispositivos)){ st.textContent = 'Google Home conectado. Não consegui carregar os dispositivos agora.'; return; }
-          const grupos = new Map();
-          for(const dispositivo of lista.dispositivos){
-            const nome = dispositivo.ambiente || 'Sem ambiente';
-            if(!grupos.has(nome)) grupos.set(nome, []);
-            grupos.get(nome).push({ nome: dispositivo.nome });
-          }
-          const j = { ok:true, comodos: Array.from(grupos, ([nome, aparelhos]) => ({ nome, aparelhos })) };
-          rascunho.importado = j;
-          out.innerHTML = resumoImportado(j);
-          st.textContent = 'Google Home conectado.';
-        }catch(e){ st.textContent = ''; er.textContent = 'Não consegui confirmar o vínculo. Tente de novo.'; }
-        finally { bi.disabled = false; }
+          if(typeof window.VinciGoogleHouseConnect !== 'function')
+            throw Error('Abra o aplicativo instalado no celular para conectar com Google.');
+          const connection = await window.VinciGoogleHouseConnect();
+          if(form !== rascunho || !bi.isConnected) return;
+          if(connection?.cancelled){ st.textContent = 'Seleção da casa cancelada.'; return; }
+          sincronizarCasa();
+          if(!form.importado) throw Error('O Google ainda não confirmou a conta e a casa selecionada.');
+        }catch(error){
+          if(form !== rascunho || !bi.isConnected) return;
+          st.textContent = '';
+          er.textContent = error?.message || 'O Google não confirmou a casa. Tente novamente.';
+        }finally{
+          bi.disabled = false;
+          seguir.disabled = !casaConfirmada();
+        }
       };
     }
     if(id === 'ambientes'){
@@ -366,6 +382,7 @@
       e.oninput = val; z.oninput = val;
     }
     seguir.onclick = async ()=>{
+      if(id === 'casa' && !casaConfirmada()){ seguir.disabled = true; return; }
       if(id === 'termos'){ seguir.disabled = true; seguir.textContent = 'Salvando…'; await concluir(); return; }
       if(id === 'fim'){ fechar(true); return; }
       passo++; desenhar();

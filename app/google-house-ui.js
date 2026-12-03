@@ -1,6 +1,16 @@
 /* Shared, fail-closed account controls. Product/session storage never crosses applications. */
 (function(root){
 'use strict';
+function syncNativeSession(host, product, token){
+ let name='';
+ try {
+  const saved=JSON.parse(host.localStorage.getItem(product+'.sessao'));
+  if(token && saved?.token===token && typeof saved.nome==='string') name=saved.nome;
+ } catch(e) {}
+ const message=token ? {tipo:'login',token,nome:name} : {tipo:'logout'};
+ try { host.webkit?.messageHandlers?.felyx?.postMessage(message); } catch(e) {}
+ try { host.FelyxAndroid?.evento(JSON.stringify(message)); } catch(e) {}
+}
 function createHousePicker(host){
  let pending=null;
  const cancel=()=>{if(pending)pending(null);};
@@ -47,7 +57,10 @@ function install(options){
  function draw(state){
   current=state;if(state.verified)verifiedOwner=owner();
   const verified=allowed(),canLink=state.checked&&state.available&&state.capable&&owner()!=='signed-out';
+  const previousHouseState=doc.documentElement.dataset.googleHouse;
   doc.documentElement.dataset.googleHouse=verified?'verified':'unlinked';
+  if(previousHouseState!==doc.documentElement.dataset.googleHouse)
+   doc.dispatchEvent?.(new root.Event('vinci-google-house-change'));
   box.hidden=false;
   if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out';
   button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'Desvincular Google':'Vincular Google';
@@ -77,21 +90,32 @@ function install(options){
  // Native imports allow presentation edits, not arbitrary commands without a Google ID.
  for(const id of ['edPhrase','edPhrase2','edTipo','edAlvo','edRc']){const field=doc.getElementById(id);if(field){field.disabled=true;const label=field.closest?.('label');if(label)label.hidden=true;}}
 
- async function run(task){
-  if(busy)return;const g=generation;busy=true;button.disabled=true;refresh.disabled=true;note.hidden=true;
-  try{await task();}catch(e){if(g===generation){note.hidden=false;note.textContent=String(e.message).replace(/Google Home/g,'Google');}}
+ let backgroundCheck;
+ async function run(task,propagate=false){
+  if(busy){if(propagate)throw Error('Já existe uma solicitação em andamento. Aguarde a resposta do Google.');return;}
+  const g=generation;busy=true;button.disabled=true;refresh.disabled=true;note.hidden=true;
+  try{return await task();}catch(e){if(g===generation){note.hidden=false;note.textContent=String(e.message).replace(/Google Home/g,'Google');}if(propagate)throw e;}
   finally{if(g===generation){busy=false;const text=note.hidden?'':note.textContent;draw(bridge.getState());if(text){note.hidden=false;note.textContent=text;}}}
  }
  root.VinciGoogleHouseAccountChanged=(recheck=true)=>{generation++;busy=false;verifiedOwner='';picker.cancel();bridge.cancel();draw(bridge.getState());if(recheck)Promise.resolve().then(start);};
+ root.VinciGoogleHouseConnect=async()=>{
+  const check=bridge.snapshot();
+  if(backgroundCheck)await backgroundCheck;
+  check();
+  if(owner()==='signed-out')throw Error('Entre no aplicativo para vincular sua conta Google.');
+  return run(()=>bridge.connect(),true);
+ };
  button.onclick=()=>run(()=>allowed()?bridge.disconnect():bridge.connect());refresh.onclick=()=>run(()=>bridge.refresh());
  const start=()=>{if(owner()==='signed-out'||!bridge.available()){draw(bridge.getState());return;}
-  return run(async()=>{const state=await bridge.status();if(state.connected)await bridge.refresh();});};
+  if(busy)return;
+  backgroundCheck=run(async()=>{const state=await bridge.status();if(state.connected)await bridge.refresh();});
+  return backgroundCheck;};
  root.addEventListener('storage',event=>{if(event.key===product+'.house.owner.v2'||event.key===product+'.sessao'||event.key===marker()){root.VinciGoogleHouseAccountChanged(false);start();}});
  root.addEventListener('pagehide',()=>root.VinciGoogleHouseAccountChanged(false));
  doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState==='hidden'){if(!busy)root.VinciGoogleHouseAccountChanged(false);}else if(!busy)start();});
  draw(bridge.getState());start();
  return {bridge,allowed,start};
 }
-if(root){root.VinciGoogleHouseAllowed=()=>false;root.VinciGoogleHouseUI={install};}
-if(typeof module==='object'&&module.exports)module.exports={install,createHousePicker};
+if(root){root.VinciGoogleHouseAllowed=()=>false;root.VinciGoogleHouseUI={install,syncNativeSession};}
+if(typeof module==='object'&&module.exports)module.exports={install,createHousePicker,syncNativeSession};
 })(typeof window==='object'?window:null);

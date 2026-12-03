@@ -14,6 +14,8 @@ function category(t){
  return 'Dispositivos';
 }
 function key(t){
+ if(t?.googleDeviceId)return 'google-device:'+String(t.googleDeviceId);
+ if(t?.googleSceneId)return 'google-scene:'+String(t.googleSceneId);
  const command=norm(t&&t.f).replace(/^(ativar|acionar)\s+(a\s+)?cena\s+/, 'cena ');
  return category(t)+':'+(command||norm(t&&t.ctl)||norm(t&&t.n));
 }
@@ -75,6 +77,13 @@ function orderedRooms(names){ensure();const order=prefs.roomOrder||[];return [..
 function setRoomOrder(names){ensure();prefs.roomOrder=[...new Set(names)];persist();}
 function renameRoom(oldName,newName){ensure();prefs.roomOrder=(prefs.roomOrder||[]).map(n=>n===oldName?newName:n);persist();}
 function importTiles(incoming,previous){ensure();return mergeImport(incoming,previous,prefs);}
+function resetCurrent(){
+ ensure();
+ storage.removeItem(PREFIX+scope);
+ storage.removeItem(PREFIX+scope+':snapshot');
+ prefs=empty();
+ filter='Tudo';
+}
 function acceptImport(incoming){
  if(!bound)return false;bound.setTiles(importTiles(incoming,bound.getTiles()));bound.save();bound.render();return true;
 }
@@ -125,6 +134,6 @@ function bind(options){
  const hud=root.document.getElementById('hud');if(hud)new root.MutationObserver(schedule).observe(hud,{attributes:true,attributeFilter:['data-tab']});
  bound.render();afterRender();
 }
-const api={orderedRooms,setRoomOrder,renameRoom,category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,bind,afterRender,remove,restore};
+const api={orderedRooms,setRoomOrder,renameRoom,category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,resetCurrent,bind,afterRender,remove,restore};
 if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciHouseV2=api;
 })(typeof window==='object'?window:null);
