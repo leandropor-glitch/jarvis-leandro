@@ -211,3 +211,16 @@ dashboardEdit.type = 'button';
 dashboardEdit.textContent = 'Editar organização da casa';
 dashboardEdit.onclick = () => { location.hash = 'ambientes'; const edit = document.getElementById('paola-edit-organization'); if (edit && edit.getAttribute('aria-pressed') !== 'true') edit.click(); else if (!edit) houseStatus.textContent = 'Busque sua casa para organizar ambientes e pavimentos.'; };
 document.querySelector('#dashboard .house-card').append(dashboardEdit);
+
+// 03/12 Claude: saída deliberada. Só esta ação, a expiração confirmada pelo servidor ou o cancelamento do perfil tiram da conta.
+document.getElementById('paola-sair')?.addEventListener('click', async () => {
+  const t = token;
+  localStorage.removeItem(sessionKey);
+  localStorage.removeItem('paola.house-owner.v1');
+  token = ''; houseOwner = '';
+  try { clearHouse(); } catch {}
+  form.hidden = false; controls.hidden = true;
+  document.body.classList.add('signed-out');
+  status.textContent = 'Você saiu deste aparelho.';
+  if (t) { try { await request({acao: 'sair', token: t}); } catch {} }
+});
