@@ -135,7 +135,7 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    if(body.acao==='estados')return reply({ok:true,estados:devices.map(d=>({nome:d.nome,ligado:d.ligado})),aparelhos:devices});
    const args=identity(state);
    const sceneMatch=/^(?:ativar|ativa|acionar)\s+(?:a\s+)?cena\s+(.+)$/i.exec(String(body.texto||''));
-   let result;
+   let result, requestedState;
    if(sceneMatch||body.googleSceneId){
     const name=sceneMatch?.[1]?.trim().toLocaleLowerCase();const matches=scenes.filter(c=>body.googleSceneId?String(c.id)===String(body.googleSceneId):String(c.nome||'').trim().toLocaleLowerCase()===name);
     if(!state.operations.includes('executarCena')||matches.length!==1||matches[0].executavel!==true)throw Error('Cena não disponível nesta conta Google.');
@@ -143,14 +143,20 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    }else{
     const match=/^(ligar|liga|acender|acende|desligar|desliga|apagar|apaga)\s+(.+)$/i.exec(String(body.texto||''));if(!match)throw Error('Escolha um dispositivo para ligar ou desligar.');
     const name=match[2].trim().toLocaleLowerCase(),matches=devices.filter(d=>body.googleDeviceId?String(d.id)===String(body.googleDeviceId):String(d.nome||'').trim().toLocaleLowerCase()===name);
-    const op=/^(deslig|apag)/i.test(match[1])?'desligar':'ligar';
-    if(!state.operations.includes(op)||matches.length!==1||matches[0].liga_desliga!==true)throw Error('Dispositivo não disponível nesta conta Google.');
-    check();result=await bridge.request(op,{...args,dispositivo:String(matches[0].id)});
+    if(matches.length!==1||matches[0].liga_desliga!==true)throw Error('Dispositivo não disponível nesta conta Google.');
+    const device=matches[0];
+    requestedState=body.googleToggle===true&&body.googleDeviceId&&typeof device.ligado==='boolean'
+     ? !device.ligado : !/^(deslig|apag)/i.test(match[1]);
+    const op=requestedState?'ligar':'desligar';
+    if(!state.operations.includes(op))throw Error('Dispositivo não disponível nesta conta Google.');
+    check();result=await bridge.request(op,{...args,dispositivo:String(device.id)});
    }
    check();
    if(state.contractVersion===4&&result.ok===true&&!sameIdentity(state,result))throw Error('O Google não confirmou o comando para esta conta e casa.');
-   const confirmed=result.ok===true&&result.confirmado===true;
-   return reply({...result,ok:confirmed,text:confirmed?'Comando confirmado pela casa Google.':message(result.erro||'Solicitação não confirmada pelo Google.')});
+   const disagrees=typeof requestedState==='boolean'&&typeof result.ligado==='boolean'&&result.ligado!==requestedState;
+   const confirmed=result.ok===true&&result.confirmado===true&&!disagrees;
+   const applied=confirmed&&typeof requestedState==='boolean'?{ligado:requestedState}:{};
+   return reply({...result,...applied,ok:confirmed,text:confirmed?'Comando confirmado pela casa Google.':message(result.aviso||result.erro||'Solicitação não confirmada pelo Google.')});
   }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
 }

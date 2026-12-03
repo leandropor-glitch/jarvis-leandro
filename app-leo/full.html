@@ -675,7 +675,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
     <aside class="col right">
       <section class="panel matrix" id="matrix" aria-label="Comandos da casa">
         <div class="ph"><span class="k"><i></i><b class="lbDash">favoritos</b><b class="lbSala">ambientes</b></span><button class="pb" id="editBtn" type="button" data-on="0">editar</button></div>
-        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação Google…</p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
+        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação Google…</p><p id="houseTileNotice" role="status" aria-live="polite" hidden style="margin:.5rem 0;line-height:1.4;overflow-wrap:anywhere"></p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
         <div class="editor" id="editor" hidden>
           <div class="edTipoLinha"><label>tipo<select id="edTipo"><option value="cena">cena</option><option value="aparelho">aparelho</option><option value="controle">controle remoto</option><option value="frase">frase livre</option></select></label><label>qual<select id="edAlvo"></select></label><button class="pb" id="edAtualizar" type="button">atualizar lista</button></div>
           <label>nome no botão<input id="edName" maxlength="22" autocomplete="off"></label>
@@ -721,7 +721,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 <script src="base/iris-sons.js?v=20261127leo"></script>
 <script src="base/iris.js?v=20261127leo"></script>
 <script src="base/esqueci-senha.js?v=20261127leo"></script>
-<script src="../app/session-expiry.js?v=2"></script><script src="base/onboarding-ui.js?v=google-identity-v4-20261203"></script><script src="base/liveavatar-contract.js?v=20261127leo"></script><script src="base/house-display-adapter.js?v=20261127leo"></script><script src="duo-house-v2.js?v=google-link-20261203"></script><script src="../app/duo-google-house.js?v=google-identity-v4-20261203"></script><script src="../app/google-house-ui.js?v=google-identity-v4-20261203"></script><script src="base/onboarding-contexto.js?v=20261127leo"></script><script src="base/contexto-adapter.js?v=20261127leo"></script>
+<script src="../app/session-expiry.js?v=2"></script><script src="base/onboarding-ui.js?v=google-identity-v4-20261203"></script><script src="base/liveavatar-contract.js?v=20261127leo"></script><script src="base/house-display-adapter.js?v=20261127leo"></script><script src="duo-house-v2.js?v=google-link-20261203"></script><script src="../app/duo-google-house.js?v=google-favoritos-20261203"></script><script src="../app/google-house-ui.js?v=google-identity-v4-20261203"></script><script src="base/onboarding-contexto.js?v=20261127leo"></script><script src="base/contexto-adapter.js?v=20261127leo"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1311,7 +1311,7 @@ const RC_TV = /\b(tv|televis|apple ?tv|playstation|globo|netflix|youtube)/i, RC_
 const RC_ICO = '<svg class="rcIco" viewBox="0 0 24 24" aria-label="abre o controle remoto" role="img"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="1.5"/><path d="M10 11.5h4M10 14.5h4M10 17.5h4"/></svg>';
 function tipoControle(t){ if(window.VinciGoogleHouseMode?.())return ''; if(!t || !t.n) return ''; if(t.rc === 'nao') return ''; if(t.rc) return t.rc; if(!isSceneTile(t)) return ''; return RC_TV.test(t.n) ? 'tv' : (RC_AR.test(t.n) ? 'ar' : (RC_SOM.test(t.n) ? 'som' : '')); }
 function renderMatrix(){
-  if(window.VinciGoogleHouseAllowed?.()!==true){gridEl.replaceChildren();roomBar.replaceChildren();document.getElementById('pavBar').replaceChildren();return;}
+  if(window.VinciGoogleHouseAllowed?.()!==true){gridEl.replaceChildren();const notice=document.getElementById('houseTileNotice');notice.hidden=true;notice.textContent='';roomBar.replaceChildren();document.getElementById('pavBar').replaceChildren();return;}
   limparEstadosDeCena();renderRoomTabs();
   const naSala=document.getElementById('hud').dataset.tab==='rooms', ordem=tiles.map((t,i)=>i).sort((a,b)=>naSala?0:(tiles[b].fav?1:0)-(tiles[a].fav?1:0));
   gridEl.innerHTML = ordem.filter(i=>(naSala||editMode||tiles[i].fav)&&!coTile(tiles[i])).map((i)=>{const t=tiles[i],cena=isSceneTile(t),room=roomForTile(t),fora=(naSala&&(roomActive==='Favoritos'?!t.fav:room!==roomActive))||(naSala&&pavAtivo&&!salaNoPav(room))||(!editMode&&!t.n);return `<button class="tile${cena ? ' scene-command' : ''}${t.fav?' fav':''}${t.ctl?' ctl':''}" type="button" data-i="${i}" data-room="${esc(room)}" ${fora?'hidden':''} ${t.n ? '' : 'data-empty="1"'} ${cena ? 'data-scene="1"' : (t.f2 ? 'data-toggle="1" data-on="'+(tileOn[i]?'1':'0')+'"' : '')} title="${esc(!cena && t.f2 ? (tileOn[i] ? t.f2 : t.f) : (t.f||'vazio'))}">${t.ctl?'<span class="ctlTag">controle</span>':''}${tipoControle(t)||t.ctl?RC_ICO:''}<span>${t.n ? esc(t.n) : '+'}</span>${cena?'<span class="scene-result" aria-live="polite"></span>':''}</button>`}).join('') + (editMode ? '<button class="tile addTile" type="button" data-add="1" aria-label="Adicionar">+</button>' : '');
@@ -1462,31 +1462,58 @@ function moverBotao(de, para){
 })();
 
 const FAIL_RX = /não concluída|não consegui|não foi poss|falhou|\berro\b|indispon|não encontrei|não achei/i;
+const pendingHouseTiles = new Set();
 async function runTile(i, btn){
   if(window.VinciGoogleHouseAllowed?.()!==true)return;
   const t = tiles[i]; if(!t || !t.f) return;
   const cena = isSceneTile(t);
   if(cena && tipoControle(t)) setTimeout(()=>abrirControle(tipoControle(t), t), 350);   // a cena roda e, por fim, o controle remoto abre na mão do cliente
-  if(cena ? btn.dataset.scenePending === '1' : btn.dataset.busy === '1') return;
+  const bridge=window.VinciGoogleHouseBridge, binding=bridge.getState(), session=SESSAO;
+  const id=cena?t.googleSceneId:t.googleDeviceId;
+  const key=JSON.stringify([session,binding.structureId,binding.accountId||binding.email,cena,id]);
+  if(!id||pendingHouseTiles.has(key))return;
+  pendingHouseTiles.add(key);
+  const notice=document.getElementById('houseTileNotice'); notice.hidden=true; notice.textContent='';
   if(cena) btn.dataset.scenePending = '1';
   if(cena) feedbackCena(btn);
-  const turningOff = !cena && !!(t.f2 && tileOn[i]);
-  const frase = turningOff ? t.f2 : t.f;
+  let turningOff = !cena && !!(t.f2 && tileOn[i]);
+  let frase = turningOff ? t.f2 : t.f;
   if(!cena){ btn.dataset.busy = '1'; btn.dataset.res = ''; }
   if(!cena && !conv) setState('thinking', t.n.toLowerCase());
-  let texto = '';
+  let texto='',ok=false,observed;
   try{
-    const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: frase, googleDeviceId:t.googleDeviceId, googleSceneId:t.googleSceneId });
-    const j = await r.json(); if(sessaoCaiu(r, j)){ btn.dataset.busy='0'; return; }
-    texto = j.ok ? String(j.text || 'Pronto, feito.').replace(/\balexa\b/gi, 'Vinci') : '';
-  }catch(e){ texto = ''; }
-  if(!cena) btn.dataset.busy = '0'; else btn.dataset.scenePending = '0';
-  const ok = !!texto && !FAIL_RX.test(texto);
-  btn.dataset.res = cena ? (ok ? '' : 'fail') : (ok ? 'ok' : 'fail'); if(cena&&!ok){const result=btn.querySelector('.scene-result');if(result)result.textContent='Não concluída';} if(!cena) setTimeout(()=>{ btn.dataset.res = ''; }, 1800);
-  if(!cena && ok && t.f2){ if(turningOff) delete tileOn[i]; else tileOn[i] = 1; saveOn(); btn.dataset.on = tileOn[i] ? '1' : '0'; btn.title = tileOn[i] ? t.f2 : t.f; }
+    const r=await felyxHouseRequest({acao:'comando',token:session,texto:frase,googleToggle:!cena&&!!t.f2,googleDeviceId:t.googleDeviceId,googleSceneId:t.googleSceneId});
+    const j=await r.json();
+    if(SESSAO!==session||sessaoCaiu(r,j))return;
+    ok=j.ok===true;
+    texto=String(j.text||j.mensagem||j.erro||(ok?'Comando confirmado pela casa Google.':'O Google não confirmou o comando.'));
+    observed=j.ligado;
+  }catch(e){texto=String(e?.message||'O Google não respondeu ao comando.');}
+  finally{pendingHouseTiles.delete(key);}
+  if(SESSAO!==session||!window.VinciGoogleHouseAllowed?.()||!window.VinciGoogleHouse.sameIdentity(binding,bridge.getState()))return;
+  const currentIndex=tiles.findIndex(tile=>cena?tile.googleSceneId===id:tile.googleDeviceId===id);
+  if(currentIndex<0)return;
+  if(!cena&&ok&&typeof observed==='boolean'){
+    if(observed)tileOn[currentIndex]=1;else delete tileOn[currentIndex];
+    turningOff=!observed;frase=turningOff?t.f2:t.f;
+    saveOn();
+  }
+  const currentButton=gridEl.querySelector('.tile[data-i="'+currentIndex+'"]');
+  if(currentButton){
+    currentButton.dataset.busy='0';currentButton.dataset.scenePending='0';
+    currentButton.dataset.res=cena?(ok?'':'fail'):(ok?'ok':'fail');
+    if(!cena){
+      currentButton.dataset.on=tileOn[currentIndex]?'1':'0';
+      currentButton.title=tileOn[currentIndex]?t.f2:t.f;
+      setTimeout(()=>{currentButton.dataset.res='';},1800);
+    }else if(!ok){
+      const result=currentButton.querySelector('.scene-result');if(result)result.textContent='Não concluída';
+    }
+  }
   if(!cena) dotHouse.dataset.on = ok ? '1' : (dotHouse.dataset.on === '1' && texto ? '1' : '0');
-  const first = (texto || 'Sem resposta do cérebro.').split(/(?<=[.!?])\s/)[0];
-  if(!cena || !ok) addCard({ id:'toque', kicker:'casa · toque', title: esc(t.n) + (t.f2 ? (turningOff ? ' · desligar' : ' · ligar') : ''), body: cena && !ok ? 'Não concluída.' : esc(first), chips:[{t: ok ? 'executado' : (cena ? 'Não concluída' : 'falhou'), on: ok}], foot:'ponte vinci · '+esc(frase), ttl: 12000 });
+  if(!ok){notice.textContent=t.n+' — '+texto;notice.hidden=false;}
+  const first = texto.split(/(?<=[.!?])\s/)[0];
+  if(!cena || !ok) addCard({ id:'toque', kicker:'casa · toque', title: esc(t.n) + (t.f2 ? (turningOff ? ' · desligar' : ' · ligar') : ''), body: esc(first), chips:[{t: ok ? 'executado' : (cena ? 'Não concluída' : 'falhou'), on: ok}], foot:'ponte vinci · '+esc(frase), ttl: 12000 });
   if(!cena && !conv) setState('idle', '');
 }
 
@@ -2138,6 +2165,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const key=t=>t.googleDeviceId?'device:'+t.googleDeviceId:t.googleSceneId?'scene:'+t.googleSceneId:'';
       const present=new Set(incoming.map(key));
       tiles=VinciHouseV2.importTiles(incoming,reset?[]:tiles.filter(t=>present.has(key(t)))).filter(t=>present.has(key(t)));
+      const states=new Map(data.dispositivos.map(device=>[String(device.id),device.ligado]));
+      tileOn={};
+      tiles.forEach((tile,index)=>{if(tile.googleDeviceId&&states.get(String(tile.googleDeviceId))===true)tileOn[index]=1;});
+      saveOn();
       casaGen={aparelhos:incoming.filter(t=>t.houseKind==='device').map(t=>t.n),cenas:incoming.filter(t=>t.houseKind==='scene').map(t=>t.n)};
       saveTiles();
     }
