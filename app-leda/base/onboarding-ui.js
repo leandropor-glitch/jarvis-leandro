@@ -314,7 +314,7 @@
     const bridge = window.VinciGoogleHouseBridge;
     const state = bridge.getState();
     const inventory = bridge.getInventory();
-    if(!state.verified || !inventory || inventory.email !== state.email || inventory.structureId !== state.structureId) return null;
+    if(!state.verified || !window.VinciGoogleHouse?.sameIdentity?.(state, inventory)) return null;
     const rooms = new Map();
     for(const device of inventory.dispositivos){
       const room = device.ambiente || 'Sem ambiente';

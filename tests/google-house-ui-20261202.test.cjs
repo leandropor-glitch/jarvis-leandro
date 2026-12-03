@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const {createBridge}=require('../app/duo-google-house.js');
+const googleHouse=require('../app/duo-google-house.js');
 const ops=['status','conectar','desconectar','listar','estado','ligar','desligar'];
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function setup({product='felyx',native=true,version=3,stored=false,session=true}={}){
@@ -11,7 +11,7 @@ function setup({product='felyx',native=true,version=3,stored=false,session=true}
  const key=product+'.google.house.v2:phone-123';
  if(stored){linked=true;store.set(key,JSON.stringify({provider:'google',email:'owner@example.test',structureId:'house-1'}));}
  const doc={documentElement:{dataset:{}},getElementById:id=>elements.get(id),createElement:()=>element(''),addEventListener:(name,fn)=>docListeners[name]=fn,visibilityState:'visible'};
- const host={document:doc,setTimeout,clearTimeout,confirm:()=>true,addEventListener:(name,fn)=>listeners[name]=fn,localStorage:{getItem:key=>store.get(key)||null,setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)},VinciGoogleHouse:{createBridge}};
+ const host={document:doc,setTimeout,clearTimeout,confirm:()=>true,addEventListener:(name,fn)=>listeners[name]=fn,localStorage:{getItem:key=>store.get(key)||null,setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)},VinciGoogleHouse:googleHouse};
  if(native)host.webkit={messageHandlers:{felyx:{postMessage(m){calls.push(m);let response;
  if(m.op==='conectar')linked=true;
  if(m.op==='desconectar')linked=false;

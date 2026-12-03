@@ -40,7 +40,14 @@ function install(options){
  const doc=root.document,storage=root.localStorage,product=options.product;
  const owner=()=>options.getSession()?storage.getItem(product+'.house.owner.v2')||'signed-out':'signed-out';
  const marker=()=>product+'.google.house.v2:'+owner();
- const read=()=>{try{const value=JSON.parse(storage.getItem(marker())||'{}');return value.contractVersion===3?value:{};}catch(e){return {};}};
+ const read=()=>{
+  try{
+   const value=JSON.parse(storage.getItem(marker())||'{}');
+   if(![3,4].includes(value?.contractVersion))return {};
+   if(value.disconnected===true)return {contractVersion:value.contractVersion,disconnected:true};
+   return value.provider==='google'&&root.VinciGoogleHouse.sameIdentity(value,value)?value:{};
+  }catch(e){return {};}
+ };
  const write=value=>storage.setItem(marker(),JSON.stringify(value));
  let busy=false,verifiedOwner='',current={},generation=0;
  const picker=createHousePicker(root);
@@ -69,22 +76,25 @@ function install(options){
   options.render();
   if(!busy){note.hidden=verified;note.textContent=owner()==='signed-out'?'Entre no aplicativo para vincular sua conta Google.':!state.available?'Use um aplicativo compatível para vincular sua conta Google.':!state.checked?'Verificando disponibilidade da vinculação Google…':!state.capable?'Atualize o aplicativo para vincular sua conta Google com segurança.':'Vincule sua conta Google para importar a casa.';}
  }
- function clear(){options.clear();write({contractVersion:3,disconnected:true});}
+ function clear(){options.clear();write({contractVersion:current.contractVersion===4?4:3,disconnected:true});}
  const bridge=root.VinciGoogleHouse.createBridge(root,{
   getOwner:owner,getBinding:read,onState:draw,
   selectHouse:structures=>{const g=generation,o=owner();return picker.select(structures,()=>g===generation&&o===owner());},
   onDisconnectIntent:clear,
   onImport:(data,{reset})=>{
    const account=bridge.getState(),old=read();
-   const changed=old.provider!=='google'||old.email!==account.email||old.structureId!==account.structureId;
+   const changed=old.provider!=='google'||!root.VinciGoogleHouse.sameIdentity(old,account);
    if(reset||changed)options.clear();
    options.import(data,account,{reset:reset||changed});
-   write({contractVersion:3,provider:'google',email:account.email,structureId:account.structureId,house:account.house,disconnected:false});
+   const binding={contractVersion:account.contractVersion,provider:'google',structureId:account.structureId,house:account.house,disconnected:false};
+   if(account.contractVersion===4)binding.accountId=account.accountId;
+   else binding.email=account.email;
+   write(binding);
   }
  });
  root.VinciGoogleHouseBridge=bridge;
  root.VinciGoogleHousePermittedTile=tile=>{
-  if(!allowed())return false;const house=bridge.getInventory();if(!house)return false;
+  if(!allowed())return false;const house=bridge.getInventory();if(!root.VinciGoogleHouse.sameIdentity(current,house))return false;
   return tile.googleDeviceId?current.operations.includes('ligar')&&current.operations.includes('desligar')&&house.dispositivos.some(d=>String(d.id)===String(tile.googleDeviceId)&&d.liga_desliga===true):tile.googleSceneId?current.operations.includes('executarCena')&&(house.cenas||[]).some(c=>String(c.id)===String(tile.googleSceneId)&&c.executavel===true):false;
  };
  // Native imports allow presentation edits, not arbitrary commands without a Google ID.
