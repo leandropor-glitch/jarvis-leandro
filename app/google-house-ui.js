@@ -2,12 +2,14 @@
 (function(root){
 'use strict';
 function syncNativeSession(host, product, token){
- let name='';
+ let name='',phone='';
  try {
   const saved=JSON.parse(host.localStorage.getItem(product+'.sessao'));
   if(token && saved?.token===token && typeof saved.nome==='string') name=saved.nome;
+  if(token && saved?.token===token && saved.telefone) phone=String(saved.telefone);
  } catch(e) {}
- const message=token ? {tipo:'login',token,nome:name} : {tipo:'logout'};
+ // 03/12/2026: o telefone identifica a conta no app; o vínculo Google fica preso à conta, não ao token.
+ const message=token ? (phone?{tipo:'login',token,nome:name,telefone:phone}:{tipo:'login',token,nome:name}) : {tipo:'logout'};
  try { host.webkit?.messageHandlers?.felyx?.postMessage(message); } catch(e) {}
  try { host.FelyxAndroid?.evento(JSON.stringify(message)); } catch(e) {}
 }
@@ -52,6 +54,7 @@ function install(options){
  let busy=false,verifiedOwner='',current={},generation=0;
  const picker=createHousePicker(root);
  const onboardingLink=doc.getElementById('googleOnboardingLink');
+ if(onboardingLink){onboardingLink.textContent='Vincular Google';}
  if(onboardingLink)onboardingLink.onclick=event=>{event.preventDefault();if(owner()!=='signed-out')root.VinciOnboarding.abrirCasa();};
  const button=doc.getElementById('ghomeBtn'),box=doc.getElementById('ghome'),edit=doc.getElementById('editBtn');
  const note=doc.getElementById('googleHouseNotice');
@@ -71,6 +74,11 @@ function install(options){
   box.hidden=false;
   if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out';
   button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'Desvincular Google':'Vincular Google';
+  // 03/12/2026 (Leandro): vinculado mostra a conta (e-mail) e a casa, e o botão Desvincular Google fica visível.
+  if(verified)button.dataset.connected='true';else delete button.dataset.connected;
+  let account=doc.getElementById('ghomeConta');
+  if(!account&&typeof box.prepend==='function'){account=doc.createElement('span');account.id='ghomeConta';account.className='ghome-conta';box.prepend(account);}
+  if(account){account.hidden=!verified;account.textContent=verified?['Google vinculado',state.email,state.house].filter(Boolean).join(' · '):'';}
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
   if(!verified)options.lock();
   options.render();
