@@ -277,7 +277,8 @@ body.vision .tile,body.vision .chip{border-radius:28px}
   addEventListener('DOMContentLoaded', folgas); addEventListener('resize', folgas); addEventListener('orientationchange', ()=>setTimeout(folgas, 250));
 })();
 </script>
-<script src="base/senha-campos.js?v=20261127leo" defer></script></head>
+<script src="base/senha-campos.js?v=20261127leo" defer></script><script src="../app/client-session.js?v=20261203-1"></script><script src="../app/session-expiry.js?v=2"></script>
+</head>
 <body>
 
 <!-- ================= LOGIN ================= -->
@@ -539,7 +540,8 @@ function abrirSite(endereco){
 document.addEventListener('click', (e) => { const a = e.target.closest('a[target="_blank"]'); if (a && NATIVO){ e.preventDefault(); abrirExterno(a.href); } });
 
 /* ===================== sessão ===================== */
-let sessao = store.get('leo.sessao', null);   // { token, nome, telefone }
+const clientSession = vinciClientSession(window, 'leo', APP_URL);
+let sessao = clientSession.current();   // { token, nome, telefone }
 function primeiroNome(){ return (sessao && sessao.nome) ? sessao.nome.split(' ')[0] : ''; }
 
 /* ===================== login ===================== */
@@ -610,8 +612,7 @@ $('#fSenha').addEventListener('submit', async (e) => {
 });
 function entrou(j){
   sessao = { token: j.token, nome: j.nome || '', telefone: L.tel, demo: !!j.demo };
-  store.set('leo.sessao', sessao);
-  avisarNativo('login', { nome: sessao.nome, token: sessao.token });
+  clientSession.save(sessao);
   abrirApp();
 }
 function avisarNativo(tipo, dados){
@@ -619,9 +620,14 @@ function avisarNativo(tipo, dados){
   try{ window.LeoAndroid && window.LeoAndroid.evento && window.LeoAndroid.evento(JSON.stringify({ tipo, ...dados })); }catch(e){}
 }
 async function sair(){
-  try{ await api('sair', { token: sessao && sessao.token }); }catch(e){}
+  const token = tokenSessao();
+  limparSessaoLocal('explicit', token);
+  try{ await api('sair', { token }); }catch(e){}
+}
+function limparSessaoLocal(reason, token){
+  if (token !== tokenSessao() || !clientSession.clear(token, reason)) return;
   if (conv) conv.end();
-  sessao = null; store.del('leo.sessao'); avisarNativo('logout', {});
+  sessao = null;
   $('#app').hidden = true; $('#login').hidden = false; mostraForm('fTel'); $('#senha').value = '';
 }
 $('#bSair').addEventListener('click', sair);
@@ -933,8 +939,12 @@ function quemFala(p){
 }
 // a ponte do Leo exige a sessão do app em cada pedido de voz e de cérebro (401 = entrar de novo)
 function tokenSessao(){ return (sessao && sessao.token) ? sessao.token : ''; }
+const confirmarExpiracao = felyxSessionGuard(tokenSessao, () => {
+  toast('Sua sessão expirou. Entre de novo.');
+  limparSessaoLocal('revoked', tokenSessao());
+}, APP_URL);
 function sessaoCaiu(r, j){
-  if ((r && r.status === 401) || (j && j.relogar)){ toast('Sua sessão expirou. Entre de novo.'); sair(); return true; }
+  if ((r && r.status === 401) || (j && j.relogar)){ void confirmarExpiracao(tokenSessao()); return true; }
   return false;
 }
 /* ===================== permissão de IA (Google e Anthropic) ===================== */
@@ -947,7 +957,7 @@ function gravarIA(v){ store.set(chaveIA(), v); $('#ajIA').checked = v === true; 
 function urlDoFull(search = ''){
   const q = new URLSearchParams(search);
   q.delete('cerebro'); q.delete('modo');
-  q.set('v', 'google-favoritos-20261203');
+  q.set('v', 'sessao-persistente-20261203');
   return 'full.html?' + q.toString();
 }
 function irParaGen(){
@@ -1544,7 +1554,9 @@ async function abrirApp(){
   $('#ajNome').textContent = (sessao.nome || '—') + (sessao.demo ? ' · demonstração' : '');
   const t = digitos(sessao.telefone); $('#ajTel').textContent = t ? '+' + t.slice(0, 2) + ' ' + t.slice(2, 4) + ' ' + t.slice(4, -4) + '-' + t.slice(-4) : '';
   $('#versao').textContent = 'Leo AI Vinci · versão ' + VERSAO + (PLAT ? ' · ' + PLAT : '');
-  avisarNativo('login', { nome: sessao.nome, token: sessao.token });
+  const openingToken = sessao.token;
+  try{ await clientSession.mirror(sessao); }catch(e){}
+  if (tokenSessao() !== openingToken) return;
   if (irParaGen()) return;
   layout(); estado('idle', saudacao().toUpperCase() + ', CHEFE');
   $('#saud').textContent = saudacao() + ', Chefe.';
@@ -1553,13 +1565,17 @@ async function abrirApp(){
   $('#ajIA').checked = iaAceita(); avisarNativo('ia', { aceito: iaAceita() });
   if (store.get(chaveIA(), null) === null) permissaoIA();
   // confere a sessão no servidor (expirou ou foi encerrada em outro lugar)
-  try{ const j = await api('sessao', { token: sessao.token }); if (j.ok){ sessao.nome = j.nome || sessao.nome; sessao.demo = !!j.demo; store.set('leo.sessao', sessao); $('#ajNome').textContent = sessao.nome; } else if (j.erro === 'sessao'){ toast('Sua sessão expirou. Entre de novo.'); sair(); } }catch(e){}
+  try{ const token = tokenSessao(); const j = await api('sessao', { token }); if (token !== tokenSessao()) return; if (j.ok){ sessao.nome = j.nome || sessao.nome; sessao.demo = !!j.demo; store.set('leo.sessao', sessao); $('#ajNome').textContent = sessao.nome; } else if (j.ok === false && j.erro === 'sessao'){ toast('Sua sessão expirou. Entre de novo.'); limparSessaoLocal('revoked', token); } }catch(e){}
 }
 setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carregarMercado(); } }, 5 * 60e3);
 setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carregarNoticias(); } }, 30 * 60e3);
 setInterval(() => { if (document.visibilityState === 'visible' && sessao){ carregarCasa(true); } }, 10 * 60e3);   // mantém o indicador da casa honesto
 requestAnimationFrame(animarBarras);
-if (sessao && sessao.token) abrirApp(); else { $('#login').hidden = false; mostraForm('fTel'); }
+clientSession.start(recovered => {
+  sessao = recovered;
+  if (sessao) abrirApp();
+  else { $('#login').hidden = false; mostraForm('fTel'); }
+});
 // o app nativo espera este aviso; sem ele (rede ruim, script que não rodou) mostra a tela de "tentar de novo"
 avisarNativo('pronto', {});
 </script>

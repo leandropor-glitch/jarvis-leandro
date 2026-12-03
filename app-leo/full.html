@@ -609,6 +609,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 #googleHouseNotice{color:var(--muted,#aaa);font-size:13px;line-height:1.5;margin:12px 0}
 #ghome{flex-wrap:wrap}#ghomeBtn{text-transform:none}
 </style>
+<script src="../app/client-session.js?v=20261203-1"></script>
 </head>
 <body>
 <div class="unlock" id="unlock" hidden role="button" tabindex="0" aria-label="Toque para ler a sua íris">
@@ -711,9 +712,8 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 // Félix GEN dentro do app (iPhone, iPad, Mac, Android): o login é o do app; a sessão chega pelo localStorage (mesmo endereço).
 // Sessão inválida = volta para o login do app. O app nativo espera o aviso "pronto".
 (function(){
-  try{ const s = JSON.parse(localStorage.getItem('leo.sessao') || 'null'); if(s && s.token) localStorage.setItem('leo_sessao', s.token); }catch(e){}
   const aviso = (tipo) => { try{ window.webkit.messageHandlers.felyx.postMessage({ tipo }); }catch(e){} try{ window.FelyxAndroid.evento(JSON.stringify({ tipo })); }catch(e){} };
-  window.felyxVoltarAoLogin = function(){ try{ localStorage.removeItem('leo.sessao'); localStorage.removeItem('leo_sessao'); }catch(e){} aviso('logout'); location.replace('./' + location.search); };
+  window.felyxVoltarAoLogin = function(){ location.replace('./' + location.search); };
   addEventListener('DOMContentLoaded', () => aviso('pronto'));
 })();
 </script>
@@ -987,16 +987,18 @@ const SESSION_ID = 'hud-' + Math.random().toString(36).slice(2, 8);
 
 /* ===================== acesso (login) ===================== */
 const LOGIN_URL = 'https://ia.uservinci.com/api/felix/login';
-let SESSAO = '';
-try{ SESSAO = localStorage.getItem('leo_sessao') || ''; }catch(e){}
-VinciGoogleHouseUI.syncNativeSession(window,'leo',SESSAO);
+const clientSession = vinciClientSession(window, 'leo', 'https://ia.uservinci.com/api/felyx-pre-vps/felix/app');
+let SESSAO = clientSession.current()?.token || '';
+if (SESSAO) void clientSession.mirror(clientSession.current()).catch(()=>{});
 function salvarSessao(t,telefone){
-  if(t && telefone){try{localStorage.setItem('leo.sessao',JSON.stringify({token:t,telefone:String(telefone).replace(/\D/g,'')}));}catch(e){}}
+  if (t){
+    const previous = clientSession.current();
+    const record = clientSession.save({...(previous?.token === t ? previous : {}), token:t, ...(telefone ? {telefone} : {})});
+    void clientSession.mirror(record).catch(()=>{});
+  } else if (!clientSession.clear(SESSAO, 'revoked')) return;
   SESSAO = t || '';
   const houseLink = document.getElementById('googleOnboardingLink');
   if (houseLink) houseLink.hidden = !SESSAO;
-  try{ if(t) localStorage.setItem('leo_sessao', t); else {localStorage.removeItem('leo_sessao');localStorage.removeItem('leo.sessao');} }catch(e){}
-  VinciGoogleHouseUI.syncNativeSession(window,'leo',SESSAO);
   if(syncMatrixOwner()){
     casaGen = {aparelhos:[],cenas:[]}; window.felyxCOAllScenes = []; tiles = loadTiles(); tileOn = JSON.parse(localStorage.getItem(MATRIX_ON_KEY)||'{}'); salas = JSON.parse(localStorage.getItem('leo.salas.v1')||'null') || {renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}}; roomActive = localStorage.getItem('leo.room.active')||'';
     renderMatrix();
@@ -2646,18 +2648,16 @@ const unlockEl = document.getElementById('unlock');
 function liberarEComecar(){ if(unlockEl.hidden) return; unlockEl.hidden = true; primeAudio(); if(!conv) start(); }
 unlockEl.addEventListener('pointerdown', liberarEComecar);
 unlockEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') liberarEComecar(); });
-(function autoAbrir(){ /* semIrisAuto */ try{ unlockEl.hidden = true; }catch(e){}
-  if(!SESSAO){ mostrarLogin(''); return; }
-  try{ VinciOnboarding.talvezAbrir(); }catch(e){}   // onboarding Vinci: uma vez por IA, no primeiro acesso
-  try{ talkBtn.title = 'Fale com o Leo'; talkBtn.setAttribute('aria-label', 'Fale com o Leo'); }catch(e){}
-  return;
-
-  if(!SESSAO){ mostrarLogin(''); return; }
-  let podeTocar = false;
-  try{ if(navigator.userActivation && navigator.userActivation.hasBeenActive) podeTocar = true; }catch(e){}
-  try{ const AC = window.AudioContext || window.webkitAudioContext; const t = new AC(); podeTocar = podeTocar || t.state === 'running'; if(podeTocar){ fxCtx = t; } else t.close(); }catch(e){}
-  if(podeTocar){ primeAudio(); setTimeout(()=>{ if(!conv) start(); }, 300); }
-  else { unlockEl.hidden = false; setTimeout(()=>{ try{ unlockEl.focus(); }catch(e){} }, 50); }
+(function autoAbrir(){
+  unlockEl.hidden = true;
+  clientSession.start(recovered => {
+    if (!recovered) { mostrarLogin(''); return; }
+    if (SESSAO !== recovered.token) salvarSessao(recovered.token, recovered.telefone);
+    void confirmarExpiracao(recovered.token);
+    try{ VinciOnboarding.talvezAbrir(); }catch(e){}
+    talkBtn.title = 'Fale com o Leo';
+    talkBtn.setAttribute('aria-label', talkBtn.title);
+  });
 })();
 // tecla D: demonstra a animação da fala por 6 s sem conectar; B: briefing; I: abertura (íris); M: recarrega mercado e notícias
 document.addEventListener('keydown', (e)=>{
