@@ -810,7 +810,7 @@ function renderCasa(){
     const text = document.createElement('p'); text.className = 'kick'; text.style.letterSpacing = '0';
     text.textContent = 'Conecte sua casa dentro do aplicativo para ver os controles.'; panel.append(text);
     if (sessao && sessao.token) {
-      const link = document.createElement('a'); link.href = 'full.html'; link.textContent = 'Abrir aplicativo'; panel.append(link);
+      const link = document.createElement('a'); link.href = urlDoFull(); link.textContent = 'Abrir aplicativo'; panel.append(link);
     }
   }
   estadoCasa(false, 'casa não vinculada');
@@ -944,11 +944,18 @@ function iaAceita(){ return store.get(chaveIA(), null) === true; }
 function gravarIA(v){ store.set(chaveIA(), v); $('#ajIA').checked = v === true; avisarNativo('ia', { aceito: v === true }); if (v === true) irParaGen(); }
 // cérebro do app: Leo GEN (Gemini, ferramentas na própria página), pedido do Leandro em 30/10.
 // A conta de demonstração da revisão das lojas continua na tela clássica; ?cerebro=claude também volta para ela.
+function urlDoFull(search = ''){
+  const q = new URLSearchParams(search);
+  q.delete('cerebro'); q.delete('modo');
+  q.set('v', 'google-identity-v4-20261203');
+  return 'full.html?' + q.toString();
+}
 function irParaGen(){
   // 13/11/2026 (Leandro): logado, abre sempre o Leo Full (igual à Leda); a permissão de IA é pedida lá dentro. Só ?cerebro=claude fica nesta tela clássica.
   if (!sessao || !sessao.token) return false;
   try{ localStorage.setItem('leo_sessao', sessao.token); }catch(e){}
-  const q = new URLSearchParams(location.search); q.delete('cerebro'); q.delete('modo'); q.set('v', 'google-link-20261203'); location.replace('full.html?' + q.toString()); return true;   // v novo a cada publicação: o app nunca abre a tela antiga do cache
+  location.replace(urlDoFull(location.search));
+  return true;
 }
 let iaPedido = null;
 function permissaoIA(){
