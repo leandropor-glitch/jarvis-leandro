@@ -148,7 +148,7 @@ function showHouse(data){
  window.PaolaHouseEditor.mount(houseList,[['Dispositivos',devs.map(d=>({nome:d.nome}))],['Cenas',cenas.map(c=>({nome:c.nome}))]],houseOwner);
  houseStatus.textContent='';
 }
-function drawGoogle(available){googleAvailable=available;linkBtn.hidden=!token||googleLinked;refreshBtn.hidden=!available||!googleLinked;unlinkBtn.hidden=!available||!googleLinked;const e=document.querySelector('#dashboard .house-card button');if(e)e.hidden=!googleLinked;}
+function drawGoogle(available){googleAvailable=available;linkBtn.hidden=!token||!available||googleLinked;refreshBtn.hidden=!available||!googleLinked;unlinkBtn.hidden=!available||!googleLinked;const e=document.querySelector('#dashboard .house-card button');if(e)e.hidden=!googleLinked;}
 async function googleSync(){
  if(!token)return;
  try{const st=await googleRequest('estado');googleLinked=!!st.vinculado;drawGoogle(!!st.disponivel);syncGoogleStep();
