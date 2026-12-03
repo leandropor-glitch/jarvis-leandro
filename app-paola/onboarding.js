@@ -10,7 +10,7 @@
     const data = await response.json().catch(() => null);
     if (!response.ok || data?.ok !== true || data.ia !== 'paola') {
       const error = new Error(response.status === 401 ? 'Sua sessão expirou. Entre novamente.' : 'Não foi possível confirmar seu perfil. Tente novamente.');
-      error.expired = response.status === 401; throw error;
+      error.expired = response.status === 401 && data?.erro === 'sessao'; throw error;
     }
     if (typeof data.onboarding_required !== 'boolean' || !data.perfil || typeof data.perfil.nome !== 'string') throw new Error('O serviço não confirmou seu perfil. Tente novamente.');
     return data;

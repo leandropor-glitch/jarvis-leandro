@@ -52,7 +52,7 @@ async function request(data, url = 'https://ia.uservinci.com/api/felix/app') {
   const result = await response.json();
   if (!response.ok || result.ok === false || result.erro) {
     const error = new Error(result.mensagem || 'A central não confirmou a solicitação.');
-    error.expired = result.erro === 'sessao' || response.status === 401;
+    error.expired = result.erro === 'sessao'; // 03/12 Claude: 401 sem erro 'sessao' (proxy, rede) não desloga
     throw error;
   }
   return result;
@@ -139,7 +139,7 @@ let googleLinked=false, googleAvailable=false;
 async function googleRequest(action){
  const response=await fetch('https://felyx-local.uservinci.com/webhook/paola-google/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
  const data=await response.json().catch(()=>({}));
- if(!response.ok||data.ok===false){const e=new Error({sessao_expirada:'Entre na Paola novamente.',google_nao_vinculado:'Vincule sua conta Google.'}[data.erro]||'O Google não respondeu agora. Tente de novo.');e.expired=response.status===401;throw e;}
+ if(!response.ok||data.ok===false){const e=new Error({sessao_expirada:'Entre na Paola novamente.',google_nao_vinculado:'Vincule sua conta Google.'}[data.erro]||'O Google não respondeu agora. Tente de novo.');e.expired=response.status===401&&data.erro==='sessao_expirada';throw e;}
  return data;
 }
 function clearHouse(){houseList.replaceChildren();houseStatus.textContent='';try{if(houseOwner)localStorage.removeItem('paola.house-layout.v1:'+houseOwner);}catch{}}
