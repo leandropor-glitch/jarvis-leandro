@@ -135,8 +135,7 @@ html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] :is(#roomBar,#p
   }
 }
 
-/* The specialty remains reachable from its Dashboard card. */
-html body #hud#hud#hud[data-duo-layout-v2] > .appTabs > [data-tab-target="receitas"] {display:none!important;}
+/* 03/12 (Leandro): a aba Receitas volta a aparecer na barra de abas da Leda. */
 
 /* Filter presentation is independent of the optional provider adapter. */
 html body #hud#hud#hud[data-duo-layout-v2] #catBar > button {border:1px solid var(--line,#454545)!important;border-radius:20px!important;background:transparent!important;color:var(--ink,#eee)!important;}
@@ -155,3 +154,17 @@ html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile > span:not(.ctlTag):not
 /* Keep category names intact on narrow phones. */
 html body #hud#hud#hud[data-duo-layout-v2] #catBar {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;}
 html body #hud#hud#hud[data-duo-layout-v2] #matrix #catBar > button {min-width:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;padding:7px 2px!important;font-size:11px!important;letter-spacing:0!important;}
+
+/* 03/12/2026 (Leandro, mesma implementação do Felyx): conta Google vinculada visível em Ambientes, com Desvincular ao lado. */
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeConta:not([hidden]) {
+ display:block;width:100%;text-align:end;overflow-wrap:anywhere;
+ font:500 11px/1.3 var(--sans,system-ui);letter-spacing:normal;text-transform:none;color:#cfcfcf;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeBtn[data-connected="true"] {color:#ff8585!important;text-transform:none!important;}
+
+/* 03/12/2026 (Leandro): no Dashboard a foto ocupa o espaço dela (igual ao Felyx), em vez do quadro fixo de 180 px. */
+html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .stage > .center {
+  width:100%!important; height:auto!important; aspect-ratio:1 / 1!important;
+  max-height:min(62dvh,560px)!important; justify-self:stretch!important;
+  border-radius:16px!important;
+}

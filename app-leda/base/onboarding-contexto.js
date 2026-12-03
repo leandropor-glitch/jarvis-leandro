@@ -22,7 +22,7 @@
     // Ponte da casa. Google ainda em validação (PDF, item 7): aparece, mas marcado como em validação.
     pontes: [
       { id:'amazon', rotulo:'Amazon', detalhe:'Echo e dispositivos ligados à conta Amazon' },
-      { id:'google', rotulo:'Google', detalhe:'Google Home (em validação pela Vinci)' },
+      { id:'google', rotulo:'Google', detalhe:'Vincular Google no app' },
       { id:'nao-sei', rotulo:'Ainda não sei', detalhe:'A Vinci confere com você na ativação' }
     ],
     // Recursos: o cliente marca o que contratou. Preços e franquias ficam fora até o Leandro decidir.

@@ -38,8 +38,32 @@ function createHousePicker(host){
  }
  return {select,cancel};
 }
+// Leda/Leo (03/12): confirmação dentro da página; não depende do painel de confirmação do app nativo.
+function confirmInPage(host,text,isCurrent=()=>true){
+ return new Promise(resolve=>{
+  const doc=host.document,previousFocus=doc.activeElement,dialog=doc.createElement('dialog');
+  dialog.id='googleUnlinkConfirm';dialog.setAttribute('aria-labelledby','googleUnlinkConfirmTitle');
+  dialog.style.cssText='color:var(--ink,#f3f3f3);background:var(--panel,#17191d);border:1px solid var(--accent,#a9acb6);border-radius:18px;padding:24px;width:min(90vw,420px);box-sizing:border-box;font:inherit';
+  const heading=doc.createElement('h3');heading.id='googleUnlinkConfirmTitle';heading.textContent='Desvincular Google';dialog.appendChild(heading);
+  const hint=doc.createElement('p');hint.textContent=text;dialog.appendChild(hint);
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;if(dialog.open)dialog.close();dialog.remove();resolve(isCurrent()&&value===true);previousFocus?.focus?.();};
+  const ok=doc.createElement('button');ok.type='button';ok.className='pb';ok.id='googleUnlinkConfirmOk';ok.textContent='Desvincular Google';ok.style.cssText='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';ok.addEventListener('click',()=>finish(true));
+  const cancel=doc.createElement('button');cancel.type='button';cancel.className='pb';cancel.id='googleUnlinkConfirmCancel';cancel.textContent='Cancelar';cancel.style.cssText='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';cancel.addEventListener('click',()=>finish(false));
+  dialog.append(ok,cancel);
+  dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false);});
+  dialog.addEventListener('close',()=>finish(false));
+  doc.body.appendChild(dialog);
+  if(typeof dialog.showModal==='function')dialog.showModal();else{dialog.setAttribute('open','');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');}
+  cancel.focus?.();
+ });
+}
 function install(options){
  const doc=root.document,storage=root.localStorage,product=options.product;
+ // copy opcional (Leda/Leo): textos do padrão Google. Sem copy, o comportamento e os textos anteriores ficam iguais (Felyx).
+ const copy=options.copy||null;
+ const text=message=>copy&&typeof copy.translate==='function'?copy.translate(String(message)):String(message);
+ const signedOutText=()=>copy?copy.signedOut:'Entre no aplicativo para vincular sua conta Google.';
  const owner=()=>options.getSession()?storage.getItem(product+'.house.owner.v2')||'signed-out':'signed-out';
  const marker=()=>product+'.google.house.v2:'+owner();
  const read=()=>{
@@ -72,7 +96,7 @@ function install(options){
   if(previousHouseState!==doc.documentElement.dataset.googleHouse)
    doc.dispatchEvent?.(new root.Event('vinci-google-house-change'));
   box.hidden=false;
-  if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out';
+  if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out'||(!!copy&&!canLink);
   button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'Desvincular Google':'Vincular Google';
   // 03/12/2026 (Leandro): vinculado mostra a conta (e-mail) e a casa, e o botão Desvincular Google fica visível.
   if(verified)button.dataset.connected='true';else delete button.dataset.connected;
@@ -82,13 +106,17 @@ function install(options){
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
   if(!verified)options.lock();
   options.render();
-  if(!busy){note.hidden=verified;note.textContent=owner()==='signed-out'?'Entre no aplicativo para vincular sua conta Google.':!state.available?'Use um aplicativo compatível para vincular sua conta Google.':!state.checked?'Verificando disponibilidade da vinculação Google…':!state.capable?'Atualize o aplicativo para vincular sua conta Google com segurança.':'Vincule sua conta Google para importar a casa.';}
+  if(!busy){
+   if(copy){const message=owner()==='signed-out'?copy.signedOut:!state.available?copy.unavailable:!state.checked?copy.checking:!state.capable?copy.outdated:(copy.unlinked||'');note.hidden=verified||!message;note.textContent=verified?'':message;}
+   else{note.hidden=verified;note.textContent=owner()==='signed-out'?'Entre no aplicativo para vincular sua conta Google.':!state.available?'Use um aplicativo compatível para vincular sua conta Google.':!state.checked?'Verificando disponibilidade da vinculação Google…':!state.capable?'Atualize o aplicativo para vincular sua conta Google com segurança.':'Vincule sua conta Google para importar a casa.';}
+  }
  }
  function clear(){options.clear();write({contractVersion:current.contractVersion===4?4:3,disconnected:true});}
  const bridge=root.VinciGoogleHouse.createBridge(root,{
   getOwner:owner,getBinding:read,onState:draw,
   selectHouse:structures=>{const g=generation,o=owner();return picker.select(structures,()=>g===generation&&o===owner());},
   onDisconnectIntent:clear,
+  ...(copy&&copy.confirmDisconnect?{confirmDisconnect:()=>{const g=generation,o=owner();return confirmInPage(root,copy.confirmDisconnect,()=>g===generation&&o===owner());}}:{}),
   onImport:(data,{reset})=>{
    const account=bridge.getState(),old=read();
    const changed=old.provider!=='google'||!root.VinciGoogleHouse.sameIdentity(old,account);
@@ -112,18 +140,34 @@ function install(options){
  async function run(task,propagate=false){
   if(busy){if(propagate)throw Error('Já existe uma solicitação em andamento. Aguarde a resposta do Google.');return;}
   const g=generation;busy=true;button.disabled=true;refresh.disabled=true;note.hidden=true;
-  try{return await task();}catch(e){if(g===generation){note.hidden=false;note.textContent=String(e.message);}if(propagate)throw e;}
+  try{return await task();}catch(e){if(g===generation){note.hidden=false;note.textContent=text(e.message);}if(propagate)throw e;}
   finally{if(g===generation){busy=false;const text=note.hidden?'':note.textContent;draw(bridge.getState());if(text){note.hidden=false;note.textContent=text;}}}
  }
+ if(copy)root.VinciGoogleHouseText=text;
+ root.VinciGoogleHouseRedraw=()=>draw(bridge.getState());
  root.VinciGoogleHouseAccountChanged=(recheck=true)=>{generation++;busy=false;verifiedOwner='';picker.cancel();bridge.cancel();draw(bridge.getState());if(recheck)Promise.resolve().then(start);};
  root.VinciGoogleHouseConnect=async()=>{
   const check=bridge.snapshot();
   if(backgroundCheck)await backgroundCheck;
   check();
-  if(owner()==='signed-out')throw Error('Entre no aplicativo para vincular sua conta Google.');
-  return run(()=>bridge.connect(),true);
+  if(owner()==='signed-out')throw Error(signedOutText());
+  return run(()=>connectAndLoad(),true);
  };
- button.onclick=()=>run(()=>allowed()?bridge.disconnect():bridge.connect());refresh.onclick=()=>run(()=>bridge.refresh());
+ // copy (Leda/Leo): logo após autorizar, o Google pode devolver a casa ainda vazia; tenta de novo sozinho antes de mostrar.
+ async function connectAndLoad(){
+  const result=await bridge.connect();
+  if(!copy||result?.cancelled)return result;
+  const g=generation;
+  for(const wait of (copy.emptyRetryMs||[1500,3000,5000])){
+   const inv=bridge.getInventory();
+   if(!inv||(inv.dispositivos||[]).length||(inv.cenas||[]).length)break;
+   await new Promise(resolve=>root.setTimeout(resolve,wait));
+   if(g!==generation||!allowed())break;
+   try{await bridge.refresh();}catch(e){break;}
+  }
+  return result;
+ }
+ button.onclick=()=>run(()=>allowed()?bridge.disconnect():connectAndLoad());refresh.onclick=()=>run(()=>bridge.refresh());
  const start=()=>{if(owner()==='signed-out'||!bridge.available()){draw(bridge.getState());return;}
   if(busy)return;
   backgroundCheck=run(async()=>{const state=await bridge.status();if(state.connected)await bridge.refresh();});

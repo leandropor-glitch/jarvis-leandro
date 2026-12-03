@@ -965,7 +965,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
     <aside class="col right">
       <section class="panel matrix" id="matrix" aria-label="Comandos da casa">
         <div class="ph"><span class="k"><i></i><b class="lbDash">favoritos</b><b class="lbSala">ambientes</b></span><button class="pb" id="editBtn" type="button" data-on="0">editar</button></div>
-        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação Google…</p><p id="houseTileNotice" role="status" aria-live="polite" hidden style="margin:.5rem 0;line-height:1.4;overflow-wrap:anywhere"></p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span><div style="text-align:center;margin:18px 0 8px"><button class="pb" type="button" id="sairAparelho">Sair deste aparelho</button></div>
+        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincular Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando o Google…</p><p id="houseTileNotice" role="status" aria-live="polite" hidden style="margin:.5rem 0;line-height:1.4;overflow-wrap:anywhere"></p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span><div style="text-align:center;margin:18px 0 8px"><button class="pb" type="button" id="sairAparelho">Sair deste aparelho</button></div>
         <div class="editor" id="editor" hidden>
           <div class="edTipoLinha"><label>tipo<select id="edTipo"><option value="cena">cena</option><option value="aparelho">aparelho</option><option value="controle">controle remoto</option><option value="frase">frase livre</option></select></label><label>qual<select id="edAlvo"></select></label><button class="pb" id="edAtualizar" type="button">atualizar lista</button></div>
           <label>nome no botão<input id="edName" maxlength="22" autocomplete="off"></label>
@@ -1011,7 +1011,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 <script src="base/iris-sons.js?v=20261127leda"></script>
 <script src="base/iris.js?v=20261127leda"></script>
 <script src="base/esqueci-senha.js?v=20261127leda"></script>
-<script src="../app/session-expiry.js?v=2"></script><script src="base/onboarding-ui.js?v=google-identity-v4-20261203"></script><script src="base/liveavatar-contract.js?v=20261127leda"></script><script src="base/house-display-adapter.js?v=20261127leda"></script><script src="duo-house-v2.js?v=google-link-20261203"></script><script src="../app/duo-google-house.js?v=google-favoritos-20261203"></script><script src="../app/google-house-ui.js?v=google-identity-v4-20261203"></script><script src="base/onboarding-contexto.js?v=20261127leda"></script><script src="base/contexto-adapter.js?v=20261127leda"></script>
+<script src="../app/session-expiry.js?v=2"></script><script src="base/onboarding-ui.js?v=google-padrao-20261203b"></script><script src="base/liveavatar-contract.js?v=20261127leda"></script><script src="base/house-display-adapter.js?v=20261127leda"></script><script src="duo-house-v2.js?v=google-link-20261203"></script><script src="../app/duo-google-house.js?v=google-favoritos-20261203"></script><script src="../app/google-house-ui.js?v=google-padrao-20261203b"></script><script src="base/onboarding-contexto.js?v=google-padrao-20261203"></script><script src="base/contexto-adapter.js?v=20261127leda"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1288,11 +1288,13 @@ function salvarSessao(t,telefone){
   } else if (!clientSession.clear(SESSAO, 'revoked')) return;
   SESSAO = t || '';
   const houseLink = document.getElementById('googleOnboardingLink');
-  if (houseLink) houseLink.hidden = !SESSAO;
+  // 03/12: quem mostra Vincular Google é o estado único do Google (google-house-ui.js); aqui só esconde ao sair.
+  if (houseLink && !SESSAO) houseLink.hidden = true;
   if(syncMatrixOwner()){
     casaGen = {aparelhos:[],cenas:[]}; window.felyxCOAllScenes = []; tiles = loadTiles(); tileOn = JSON.parse(localStorage.getItem(MATRIX_ON_KEY)||'{}'); salas = JSON.parse(localStorage.getItem('leda.salas.v1')||'null') || {renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}}; roomActive = localStorage.getItem('leda.room.active')||'';
     renderMatrix();
   }
+  window.VinciGoogleHouseRedraw?.();
 }
 // 03/12 Claude: saída deliberada no app (iOS/Android mostram esta página). Só esta ação e a revogação do servidor tiram da conta.
 document.addEventListener('click', async ev => {
@@ -1399,7 +1401,7 @@ function renderMercado(m){
 async function fetchMercadoDireto(){
   // reserva: busca direto no navegador se a ponte não responder
   const [fx, cg] = await Promise.all([
-    fetch('https://api.frankfurter.app/latest?from=USD&to=BRL,EUR').then(r=>r.json()),
+    fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=BRL,EUR').then(r=>r.json()),
     fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,zcash&vs_currencies=brl,usd&include_24hr_change=true').then(r=>r.json())
   ]);
   const cripto = {}; for(const k of ['bitcoin','ethereum','solana','zcash']){ const c = cg[k]; if(c) cripto[k] = { brl:c.brl, usd:c.usd, usdt:c.usd, chg:c.brl_24h_change, chgUsdt:c.usd_24h_change }; }
@@ -1420,7 +1422,7 @@ function loadMercado(force){
 async function buscarMercado(){
   mercadoAt = Date.now();
   try{
-    const r = await fetch(MERCADO_URL, { cache:'no-store' }); const bruto = await r.json(); const c = (bruto && bruto.cotacoes) || {};
+    const r = await fetch(MERCADO_URL, { cache:'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });   // 03/12: resposta presa não deixa o painel em 'carregando'; cai na reserva const bruto = await r.json(); const c = (bruto && bruto.cotacoes) || {};
     const m = (bruto && bruto.ok) ? bruto : { ok: !!(c.usd_brl && c.usd_brl.valor), cambio:{ usdbrl:Number(c.usd_brl && c.usd_brl.valor), eurbrl:Number(c.eur_brl && c.eur_brl.valor) }, cripto:{ bitcoin:{ usdt:Number(c.btc_usd && c.btc_usd.valor), usd:Number(c.btc_usd && c.btc_usd.valor) } }, updatedAt: bruto && bruto.atualizado };
     if(!m || !m.ok) throw new Error('ponte sem dados');
     mercadoData = m; renderMercado(m); return m;
@@ -1484,7 +1486,7 @@ function loadNoticias(force){
 async function buscarNoticias(){
   noticiasAt = Date.now();
   try{
-    const r = await fetch(NOTICIAS_URL, { cache:'no-store' }); const bruto = await r.json();
+    const r = await fetch(NOTICIAS_URL, { cache:'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }); const bruto = await r.json();
     const conv = (l, cat) => (l||[]).map(n => n.title ? n : { title:n.titulo, link:n.link, source:n.fonte, date:n.horario, image:n.foto||n.image||n.imagem, cat });
     const j = bruto && { ok: bruto.ok, politica: conv((bruto.politica||[]).concat(bruto.destaques||[]), 'política'), tecnologia: conv((bruto.tecnologia||[]).concat(bruto.economia||[]), 'tecnologia') };
     if(!j || !j.ok) throw new Error('ponte sem notícias');
@@ -2239,7 +2241,7 @@ async function apoioGen(acao, dados){
 let casaGen = { aparelhos:[], cenas:[] };
 // 22/11 (Leandro): a lista de cenas e aparelhos só é relida na central quando o cliente pede (sem agendamento).
 async function atualizarCenas(){
-  if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
+  if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Sem vínculo Google confirmado. Para controlar a casa, use Vincular Google em Ambientes.'};
   try{const data=await window.VinciGoogleHouseBridge.refresh();return {ok:true,data:VinciCasaDisplay.normalizar({aparelhos:data.dispositivos,cenas:(data.cenas||[]).map(c=>c.nome)})};}
   catch(error){return {ok:false,erro:error.message};}
 }
@@ -2285,7 +2287,7 @@ const GEN_FERRAMENTAS = {
   },
   // favoritos = a matriz de 32 botões de comando da tela (fica salva neste aparelho)
   async favoritos({ operacao, nome, novo_nome, posicao, posicao2 }){
-    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
+    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Sem vínculo Google confirmado. Para controlar a casa, use Vincular Google em Ambientes.'};
     const achar = (n)=> tiles.findIndex(t => t.n && t.n.toLowerCase() === String(n||'').trim().toLowerCase());
     const pos = (p)=> { const k = Number(p); return Number.isInteger(k) && k >= 1 && k <= tiles.length ? k - 1 : -1; };
     const lista = ()=> tiles.map((t, i)=> ({ posicao: i + 1, nome: t.n || '(vazio)' }));
@@ -2323,7 +2325,7 @@ const GEN_FERRAMENTAS = {
   },
   // 13/11/2026: ambientes por conversa (dividir a casa, criar, renomear, excluir, mover botões); vale neste aparelho, igual ao "editar"
   async ambientes({ operacao, ambientes: grupos, nome, novo_nome, botoes, ambiente }){
-    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
+    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Sem vínculo Google confirmado. Para controlar a casa, use Vincular Google em Ambientes.'};
     const norm = (s)=> String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
     const semAmb = roomConfig.semComodo || 'Outros';
     const nomeOk = (n)=> String(n||'').trim().slice(0,22);
@@ -2461,6 +2463,16 @@ window.VinciCasa = VinciCasa;
 document.addEventListener('DOMContentLoaded', () => {
   VinciGoogleHouseUI.install({
     product:'leda',getSession:()=>SESSAO,
+    // 03/12 PADRÃO GOOGLE (Leandro): só "Vincular Google" e "Desvincular Google"; mesmo estado em Dashboard, Ambientes e onboarding.
+    copy:{
+      signedOut:'Entre na sua conta para usar Vincular Google.',
+      unavailable:'Vincular Google está disponível no app da Leda.',
+      checking:'Verificando o Google…',
+      outdated:'Atualize o app da Leda para usar Vincular Google.',
+      unlinked:'',
+      confirmDisconnect:'Os botões da casa saem deste aparelho. Você continua na sua conta.',
+      translate:m=>/aplicativo compatível/.test(m)?'Vincular Google está disponível no app da Leda.':/Atualize o aplicativo para vincular/.test(m)?'Atualize o app da Leda para usar Vincular Google.':/Entre no aplicativo para vincular/.test(m)?'Entre na sua conta para usar Vincular Google.':/^Vincule sua conta Google/.test(m)?'Sem vínculo Google confirmado. Toque em Vincular Google.':m.replace(/Conectar com Google/g,'Vincular Google').replace(/Google Home/g,'Google')
+    },
     lock:()=>{editMode=false;editing=-1;document.getElementById('editor').hidden=true;document.getElementById('roomEditor').hidden=true;document.getElementById('remote').hidden=true;},
     render:()=>renderMatrix(),
     clear:()=>{
@@ -2488,7 +2500,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
-for(const name of ['favoritos','ambientes','organizar_casa','controlar_casa','estado_casa','automacoes']){const original=GEN_FERRAMENTAS[name];if(original)GEN_FERRAMENTAS[name]=async(...args)=>window.VinciGoogleHouseAllowed?.()===true?original(...args):{ok:false,erro:'Vincule sua conta Google primeiro.'};}
+for(const name of ['favoritos','ambientes','organizar_casa','controlar_casa','estado_casa','automacoes']){const original=GEN_FERRAMENTAS[name];if(original)GEN_FERRAMENTAS[name]=async(...args)=>window.VinciGoogleHouseAllowed?.()===true?original(...args):{ok:false,erro:'Sem vínculo Google confirmado. Para controlar a casa, use Vincular Google em Ambientes.'};}
 /* 13/11/2026: falha nunca morre calada. Ferramenta que quebra ou volta "indisponível" vai sozinha para o registro de falhas
    (felyx_falhas, que o Claude lê e cobra), no máximo um aviso igual a cada 10 minutos, sem falar nada ao cliente.
    Outros pontos do app (microfone, fala, áudio) avisam com window.vinciFalha(pedido, erro). */
@@ -3098,7 +3110,7 @@ VinciHouseV2.bind({getTiles:()=>tiles,setTiles:v=>{tiles=v},getRoom:()=>roomActi
 try{ var l=(window.ledaReceitas&&window.ledaReceitas.lista())||[]; if(l.length){ var r=l[new Date().getDate()%l.length]; var d=document.getElementById('receitaDia'); if(d&&r&&r.nome) d.textContent='hoje: '+String(r.nome).toLowerCase(); } }catch(e){}
 </script>
 <link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
-<link rel="stylesheet" href="duo-layout-v2.css?v=duo-rotulos-inteiros">
+<link rel="stylesheet" href="duo-layout-v2.css?v=foto-conta-20261203">
 <script src="duo-layout-v2.js?v=20261127-duo2" defer></script>
 <script src="../app-assets/house-editor.js?v=20261128-edit1"></script>
 <script>

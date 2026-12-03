@@ -809,17 +809,17 @@ function renderCasa(){
     const el = document.getElementById(id); if (el) el.replaceChildren();
   }
   const remote = document.getElementById('remote'); if (remote) remote.hidden = true;
-  const count = document.getElementById('casaConta'); if (count) count.textContent = 'CASA NÃO VINCULADA';
+  const count = document.getElementById('casaConta'); if (count) count.textContent = 'SEM VÍNCULO GOOGLE';
   const panel = document.getElementById('tiles');
   if (panel) {
     panel.hidden = false;
     const text = document.createElement('p'); text.className = 'kick'; text.style.letterSpacing = '0';
-    text.textContent = 'Conecte sua casa dentro do aplicativo para ver os controles.'; panel.append(text);
+    text.textContent = 'Vincular Google está disponível no app do Leo.'; panel.append(text);
     if (sessao && sessao.token) {
       const link = document.createElement('a'); link.href = urlDoFull(); link.textContent = 'Abrir aplicativo'; panel.append(link);
     }
   }
-  estadoCasa(false, 'casa não vinculada');
+  estadoCasa(false, 'sem vínculo Google');
 }
 $$('[data-f]').forEach((b) => b.addEventListener('click', () => { filtro = b.dataset.f; $$('[data-f]').forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false')); renderCasa(); }));
 $('#busca').addEventListener('input', renderCasa);
@@ -839,7 +839,7 @@ function feedbackCena(el){
 async function comandar(texto, el, nome, estado, cena=false){
   // Atalhos antigos também precisam passar pela interface atual e seu vínculo confirmado.
   if (!sessao || !sessao.token) return;
-  toast('Abra o aplicativo e conecte sua casa para usar os controles.');
+  toast('Use Vincular Google no app do Leo para ver os controles.');
   irParaGen();
 }
 
