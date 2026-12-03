@@ -965,7 +965,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
     <aside class="col right">
       <section class="panel matrix" id="matrix" aria-label="Comandos da casa">
         <div class="ph"><span class="k"><i></i><b class="lbDash">favoritos</b><b class="lbSala">ambientes</b></span><button class="pb" id="editBtn" type="button" data-on="0">editar</button></div>
-        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação Google…</p><p id="houseTileNotice" role="status" aria-live="polite" hidden style="margin:.5rem 0;line-height:1.4;overflow-wrap:anywhere"></p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
+        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação Google…</p><p id="houseTileNotice" role="status" aria-live="polite" hidden style="margin:.5rem 0;line-height:1.4;overflow-wrap:anywhere"></p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span><div style="text-align:center;margin:18px 0 8px"><button class="pb" type="button" id="sairAparelho">Sair deste aparelho</button></div>
         <div class="editor" id="editor" hidden>
           <div class="edTipoLinha"><label>tipo<select id="edTipo"><option value="cena">cena</option><option value="aparelho">aparelho</option><option value="controle">controle remoto</option><option value="frase">frase livre</option></select></label><label>qual<select id="edAlvo"></select></label><button class="pb" id="edAtualizar" type="button">atualizar lista</button></div>
           <label>nome no botão<input id="edName" maxlength="22" autocomplete="off"></label>
@@ -1294,6 +1294,15 @@ function salvarSessao(t,telefone){
     renderMatrix();
   }
 }
+// 03/12 Claude: saída deliberada no app (iOS/Android mostram esta página). Só esta ação e a revogação do servidor tiram da conta.
+document.addEventListener('click', async ev => {
+  if (!ev.target.closest || !ev.target.closest('#sairAparelho')) return;
+  const t = SESSAO; if (!t) return mostrarLogin();
+  if (!clientSession.clear(t, 'explicit')) return;
+  SESSAO = '';
+  try{ await fetch('https://ia.uservinci.com/api/leda/app', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({acao:'sair', token:t})}); }catch(e){}
+  mostrarLogin();
+});
 function comS(url){ return url + (url.indexOf('?') < 0 ? '?' : '&') + 's=' + encodeURIComponent(SESSAO); }
 try{ VinciOnboarding.iniciar({ ia:'leda', sessao: ()=>SESSAO, salas: ()=> (typeof listaSalas === 'function' ? listaSalas() : []) }); }catch(e){}   // onboarding Vinci (14/11/2026)
 const confirmarExpiracao = felyxSessionGuard(()=>SESSAO, ()=>{
