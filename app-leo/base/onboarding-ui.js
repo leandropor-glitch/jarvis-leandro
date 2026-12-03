@@ -195,7 +195,7 @@
 
   const PASSOS = ['chamar', 'casa', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
 
-  function abrir(cb){
+  function abrir(cb, etapaInicial){
     aoTerminar = cb || null;
     css();
     const base = perfil || normalizar(lerLocal()) || parcial || {};
@@ -208,7 +208,7 @@
       whatsapp: base.whatsapp || '',
       contaCasa: base.contaCasa || ''
     };
-    passo = 0;
+    passo = etapaInicial === 'casa' ? PASSOS.indexOf('casa') : 0;
     if(el) el.remove();
     el = document.createElement('div'); el.id = 'vonb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Primeiros passos');
     document.body.appendChild(el);
@@ -401,7 +401,14 @@
   }
 
   /* ---------- API usada pelas páginas ---------- */
+  function abrirCasa() {
+    if (!opt.sessao()) return;
+    abrir(null, 'casa');
+    document.getElementById('vonbVoltar').onclick = () => fechar(false);
+  }
+
   window.VinciOnboarding = {
+    abrirCasa,
     CONFIG,
     iniciar(o){ opt = Object.assign(opt, o || {}); perfil = normalizar(lerLocal()); setTimeout(aplicarInteresses, 0); },
     aplicarInteresses,

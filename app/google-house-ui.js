@@ -34,6 +34,8 @@ function install(options){
  const write=value=>storage.setItem(marker(),JSON.stringify(value));
  let busy=false,verifiedOwner='',current={},generation=0;
  const picker=createHousePicker(root);
+ const onboardingLink=doc.getElementById('googleOnboardingLink');
+ if(onboardingLink)onboardingLink.onclick=event=>{event.preventDefault();if(owner()!=='signed-out')root.VinciOnboarding.abrirCasa();};
  const button=doc.getElementById('ghomeBtn'),box=doc.getElementById('ghome'),edit=doc.getElementById('editBtn');
  const note=doc.getElementById('googleHouseNotice');
  doc.getElementById('ghomeTxt')?.remove();doc.getElementById('ghomeEmail')?.remove();
@@ -46,7 +48,9 @@ function install(options){
   current=state;if(state.verified)verifiedOwner=owner();
   const verified=allowed(),canLink=state.checked&&state.available&&state.capable&&owner()!=='signed-out';
   doc.documentElement.dataset.googleHouse=verified?'verified':'unlinked';
-  box.hidden=false;button.hidden=!canLink;button.disabled=busy;button.textContent=verified?'Desvincular Google':'Vincular Google';
+  box.hidden=false;
+  if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out';
+  button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'Desvincular Google':'Vincular Google';
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
   if(!verified)options.lock();
   options.render();

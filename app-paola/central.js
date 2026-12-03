@@ -108,6 +108,7 @@ async function finishProfile() {
   try {
     await window.PaolaOnboarding.confirmar({token});
     showPanel();
+    syncGoogleStep();
   } catch (error) {
     if (error.expired || error.cancelled) {
       localStorage.removeItem(sessionKey);
@@ -125,12 +126,12 @@ if (token) finishProfile().catch(error => { status.textContent = error.message; 
 // Desvinculado: só "Vincular Google", sem casa na tela. Sem conta disponível: nenhum botão.
 importButton.hidden=true;
 const googleBox=document.createElement('div');googleBox.className='google-box';
-const linkBtn=document.createElement('button');linkBtn.type='button';linkBtn.textContent='Vincular Google';
+const linkBtn=document.createElement('a');linkBtn.href='#onboarding-google';linkBtn.textContent='Vincule sua conta Google';
 const refreshBtn=document.createElement('button');refreshBtn.type='button';refreshBtn.textContent='Atualizar';
 const unlinkBtn=document.createElement('button');unlinkBtn.type='button';unlinkBtn.textContent='Desvincular Google';
 googleBox.append(linkBtn,refreshBtn,unlinkBtn);[linkBtn,refreshBtn,unlinkBtn].forEach(b=>b.hidden=true);
 importButton.before(googleBox);
-let googleLinked=false;
+let googleLinked=false, googleAvailable=false;
 async function googleRequest(action){
  const response=await fetch('https://felyx-local.uservinci.com/webhook/paola-google/'+action,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
  const data=await response.json().catch(()=>({}));
@@ -143,16 +144,59 @@ function showHouse(data){
  window.PaolaHouseEditor.mount(houseList,[['Dispositivos',devs.map(d=>({nome:d.nome}))],['Cenas',cenas.map(c=>({nome:c.nome}))]],houseOwner);
  houseStatus.textContent='';
 }
-function drawGoogle(available){linkBtn.hidden=!available||googleLinked;refreshBtn.hidden=!available||!googleLinked;unlinkBtn.hidden=!available||!googleLinked;const e=document.querySelector('#dashboard .house-card button');if(e)e.hidden=!googleLinked;}
+function drawGoogle(available){googleAvailable=available;linkBtn.hidden=!token||googleLinked;refreshBtn.hidden=!available||!googleLinked;unlinkBtn.hidden=!available||!googleLinked;const e=document.querySelector('#dashboard .house-card button');if(e)e.hidden=!googleLinked;}
 async function googleSync(){
  if(!token)return;
- try{const st=await googleRequest('estado');googleLinked=!!st.vinculado;drawGoogle(!!st.disponivel);
+ try{const st=await googleRequest('estado');googleLinked=!!st.vinculado;drawGoogle(!!st.disponivel);syncGoogleStep();
   if(!st.disponivel||!googleLinked){clearHouse();return;}
   showHouse(await googleRequest('atualizar'));
- }catch(e){houseStatus.textContent=e.message;}
+ }catch(e){googleLinked=false;clearHouse();drawGoogle(false);houseStatus.textContent=e.message;}
 }
 async function busy(btn,fn){[linkBtn,refreshBtn,unlinkBtn].forEach(b=>b.disabled=true);try{await fn();}catch(e){houseStatus.textContent=e.message;}finally{[linkBtn,refreshBtn,unlinkBtn].forEach(b=>b.disabled=false);}}
-linkBtn.addEventListener('click',()=>busy(linkBtn,async()=>{houseStatus.textContent='Vinculando sua conta Google…';const data=await googleRequest('vincular');googleLinked=true;drawGoogle(true);clearHouse();showHouse(data);}));
+const googleStep = document.getElementById('onboarding-google');
+const confirmLink = googleStep.querySelector('[type=submit]');
+const backToRooms = googleStep.querySelector('[type=button]');
+const stepStatus = googleStep.querySelector('[role=status]');
+function returnToRooms() {
+  if (googleStep.open) googleStep.close();
+  if (location.hash === '#onboarding-google') location.replace('#ambientes');
+}
+function syncGoogleStep() {
+  if (location.hash !== '#onboarding-google') {
+    if (googleStep.open) googleStep.close();
+    return;
+  }
+  if (!token || googleLinked || linkBtn.hidden || document.body.classList.contains('signed-out')) return;
+  if (!googleStep.open) {
+    confirmLink.disabled = !googleAvailable;
+    stepStatus.textContent = googleAvailable ? '' : 'A conexão Google ainda não está disponível para esta conta.';
+    googleStep.showModal();
+  }
+}
+window.addEventListener('hashchange', syncGoogleStep);
+backToRooms.addEventListener('click', returnToRooms);
+googleStep.addEventListener('cancel', event => {
+  event.preventDefault();
+  if (!backToRooms.disabled) returnToRooms();
+});
+googleStep.querySelector('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (confirmLink.disabled || !token || googleLinked) return;
+  const session = token;
+  confirmLink.disabled = backToRooms.disabled = true;
+  try {
+    await googleRequest('vincular');
+    if (session !== token) return;
+    const state = await googleRequest('estado');
+    if (session !== token) return;
+    if (!state.disponivel || !state.vinculado) throw new Error('O vínculo ainda não foi confirmado.');
+    returnToRooms();
+  } catch (error) {
+    stepStatus.textContent = error.message;
+  } finally {
+    confirmLink.disabled = backToRooms.disabled = false;
+  }
+});
 refreshBtn.addEventListener('click',()=>busy(refreshBtn,async()=>{houseStatus.textContent='Atualizando…';showHouse(await googleRequest('atualizar'));}));
 unlinkBtn.addEventListener('click',()=>busy(unlinkBtn,async()=>{if(!confirm('Desvincular sua conta Google? A casa, as cenas e a organização somem desta conta.'))return;await googleRequest('desvincular');googleLinked=false;clearHouse();drawGoogle(true);}));
 window.addEventListener('hashchange',()=>{if(location.hash==='#ambientes')googleSync();});
