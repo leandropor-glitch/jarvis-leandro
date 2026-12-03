@@ -250,3 +250,20 @@ html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top > #duoUnassigned butto
  font:500 10px/1.2 var(--sans,system-ui)!important;text-transform:none!important;
 }
 html body #hud#hud#hud[data-duo-layout-v2] #ghomeEmail {overflow-wrap:anywhere;max-width:min(48vw,30ch);}
+
+/* 03/12/2026 (Leandro): conta Google vinculada visível em Ambientes, com Desvincular ao lado. */
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeConta:not([hidden]) {
+ display:block;width:100%;text-align:end;overflow-wrap:anywhere;
+ font:500 11px/1.3 var(--sans,system-ui);letter-spacing:normal;text-transform:none;color:#cfcfcf;
+}
+
+/* 03/12/2026 (Leandro): no Dashboard a foto do Felyx ocupa o espaço dela, rosto em primeiro plano
+   (antes: quadro fixo de 180 px com faixas pretas, pequeno demais no iPhone Duo na vertical). */
+html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .stage > .center {
+  width:100%!important; height:auto!important; aspect-ratio:1 / 1!important;
+  max-height:min(62dvh,560px)!important; justify-self:stretch!important;
+  border-radius:16px!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .face > :is(img.retrato,video#avatarVideo) {
+  object-fit:cover!important; object-position:50% 28%!important;
+}
