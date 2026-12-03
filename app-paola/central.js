@@ -130,7 +130,7 @@ if (token) finishProfile().catch(error => { status.textContent = error.message; 
 // Desvinculado: só "Vincular Google", sem casa na tela. Sem conta disponível: nenhum botão.
 importButton.hidden=true;
 const googleBox=document.createElement('div');googleBox.className='google-box';
-const linkBtn=document.createElement('a');linkBtn.href='#onboarding-google';linkBtn.textContent='Vincule sua conta Google';
+const linkBtn=document.createElement('a');linkBtn.href='#onboarding-google';linkBtn.textContent='Vincular Google';
 const refreshBtn=document.createElement('button');refreshBtn.type='button';refreshBtn.textContent='Atualizar';
 const unlinkBtn=document.createElement('button');unlinkBtn.type='button';unlinkBtn.textContent='Desvincular Google';
 googleBox.append(linkBtn,refreshBtn,unlinkBtn);[linkBtn,refreshBtn,unlinkBtn].forEach(b=>b.hidden=true);
