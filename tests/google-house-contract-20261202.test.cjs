@@ -22,6 +22,15 @@ function fixture(config={}){
 async function test(name,fn){await fn();console.log('PASS',name);}
 (async()=>{
  await test('contract2 remains unavailable without native connect',async()=>{const f=fixture({version:2});await assert.rejects(f.bridge.connect(),/Atualize/);assert.equal(f.imports,0);assert(!f.calls.some(m=>m.op==='conectar'));});
+ await test('Android Home Permissions failure gives actionable recovery without linking',async()=>{
+  const unavailable='13: Task failed: Home.Permissions.API is not available on this device. ConnectionResult{statusCode=API_UNAVAILABLE}';
+  const responseError=text=>fixture({reply:(m,result)=>m.op==='conectar'?{ok:false,erro:text}:result});
+  const unavailableHome=responseError(unavailable);
+  await assert.rejects(unavailableHome.bridge.connect(),/Google Home.*Google Play Services/);
+  assert.equal(unavailableHome.imports,0);
+  assert.equal(unavailableHome.bridge.getState().verified,false);
+  await assert.rejects(responseError('Acesso negado pelo usuário.').bridge.connect(),/^Error: Acesso negado pelo usuário\.$/);
+ });
  await test('missing operations fail closed',async()=>{const f=fixture({operations:['status','conectar','listar']});assert.equal((await f.bridge.status()).capable,false);});
  await test('missing structure ID never imports or verifies',async()=>{const f=fixture({noStructure:true});await assert.rejects(f.bridge.connect(),/conta e a casa/);assert.equal(f.imports,0);assert.equal(f.bridge.getState().verified,false);});
  await test('cached binding requires fresh list and matching identity',async()=>{const f=fixture();await f.bridge.status();assert.equal(f.bridge.getState().verified,false);await f.bridge.refresh();assert.equal(f.bridge.getState().verified,true);assert.deepEqual(f.calls.find(m=>m.op==='listar').args,ident);assert.deepEqual(f.calls[0].args,ident);});
@@ -51,5 +60,5 @@ async function test(name,fn){await fn();console.log('PASS',name);}
  await test('native cannot substitute another house after explicit selection',async()=>{const f=fixture({reply:(m,r)=>{const value=selectionReply(m,r);if(m.op==='selecionarCasa')value.structureId='wrong-house';return value;},selectHouse:()=> 'house-2'});await assert.rejects(f.bridge.connect(),/não confirmou a casa selecionada/);assert.equal(f.imports,0);});
  await test('all Full scripts parse and use strict shared controller',async()=>{for(const app of ['app']){const html=fs.readFileSync(path.join(root,app,'full.html'),'utf8');for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(match[1].trim())new vm.Script(match[1]);assert(html.includes('data-google-house="unlinked"'));assert(html.includes('VinciGoogleHouseUI.install'));assert(!html.includes('Google Home'));assert(!html.includes('id="ghomeTxt"'));assert(!/<script src="[^\"]*(atualizar-casa|controle-co-ui)\.js/.test(html));assert(html.includes('googleDeviceId:t.googleDeviceId'));assert(html.includes('if(window.VinciGoogleHouseAllowed?.()!==true){gridEl.replaceChildren()'));}});
  await test('preference identity preserves distinct Google IDs',async()=>{for(const app of ['app']){const module=require('../'+app+'/duo-house-v2.js');assert.notEqual(module.key({n:'Twin',f:'ligar Twin',googleDeviceId:'one'}),module.key({n:'Twin',f:'ligar Twin',googleDeviceId:'two'}));}});
- console.log('23 isolated contract cases PASS; no network, real account or device access.');
+ console.log('24 isolated contract cases PASS; no network, real account or device access.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
