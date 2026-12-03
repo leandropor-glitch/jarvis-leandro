@@ -249,10 +249,10 @@
       podeSeguir = opt.ia === 'leda' || rascunho.chamar.trim().length > 0;
     } else if(id === 'casa'){
       rascunho.casa = opt.ia === 'felyx' ? 'vinci' : 'google';
-      corpo = opt.ia === 'felyx' ? `<h2>Sua casa VINCI</h2><p>Conecte a casa vinculada à sua conta VINCI.</p><button type="button" class="pri" id="vonbImportar">Conectar minha casa VINCI</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
+      corpo = opt.ia === 'felyx' ? `<h2>Sua casa VINCI</h2><p>Conecte a casa vinculada à sua conta VINCI.</p><button type="button" class="pri" id="vonbImportar">Conectar minha casa VINCI</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Vincular Google</h2>
         <p>Eu trago os seus cômodos e aparelhos do jeito que você já organizou no Google.</p>
-        <p>Autorize o acesso na tela oficial do Google, pelo app instalado no celular.</p>
-        <button type="button" class="pri" id="vonbImportar">Conectar Google Home</button>
+        ${googleNoApp() ? `<p>Autorize o acesso na tela oficial do Google.</p>
+        <button type="button" class="pri" id="vonbImportar">Vincular Google</button>` : `<p class="st" id="vonbSemApp">${esc(googleIndisponivel())}</p>`}
         <p class="st" id="vonbStatus" role="status" aria-live="polite"></p>
         <div id="vonbImportado"></div>`;
       podeSeguir = false;
@@ -307,6 +307,11 @@
     return `<p><b>${esc(j.casa || 'Sua casa')}</b>: ${j.comodos.length} cômodos (${j.comodos.map(c=>esc(c.nome)).join(', ')}) e ${j.total} aparelhos.</p><ul class="gl">${linhas}</ul>`;
   }
 
+  // 03/12 PADRÃO GOOGLE: no navegador comum (sem a ponte do app) não existe botão quebrado; só o aviso único.
+  function googleNoApp(){ return !!window.VinciGoogleHouseBridge?.available?.(); }
+  function googleIndisponivel(){ return 'Vincular Google está disponível no app ' + (opt.ia === 'leda' ? 'da Leda' : opt.ia === 'leo' ? 'do Leo' : 'da Vinci') + '.'; }
+  function textoGoogle(m){ return typeof window.VinciGoogleHouseText === 'function' ? window.VinciGoogleHouseText(m) : m; }
+
   function atualizarBotao(ok){ const b = document.getElementById('vonbSeguir'); if(b) b.disabled = !ok; }
 
   function casaConfirmada(){
@@ -332,9 +337,12 @@
     const link = el?.querySelector('#vonbImportar');
     if(!link) return;
     const out = el.querySelector('#vonbImportado');
-    if(current) out.innerHTML = resumoImportado(current);
+    // 03/12: logo após autorizar, o Google pode devolver a casa ainda vazia; enquanto a busca segue, não mostra "0 cômodos e 0 aparelhos".
+    const buscando = !!current && link.disabled && !current.total;
+    if(current && !buscando) out.innerHTML = resumoImportado(current);
     else out.replaceChildren();
-    el.querySelector('#vonbStatus').textContent = current ? 'Casa conectada.' : '';
+    link.hidden = !!current && !buscando;
+    el.querySelector('#vonbStatus').textContent = buscando ? 'Buscando cômodos e aparelhos…' : current ? 'Google vinculado.' : '';
     el.querySelector('#vonbErro').textContent = '';
     el.querySelector('#vonbSeguir').disabled = !current || link.disabled;
   }
@@ -356,7 +364,7 @@
     if(id === 'casa'){
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
       sincronizarCasa();
-      bi.onclick = async ()=>{
+      if(bi) bi.onclick = async ()=>{
         if(!vigente()) return;
         const er = document.getElementById('vonbErro'), st = document.getElementById('vonbStatus');
         const form = rascunho;
@@ -368,20 +376,21 @@
         out.replaceChildren();
         try{
           if(typeof window.VinciGoogleHouseConnect !== 'function')
-            throw Error('Abra o aplicativo instalado no celular para conectar com Google.');
+            throw Error(googleIndisponivel());
           const connection = await window.VinciGoogleHouseConnect();
           if(form !== rascunho || !bi.isConnected) return;
-          if(connection?.cancelled){ st.textContent = 'Seleção da casa cancelada.'; return; }
+          if(connection?.cancelled){ st.textContent = 'Vincular Google cancelado.'; return; }
           sincronizarCasa();
           if(!form.importado) throw Error('O Google ainda não confirmou a conta e a casa selecionada.');
         }catch(error){
           if(form !== rascunho || !bi.isConnected) return;
           st.textContent = '';
-          er.textContent = error?.message || 'O Google não confirmou a casa. Tente novamente.';
+          er.textContent = textoGoogle(error?.message || 'O Google não confirmou a casa. Tente novamente.');
         }finally{
           if(form === rascunho && bi.isConnected){
             bi.disabled = false;
             seguir.disabled = !casaConfirmada();
+            if(casaConfirmada()) sincronizarCasa();
           }
         }
       };
