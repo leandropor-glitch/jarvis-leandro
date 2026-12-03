@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-for(const app of ['app']){
+for(const app of ['app','app-leda','app-leo']){
  const html=fs.readFileSync(`${app}/index.html`,'utf8');
  const render=html.slice(html.indexOf('function renderCasa(){'),html.indexOf("$$('[data-f]')",html.indexOf('function renderCasa(){')));
  const load=html.slice(html.indexOf('async function carregarCasa(force){'),html.indexOf('function estadoCasa(',html.indexOf('async function carregarCasa(force){')));

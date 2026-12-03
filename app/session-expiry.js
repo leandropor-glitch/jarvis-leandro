@@ -1,12 +1,12 @@
 // Only the app session endpoint can confirm expiry. A provider or house can deny its own request.
-function felyxSessionGuard(currentToken, onExpired) {
+function felyxSessionGuard(currentToken, onExpired, sessionURL = 'https://ia.uservinci.com/api/felyx-pre-vps/felix/app') {
   const pending = new Map();
   return async function check(token) {
     if (!token || currentToken() !== token) return false;
     if (pending.has(token)) return pending.get(token);
     const result = (async () => {
       try {
-        const response = await fetch('https://ia.uservinci.com/api/felyx-pre-vps/felix/app', {
+        const response = await fetch(sessionURL, {
           method: 'POST', cache: 'no-store', redirect: 'error',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({acao: 'sessao', token})

@@ -693,7 +693,7 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=onboarding-google-1"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261128-edit1"></script><script src="duo-google-house.js?v=20261202-contract3"></script><script src="google-house-ui.js?v=onboarding-google-1"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=google-link-20261203"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=20261128-edit1"></script><script src="duo-google-house.js?v=20261202-contract3"></script><script src="google-house-ui.js?v=google-link-20261203"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -961,14 +961,12 @@ const SESSION_ID = 'hud-' + Math.random().toString(36).slice(2, 8);
 const LOGIN_URL = 'https://ia.uservinci.com/api/felix/login';
 let SESSAO = '';
 try{ SESSAO = localStorage.getItem('felyx_sessao') || ''; }catch(e){}
+VinciGoogleHouseUI.syncNativeSession(window,'felyx',SESSAO);
 function salvarSessao(t,telefone){
   if(t && telefone){try{localStorage.setItem('felyx.sessao',JSON.stringify({token:t,telefone:String(telefone).replace(/\D/g,'')}));}catch(e){}}
   SESSAO = t || '';
   try{ if(t) localStorage.setItem('felyx_sessao', t); else {localStorage.removeItem('felyx_sessao');localStorage.removeItem('felyx.sessao');} }catch(e){}
-  // A successful login or expiry must reach the native session before a house recheck.
-  const nativeSession=t?{tipo:'login',token:t,nome:''}:{tipo:'logout'};
-  try{window.webkit?.messageHandlers?.felyx?.postMessage(nativeSession);}catch(e){}
-  try{window.FelyxAndroid?.evento(JSON.stringify(nativeSession));}catch(e){}
+  VinciGoogleHouseUI.syncNativeSession(window,'felyx',SESSAO);
   if(syncMatrixOwner()){
     casaGen = {aparelhos:[],cenas:[]}; window.felyxCOAllScenes = []; tiles = loadTiles(); tileOn = JSON.parse(localStorage.getItem(MATRIX_ON_KEY)||'{}'); salas = JSON.parse(localStorage.getItem('felyx.salas.v1')||'null') || {renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}}; roomActive = localStorage.getItem('felyx.room.active')||'';
     renderMatrix();
