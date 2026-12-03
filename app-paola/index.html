@@ -4,33 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#170A14">
   <title>Paola · VINCI</title>
-  <link rel="stylesheet" href="paola.css?v=login20261202">
-  <link rel="stylesheet" href="receitas.css?v=20261202">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600&family=Share+Tech+Mono&display=swap">
+  <link rel="stylesheet" href="paola.css?v=visual20261203">
+  <link rel="stylesheet" href="receitas.css?v=visual20261203">
   <script src="app-touch.js?v=20261128" defer></script>
   <script src="../vinci/senha-campos.js?v=4" defer></script>
 </head>
-<body class="signed-out">
+<body class="signed-out" data-google="desconhecido">
   <main>
     <section id="paola" aria-label="Paola">
       <img class="paola-portrait" src="paola-avatar-aprovado.png?v=20261127-magenta" alt="Paola, em ilustração caricatural" width="1254" height="1254" fetchpriority="high">
-      
       <button class="voice-button" type="button" disabled aria-label="Falar com a Paola" aria-describedby="voice-status">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
       </button>
+      <p class="mic-caption" aria-hidden="true">Fale com a Paola</p>
       <p id="voice-status">Voz aguardando conexão ao fluxo da Paola.</p>
     </section>
     <section id="dashboard"><h2>Dashboard</h2><div class="dashboard-grid">
-      <article class="house-card"><h3>Minha casa</h3><a href="#ambientes">Abrir ambientes e controles</a></article>
-      <article><h3>Clima · Rio de Janeiro</h3><div id="dashboard-weather" role="status">Carregando…</div></article>
-      <article><h3>Mercado</h3><div id="dashboard-market" role="status">Carregando…</div></article>
-      <article class="news-card"><h3>Notícias</h3><div id="dashboard-news" role="status">Carregando…</div></article>
+      <article class="house-card"><h3>Minha casa</h3><p class="dash-google" id="paola-dash-google" role="status">Verificando o vínculo Google…</p><div class="house-actions"><a href="#ambientes">Abrir Ambientes</a></div></article>
+      <article class="panel weather-card"><div class="ph"><h3>Clima · Rio de Janeiro</h3><small id="dashboard-weather-when"></small></div><div id="dashboard-weather" role="status">Carregando…</div></article>
+      <article class="panel market-card"><div class="ph"><h3>Mercado</h3><small id="dashboard-market-when"></small></div><div id="dashboard-market" role="status">Carregando…</div></article>
+      <article class="panel news-card"><div class="ph"><h3>Notícias</h3><small>Brasil · mundo · tecnologia</small></div><div id="dashboard-news" role="status">Carregando…</div></article>
     </div></section>
-    
+
     <section id="receitas" aria-label="Receitas e boas práticas do lar"></section>
     <section id="ambientes">
       <h2>Ambientes</h2>
+      <p class="sec-head">Ambientes</p>
       <form id="central-login">
+        <img class="login-avatar" src="paola-avatar-aprovado.png?v=20261127-magenta" alt="" width="112" height="112">
         <h1>Bem-vindo à Paola</h1>
         <noscript><a href="https://felyx-local.uservinci.com/ia-origem/app-paola/">Abrir a Paola online</a></noscript>
         <label>Telefone VINCI <input name="telefone" type="tel" autocomplete="username" required></label>
@@ -38,22 +43,28 @@
         <button type="submit">Entrar</button>
         <button type="button" class="recovery-link" id="paola-recovery">Primeiro acesso ou esqueci a senha</button>
       </form>
+      <div id="paola-house-status" hidden>
+        <div class="g-card"><h3>Conta Google</h3>
+          <p class="state-line" id="paola-amb-google" role="status">Verificando o vínculo Google…</p>
+          <p class="google-hint sem-vinculo">Vincule sua conta Google para ver aqui os ambientes, as cenas e os dispositivos da sua casa.</p>
+          <p class="google-hint indisponivel">O vínculo Google ainda não está disponível para esta conta. Tente de novo mais tarde.</p>
+          <dl class="g-info" id="paola-google-info" hidden><dt>E-mail</dt><dd id="paola-google-email">—</dd><dt>Casa</dt><dd id="paola-google-casa">—</dd></dl>
+          <button type="button" id="paola-house-import" hidden>Buscar minha casa na VINCI</button>
+        </div>
+        <p id="paola-house-result" role="status"></p>
+        <div id="paola-house-list"></div>
+        <div class="account-card"><h3>Este aparelho</h3><button type="button" id="paola-sair">Sair deste aparelho</button></div>
+      </div>
       <div class="account-privacy" aria-label="Conta e privacidade">
         <a href="privacidade.html">Política de privacidade</a>
         <a href="excluir-conta.html">Solicitar exclusão da conta</a>
-      </div>
-      <div id="paola-house-status" hidden>
-        <button type="button" id="paola-house-import" hidden>Buscar minha casa na VINCI</button>
-        <p id="paola-house-result" role="status"></p>
-        <div id="paola-house-list"></div>
-        <p style="text-align:center;margin-top:18px"><button type="button" id="paola-sair">Sair deste aparelho</button></p>
       </div>
       <p id="central-status" role="status"></p>
     </section>
   </main>
   <dialog id="onboarding-google" aria-labelledby="paola-google-title">
     <form method="dialog">
-      <h2 id="paola-google-title">Conectar sua casa à Paola</h2>
+      <h2 id="paola-google-title">Vincular Google</h2>
       <p>Confirme para carregar os equipamentos da casa autorizada na sua conta Google.</p>
       <p role="status"></p>
       <button type="submit">Confirmar vínculo</button>
@@ -64,16 +75,16 @@
     <a href="#paola">Paola</a><a href="#dashboard">Dashboard</a>
     <a href="#receitas">Receitas</a><a href="#ambientes">Ambientes</a>
   </nav>
-  <script src="dashboard.js?v=20261127" defer></script>
+  <script src="dashboard.js?v=visual20261203" defer></script>
   <script src="voice.js?v=sessao20261202" defer></script>
   <script src="receitas.js?v=20261202" defer></script>
   <script src="recuperar.js?v=login20261202" defer></script>
-  <link rel="stylesheet" href="house-editor.css?v=20261128">
+  <link rel="stylesheet" href="house-editor.css?v=visual20261203">
   <script src="house-editor.js?v=20261128" defer></script>
-  <link rel="stylesheet" href="onboarding.css?v=onboarding-google-1">
-  <script src="onboarding.js?v=sessao-401-20261203" defer></script>
-  <script src="central.js?v=sair-20261203" defer></script>
-<link rel="stylesheet" href="duo-layout-v2.css?v=20261127-centered">
+  <link rel="stylesheet" href="onboarding.css?v=visual20261203">
+  <script src="onboarding.js?v=visual20261203" defer></script>
+  <script src="central.js?v=visual20261203" defer></script>
+<link rel="stylesheet" href="duo-layout-v2.css?v=visual20261203">
 <script src="duo-layout-v2.js?v=20261127-duo2" defer></script>
 </body>
 </html>

@@ -1,14 +1,12 @@
-:is(#paola-profile,#onboarding-google) { box-sizing:border-box; width:min(420px,calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto; margin:auto; border:1px solid #2c6379; border-radius:16px; padding:clamp(16px,5vw,28px); background:#10293b; color:#f5f6f1; font:16px/1.45 system-ui,sans-serif; }
-:is(#paola-profile,#onboarding-google)::backdrop { background:rgba(7,11,21,.94); }
-:is(#paola-profile,#onboarding-google) form { display:grid; gap:14px; min-width:0; }
-:is(#paola-profile,#onboarding-google) h2 { font-size:22px; line-height:1.2; margin:0; color:#8af6ff; }
-:is(#paola-profile,#onboarding-google) p { margin:0; }
-:is(#paola-profile,#onboarding-google) label { display:grid; gap:6px; text-align:left; }
-:is(#paola-profile,#onboarding-google) input { box-sizing:border-box; width:100%; min-width:0; border:1px solid #2c6379; border-radius:10px; padding:12px; color:#f5f6f1; background:#070b15; font:16px/1.4 system-ui,sans-serif; }
-:is(#paola-profile,#onboarding-google) button { min-height:44px; padding:12px; border:0; border-radius:10px; background:#8af6ff; color:#10293b; font:600 16px/1.4 system-ui,sans-serif; }
-:is(#paola-profile,#onboarding-google) button.profile-exit { color:#bdcfdf; background:transparent; border:1px solid #2c6379; }
-:is(#paola-profile,#onboarding-google) button:disabled { opacity:.65; }
-:is(#paola-profile,#onboarding-google) [hidden] { display:none!important; }
-:is(#paola-profile,#onboarding-google) .profile-status { color:#bdcfdf; min-height:1.45em; }
-
-.google-box a:not([hidden]) { display:inline-block; padding:10px; color:inherit; }
+:is(#paola-profile,#onboarding-google){box-sizing:border-box;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;border:1px solid rgba(255,61,158,.3);border-radius:16px;padding:clamp(16px,5vw,26px);background:#120C11;color:#F2EAEE;font:16px/1.45 "Saira",system-ui,sans-serif}
+:is(#paola-profile,#onboarding-google)::backdrop{background:rgba(8,6,10,.92)}
+:is(#paola-profile,#onboarding-google) form{display:grid;gap:14px;min-width:0}
+:is(#paola-profile,#onboarding-google) h2{font:600 1.35rem/1.2 "Saira",system-ui,sans-serif;margin:0;color:#FF3D9E}
+:is(#paola-profile,#onboarding-google) p{margin:0}
+:is(#paola-profile,#onboarding-google) label{display:grid;gap:6px;text-align:left}
+:is(#paola-profile,#onboarding-google) input{box-sizing:border-box;width:100%;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:12px;color:#F2EAEE;background:#050406;font:16px/1.4 "Saira",system-ui,sans-serif}
+:is(#paola-profile,#onboarding-google) button{min-height:46px;padding:12px;border:0;border-radius:12px;background:#FF3D9E;color:#14040D;font:600 1rem/1.3 "Saira",system-ui,sans-serif}
+:is(#paola-profile,#onboarding-google) :is(button.profile-exit,button[type=button]){color:#F2EAEE;background:transparent;border:1px solid rgba(255,255,255,.16)}
+:is(#paola-profile,#onboarding-google) button:disabled{opacity:.6}
+:is(#paola-profile,#onboarding-google) [hidden]{display:none!important}
+:is(#paola-profile,#onboarding-google) .profile-status{color:#9E8E97;min-height:1.45em}

@@ -1,22 +1,19 @@
-/* Receitas uses Paola's existing section navigation and visual language. */
-/* The Duo adapter otherwise overrides the existing signed-out navigation rule. */
-body.signed-out > nav {display:none!important;}
-body > nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
-body:has(#receitas:target) > nav a[href="#receitas"] {color:#8af6ff;border-color:#2c6379;background:#10293b;}
-#receitas {padding:12px;text-align:left;}
-#receitas .recipes-intro,#receitas .recipes-filters,#receitas .recipes-feedback,#receitas .recipes-list {width:100%;max-width:1000px;margin-inline:auto;box-sizing:border-box;}
-#receitas h2 {font-size:16px;color:#8af6ff;margin:0 0 8px;}
-#receitas .recipes-intro p {color:#bdcfdf;font-size:14px;line-height:1.5;margin:0 0 16px;}
-#receitas .recipes-filters {display:flex;gap:8px;overflow-x:auto;padding:0 0 8px;}
-#receitas .recipes-filters button {flex:none;border:1px solid #2c6379;background:#0a1324;color:#bdcfdf;padding:10px 14px;min-height:44px;font:600 12px system-ui,sans-serif;}
-#receitas .recipes-filters button[aria-pressed="true"] {color:#070b15;background:#8af6ff;border-color:#8af6ff;}
-#receitas .recipes-feedback {font-size:13px;line-height:1.4;color:#bdcfdf;}
-#receitas .recipes-feedback:empty {margin-block:0;}
-#receitas .recipes-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;padding-bottom:12px;}
-#receitas .recipe-card {display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;border:1px solid #2c6379;border-radius:16px;background:#0a1324;}
-#receitas .recipe-card small {color:#8af6ff;font-size:11px;}
-#receitas .recipe-card h3 {font-size:15px;line-height:1.3;margin:0;}
-#receitas .recipe-card p {font-size:14px;line-height:1.5;color:#bdcfdf;margin:0 0 8px;}
-#receitas .recipe-card button {margin-top:auto;align-self:flex-start;min-height:44px;border:1px solid #2c6379;background:#10293b;color:#8af6ff;font:600 13px system-ui,sans-serif;}
-#receitas button:focus-visible {outline:2px solid #8af6ff;outline-offset:2px;}
-#receitas button:disabled {opacity:.65;}
+/* Receitas (03/12): mesmos painéis e filtros do padrão Felyx, com a paleta da Paola. */
+#receitas{text-align:left}
+#receitas .recipes-intro,#receitas .recipes-filters,#receitas .recipes-feedback,#receitas .recipes-list{width:100%;max-width:1100px;margin-inline:auto;box-sizing:border-box}
+#receitas h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:4px 6px;font:500 .95rem/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#receitas h2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),.9)}
+#receitas .recipes-intro p{color:var(--ink);font-size:1rem;line-height:1.5;margin:0 0 14px;padding:0 6px}
+#receitas .recipes-filters{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none;touch-action:pan-x}
+#receitas .recipes-filters button{flex:none;min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);font:600 .95rem var(--sans)}
+#receitas .recipes-filters button[aria-pressed="true"]{color:var(--accent);background:rgba(var(--accent-rgb),.13)}
+#receitas .recipes-feedback{font-size:.95rem;line-height:1.4;color:var(--muted);padding:0 6px}
+#receitas .recipes-feedback:empty{margin-block:0}
+#receitas .recipes-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;padding-bottom:12px}
+#receitas .recipe-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border:1px solid rgba(var(--accent-rgb),.24);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#receitas .recipe-card small{color:var(--accent);font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
+#receitas .recipe-card h3{font:600 1.12rem/1.25 var(--sans);margin:0;color:var(--ink)}
+#receitas .recipe-card p{font-size:.95rem;line-height:1.45;color:var(--muted);margin:0 0 8px}
+#receitas .recipe-card button{margin-top:auto;align-self:flex-start;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:600 .95rem var(--sans)}
+#receitas button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#receitas button:disabled{opacity:.6}

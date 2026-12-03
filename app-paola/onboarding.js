@@ -21,7 +21,7 @@
       const dialog = document.createElement('dialog');
       dialog.id = 'paola-profile'; dialog.setAttribute('aria-labelledby', 'paola-profile-title');
       dialog.innerHTML = '<form><h2 id="paola-profile-title" tabindex="-1">Seu perfil na Paola</h2>' +
-        '<p>Confirme como você quer ser chamado. A conexão da sua casa é feita em Ambientes.</p>' +
+        '<p>Confirme como você quer ser chamado. O vínculo com o Google é feito em Ambientes.</p>' +
         '<label hidden>Nome<input name="nome" autocomplete="name" maxlength="60" required></label>' +
         '<p class="profile-status" role="status" aria-live="polite">Consultando seu perfil…</p>' +
         '<button type="submit" hidden>Salvar e continuar</button><button type="button" class="profile-retry" hidden>Tentar novamente</button>' +
