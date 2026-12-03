@@ -94,7 +94,7 @@ function install(options){
  async function run(task,propagate=false){
   if(busy){if(propagate)throw Error('Já existe uma solicitação em andamento. Aguarde a resposta do Google.');return;}
   const g=generation;busy=true;button.disabled=true;refresh.disabled=true;note.hidden=true;
-  try{return await task();}catch(e){if(g===generation){note.hidden=false;note.textContent=String(e.message).replace(/Google Home/g,'Google');}if(propagate)throw e;}
+  try{return await task();}catch(e){if(g===generation){note.hidden=false;note.textContent=String(e.message);}if(propagate)throw e;}
   finally{if(g===generation){busy=false;const text=note.hidden?'':note.textContent;draw(bridge.getState());if(text){note.hidden=false;note.textContent=text;}}}
  }
  root.VinciGoogleHouseAccountChanged=(recheck=true)=>{generation++;busy=false;verifiedOwner='';picker.cancel();bridge.cancel();draw(bridge.getState());if(recheck)Promise.resolve().then(start);};

@@ -2,7 +2,13 @@
 (function(root){
 'use strict';
 const REQUIRED=['status','conectar','desconectar','listar'];
-const message=error=>String(error||'O Google não confirmou a solicitação.').replace(/Google Home/g,'Google');
+function message(error) {
+ const detail=String(error||'O Google não confirmou a solicitação.');
+ if(detail.includes('Home.Permissions.API') && /API_UNAVAILABLE|is not available on this device/i.test(detail)){
+  return 'O Android não conseguiu abrir a autorização da casa. Confira se o Google Home está instalado e atualize o Google Home e o Google Play Services. Depois toque em Conectar com Google.';
+ }
+ return detail.replace(/Google Home/g,'Google');
+}
 function createBridge(host, options={}){
  const pending=new Map();let sequence=0,generation=0,inventory=null;
  let state={connected:false,verified:false,email:'',structureId:'',house:'',available:available(),checked:false,capable:false,operations:[]};
