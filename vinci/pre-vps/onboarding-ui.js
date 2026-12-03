@@ -195,7 +195,7 @@
 
   const PASSOS = ['chamar', 'casa', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
 
-  function abrir(cb){
+  function abrir(cb, etapaInicial){
     aoTerminar = cb || null;
     css();
     const base = perfil || normalizar(lerLocal()) || parcial || {};
@@ -208,7 +208,7 @@
       whatsapp: base.whatsapp || '',
       contaCasa: base.contaCasa || ''
     };
-    passo = 0;
+    passo = etapaInicial === 'casa' ? PASSOS.indexOf('casa') : 0;
     if(el) el.remove();
     el = document.createElement('div'); el.id = 'vonb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Primeiros passos');
     document.body.appendChild(el);
@@ -231,7 +231,7 @@
     } else if(id === 'casa'){
       rascunho.casa = opt.ia === 'felyx' ? 'vinci' : 'google';
       const imp = rascunho.importado;
-      corpo = opt.ia === 'felyx' ? `<h2>Sua casa VINCI</h2><p>Conecte a casa vinculada à sua conta VINCI.</p><button type="button" class="pri" id="vonbImportar">Conectar minha casa VINCI</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
+      corpo = opt.ia === 'felyx' ? `<h2>Conectar sua casa ao Felyx</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
         <p>Eu trago os seus cômodos e aparelhos do jeito que você já organizou no Google.</p>
         <p>Autorize o acesso na tela oficial do Google, pelo app instalado no celular.</p>
         <button type="button" class="pri" id="vonbImportar">Conectar Google Home</button>
@@ -308,6 +308,11 @@
         er.textContent = ''; st.textContent = 'Verificando a conexão…';
         bi.disabled = true;
         try{
+          if(opt.ia === 'felyx' && window.VinciGoogleHouseBridge) {
+            await window.VinciGoogleHouseBridge.connect();
+            st.textContent = window.VinciGoogleHouseAllowed?.() ? 'Casa conectada.' : 'O vínculo ainda não foi confirmado.';
+            return;
+          }
           if(opt.ia === 'felyx'){
             const data = await window.VinciCasa.conectar();
             const j = {ok:true,casa:'Sua casa VINCI',total:data.aparelhos.length+data.cenas.length,comodos:[{nome:'Minha casa',aparelhos:data.aparelhos.concat(data.cenas)}]};
@@ -401,7 +406,14 @@
   }
 
   /* ---------- API usada pelas páginas ---------- */
+  function abrirCasa() {
+    if (!opt.sessao()) return;
+    abrir(null, 'casa');
+    document.getElementById('vonbVoltar').onclick = () => fechar(false);
+  }
+
   window.VinciOnboarding = {
+    abrirCasa,
     CONFIG,
     iniciar(o){ opt = Object.assign(opt, o || {}); perfil = normalizar(lerLocal()); setTimeout(aplicarInteresses, 0); },
     aplicarInteresses,

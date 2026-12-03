@@ -947,7 +947,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     <aside class="col right">
       <section class="panel matrix" id="matrix" aria-label="Comandos da casa">
         <div class="ph"><span class="k"><i></i><b class="lbDash">favoritos</b><b class="lbSala">ambientes</b></span><button class="pb" id="editBtn" type="button" data-on="0">editar</button></div>
-        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><span id="ghomeTxt">Conecte sua casa VINCI</span><button class="pb" type="button" id="ghomeBtn">conectar</button></div><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
+        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><span id="ghomeTxt">Conecte sua casa VINCI</span><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn">conectar</button></div><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
         <div class="editor" id="editor" hidden>
           <div class="edTipoLinha"><label>tipo<select id="edTipo"><option value="cena">cena</option><option value="aparelho">aparelho</option><option value="controle">controle remoto</option><option value="frase">frase livre</option></select></label><label>qual<select id="edAlvo"></select></label><button class="pb" id="edAtualizar" type="button">atualizar lista</button></div>
           <label>nome no botão<input id="edName" maxlength="22" autocomplete="off"></label>
@@ -994,7 +994,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <script src="base/iris-sons.js?v=20261127leda"></script>
 <script src="base/iris.js?v=20261127leda"></script>
 <script src="base/esqueci-senha.js?v=20261127leda"></script>
-<script src="base/onboarding-ui.js?v=20261127leda"></script><script src="base/liveavatar-contract.js?v=20261127leda"></script><script src="base/house-display-adapter.js?v=20261127leda"></script><script src="duo-house-v2.js?v=20261128-edit1"></script><script src="base/onboarding-contexto.js?v=20261127leda"></script><script src="base/contexto-adapter.js?v=20261127leda"></script>
+<script src="base/onboarding-ui.js?v=onboarding-google-1"></script><script src="base/liveavatar-contract.js?v=20261127leda"></script><script src="base/house-display-adapter.js?v=20261127leda"></script><script src="duo-house-v2.js?v=20261128-edit1"></script><script src="base/onboarding-contexto.js?v=20261127leda"></script><script src="base/contexto-adapter.js?v=20261127leda"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1265,6 +1265,8 @@ try{ SESSAO = localStorage.getItem('leda_sessao') || ''; }catch(e){}
 function salvarSessao(t,telefone){
   if(t && telefone){try{localStorage.setItem('leda.sessao',JSON.stringify({token:t,telefone:String(telefone).replace(/\D/g,'')}));}catch(e){}}
   SESSAO = t || '';
+  const houseLink = document.getElementById('googleOnboardingLink');
+  if (houseLink) houseLink.hidden = !SESSAO;
   try{ if(t) localStorage.setItem('leda_sessao', t); else localStorage.removeItem('leda_sessao'); }catch(e){}
   if(syncMatrixOwner()){
     casaGen = {aparelhos:[],cenas:[]}; window.felyxCOAllScenes = []; tiles = loadTiles(); tileOn = JSON.parse(localStorage.getItem(MATRIX_ON_KEY)||'{}'); salas = JSON.parse(localStorage.getItem('leda.salas.v1')||'null') || {renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}}; roomActive = localStorage.getItem('leda.room.active')||'';
@@ -2397,16 +2399,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if(edit && !document.getElementById('atualizarBtn')){
     const refresh = document.createElement('button');
     refresh.id = 'atualizarBtn'; refresh.className = 'pb'; refresh.textContent = 'Atualizar';
-    refresh.onclick = () => button.click();
+    refresh.onclick = () => { if (!button.hidden) button.click(); };
     edit.before(refresh);
   }
   if(box) box.hidden = false;
   if(button) {
     const conectado = data => {
       status.textContent = 'Casa conectada · ' + (data.aparelhos.length + data.cenas.length) + ' itens';
+      if (!data.aparelhos.length && !data.cenas.length) return;
+      button.hidden = false;
       button.textContent = 'Atualizar minha casa VINCI';
     };
-    button.textContent = 'Conectar minha casa VINCI';
+    const link = document.getElementById('googleOnboardingLink');
+    link.hidden = !SESSAO;
+    button.hidden = true;
+    link.onclick = event => { event.preventDefault(); if (SESSAO) window.VinciOnboarding.abrirCasa(); };
     if(SESSAO){
       status.textContent = tiles.length ? 'Exibindo itens salvos · verificando conexão…' : 'Verificando conexão com sua casa…';
       button.disabled = true;
