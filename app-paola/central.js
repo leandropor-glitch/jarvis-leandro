@@ -40,8 +40,11 @@ document.getElementById('paola-recovery').addEventListener('click', () => {
   });
 });
 
-async function request(data) {
-  const response = await fetch('https://ia.uservinci.com/api/felix/app', {
+// 03/12/2026 (Claude, ordem de Leandro): a conta de revisão das lojas (final 9999) entra pela rota exclusiva da Paola;
+// todas as demais contas e ações continuam na central VINCI.
+const REVISAO_LOJAS = '5521999999999';
+async function request(data, url = 'https://ia.uservinci.com/api/felix/app') {
+  const response = await fetch(url, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(data),
@@ -64,7 +67,8 @@ form.addEventListener('submit', async event => {
     const digits = String(data.get('telefone')).replace(/\D/g, '');
     const telefone = /^(55)?0{10,11}$/.test(digits) ? '0000000000' : (digits.length === 11 || digits.length === 10 ? '55' + digits : digits);
     const result = await request({acao: 'entrar', telefone,
-      senha: data.get('senha'), aparelho: 'Paola Web'});
+      senha: data.get('senha'), aparelho: 'Paola Web'},
+      telefone === REVISAO_LOJAS ? 'https://ia.uservinci.com/api/paola/revisao-entrar' : undefined);
     await acceptSession(result, telefone);
   } catch (error) {
     status.textContent = error.message;
