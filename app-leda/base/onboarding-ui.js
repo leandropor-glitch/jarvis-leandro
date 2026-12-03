@@ -44,7 +44,8 @@
   let opt = { ia:'felyx', sessao: ()=>'' , salas: null };
   let perfil = null;          // perfil salvo (ou em edição)
   let parcial = null;         // perfil ainda não concluído vindo do servidor (ex.: como chamar já registrado)
-  let aoTerminar = null;
+  const aoTerminar = new Set();
+  let geracao = 0, sessaoAtual, iaAtual;
 
   const chave = ()=> 'vinci.onb.' + opt.ia;
   const lerLocal = ()=>{ try{ return JSON.parse(localStorage.getItem(chave()) || 'null'); }catch(e){ return null; } };
@@ -69,11 +70,14 @@
   /* ---------- perfil ---------- */
   // Devolve true quando dá para decidir (perfil local ou resposta do servidor); false quando o servidor não respondeu.
   async function carregar(){
+    sincronizarSessao();
+    const leitura = geracao;
     perfil = normalizar(lerLocal());
     if(perfil && perfil.concluido) return true;
     if(opt.local) return true;   // 24/11/2026: Léo (servidor Google) guarda o cadastro neste aparelho e no próprio servidor dele
     const j = await chamar({ acao:'ler' }, 2500);
-    if(!(j && j.ok)) return false;
+    sincronizarSessao();
+    if(leitura !== geracao || !(j && j.ok)) return false;
     const p = normalizar(j.perfis && j.perfis[opt.ia] && j.perfis[opt.ia].perfil);
     if(p && p.concluido){ perfil = p; gravarLocal(p); } else if(p){ parcial = p; }
     return true;
@@ -154,7 +158,8 @@
     st.textContent = `
 #vonb{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:var(--bg,#06070a);color:var(--ink,#e9eae6);font-family:var(--sans,system-ui,-apple-system,sans-serif);padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
 #vonb::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(var(--accent-rgb,201,138,75),.10),transparent 60%)}
-#vonb .cx{position:relative;width:min(100%,440px);display:grid;gap:18px}
+#vonb .cx{position:relative;width:min(100%,440px);min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#vonb .er,#vonb .st{min-width:0;overflow-wrap:anywhere}
 #vonb .pt{display:flex;gap:6px;justify-content:center}
 #vonb .pt i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);transition:background .4s,width .4s}
 #vonb .pt i[data-on="1"]{background:var(--accent,#c98a4b);width:34px}
@@ -195,8 +200,23 @@
 
   const PASSOS = ['chamar', 'casa', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
 
+  function sincronizarSessao(){
+    const sessao = opt.sessao();
+    if(sessao !== sessaoAtual || opt.ia !== iaAtual){
+      sessaoAtual = sessao; iaAtual = opt.ia;
+      geracao++;
+      el?.remove(); el = null; rascunho = null;
+      perfil = null; parcial = null;
+      aoTerminar.clear();
+    }
+    return sessao;
+  }
+
   function abrir(cb, etapaInicial){
-    aoTerminar = cb || null;
+    if(!sincronizarSessao()) return;
+    if(typeof cb === 'function') aoTerminar.add(cb);
+    if(el) return;
+    geracao++; // leituras iniciadas antes da edição não podem substituí-la
     css();
     const base = perfil || normalizar(lerLocal()) || parcial || {};
     rascunho = {
@@ -209,7 +229,6 @@
       contaCasa: base.contaCasa || ''
     };
     passo = etapaInicial === 'casa' ? PASSOS.indexOf('casa') : 0;
-    if(el) el.remove();
     el = document.createElement('div'); el.id = 'vonb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Primeiros passos');
     document.body.appendChild(el);
     desenhar();
@@ -307,6 +326,7 @@
   }
 
   function sincronizarCasa(){
+    sincronizarSessao();
     if(!rascunho) return;
     const current = rascunho.importado = casaConfirmada();
     const link = el?.querySelector('#vonbImportar');
@@ -322,9 +342,11 @@
   document.addEventListener('vinci-google-house-change', sincronizarCasa);
 
   function ligar(id){
+    const formulario = rascunho;
+    function vigente(){ sincronizarSessao(); return formulario === rascunho; }
     const seguir = document.getElementById('vonbSeguir');
-    const v = document.getElementById('vonbVoltar'); if(v) v.onclick = ()=>{ passo--; desenhar(); };
-    const d = document.getElementById('vonbDepois'); if(d) d.onclick = ()=>{ adiar(); fechar(); };
+    const v = document.getElementById('vonbVoltar'); if(v) v.onclick = ()=>{ if(vigente()){ passo--; desenhar(); } };
+    const d = document.getElementById('vonbDepois'); if(d) d.onclick = ()=>{ if(vigente()){ adiar(); fechar(); } };
     if(id === 'chamar'){
       const i = document.getElementById('vonbNome');
       i.oninput = ()=>{ rascunho.chamar = i.value; atualizarBotao(opt.ia === 'leda' || i.value.trim().length > 0); };
@@ -335,6 +357,7 @@
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
       sincronizarCasa();
       bi.onclick = async ()=>{
+        if(!vigente()) return;
         const er = document.getElementById('vonbErro'), st = document.getElementById('vonbStatus');
         const form = rascunho;
         er.textContent = '';
@@ -356,8 +379,10 @@
           st.textContent = '';
           er.textContent = error?.message || 'O Google não confirmou a casa. Tente novamente.';
         }finally{
-          bi.disabled = false;
-          seguir.disabled = !casaConfirmada();
+          if(form === rascunho && bi.isConnected){
+            bi.disabled = false;
+            seguir.disabled = !casaConfirmada();
+          }
         }
       };
     }
@@ -382,6 +407,7 @@
       e.oninput = val; z.oninput = val;
     }
     seguir.onclick = async ()=>{
+      if(!vigente()) return;
       if(id === 'casa' && !casaConfirmada()){ seguir.disabled = true; return; }
       if(id === 'termos'){ seguir.disabled = true; seguir.textContent = 'Salvando…'; await concluir(); return; }
       if(id === 'fim'){ fechar(true); return; }
@@ -402,14 +428,17 @@
     perfil = normalizar(p); gravarLocal(p); aplicarInteresses();
     if(typeof opt.aoSalvar === 'function'){ try{ opt.aoSalvar(p); }catch(e){} }
     try{ localStorage.setItem(chave() + '.pendente', '1'); }catch(e){}
-    if(!opt.local) chamar({ acao:'salvar', ia: opt.ia, versao: CONFIG.versao, perfil: p }).then((j)=>{ if(j && j.ok) try{ localStorage.removeItem(chave() + '.pendente'); }catch(e){} });   // Leo: cadastro fica no aparelho (o servidor do n8n não conhece a sessão do Leo)
+    if(!opt.local) void reenviarPendente();   // Leo: cadastro fica no aparelho (o servidor do n8n não conhece a sessão do Leo)
     passo = PASSOS.length - 1; desenhar();
   }
 
   function fechar(terminou){
-    if(el){ el.remove(); el = null; }
-    const cb = aoTerminar; aoTerminar = null;
-    if(cb) try{ cb(!!terminou); }catch(e){}
+    sincronizarSessao();
+    geracao++;
+    el?.remove(); el = null; rascunho = null;
+    const callbacks = Array.from(aoTerminar);
+    aoTerminar.clear();
+    for(const cb of callbacks) try{ cb(!!terminou); }catch(e){}
   }
 
   async function reenviarPendente(){
@@ -417,63 +446,65 @@
     let pend = false; try{ pend = localStorage.getItem(chave() + '.pendente') === '1'; }catch(e){}
     const p = lerLocal();
     if(pend && p && p.concluido){
+      const sessao = opt.sessao(), cadastro = chave();
       const j = await chamar({ acao:'salvar', ia: opt.ia, versao: CONFIG.versao, perfil: p });
-      if(j && j.ok) try{ localStorage.removeItem(chave() + '.pendente'); }catch(e){}
+      if(j?.ok && opt.sessao() === sessao && cadastro === chave() && lerLocal()?.aceiteEm === p.aceiteEm){
+        try{ localStorage.removeItem(cadastro + '.pendente'); }catch(e){}
+      }
     }
   }
 
   /* ---------- API usada pelas páginas ---------- */
   function abrirCasa() {
-    if (!opt.sessao()) return;
+    if(!sincronizarSessao()) return;
+    if(el){
+      if(PASSOS[passo] !== 'casa'){ passo = PASSOS.indexOf('casa'); desenhar(); }
+      return;
+    }
     abrir(null, 'casa');
     document.getElementById('vonbVoltar').onclick = () => fechar(false);
+  }
+
+  async function talvezAbrir(cb){
+    const sessao = sincronizarSessao();
+    if(!sessao) return false;
+    if(typeof cb === 'function') aoTerminar.add(cb);
+    if(el) return true;
+    const leitura = geracao;
+
+    if(!opt.local){
+      const j = await chamar({ acao:'ler' }, 2500);
+      sincronizarSessao();
+      if(leitura !== geracao) return sessao === sessaoAtual && !!el;
+      const bruto = j?.ok && j.perfis?.[opt.ia]?.perfil;
+      let recebido = bruto;
+      if(typeof bruto === 'string'){ try{ recebido = JSON.parse(bruto); }catch(e){ recebido = null; } }
+      if(recebido?.refazer === true){
+        window.VinciOnboarding.limpar();
+        abrir();
+        return true;
+      }
+      const p = normalizar(recebido);
+      if(p?.concluido){ perfil = p; gravarLocal(p); }
+      else if(p) parcial = p;
+      // Uma resposta ausente nunca bloqueia a entrada no aplicativo.
+      if(!j?.ok && !concluido()){ reenviarPendente(); fechar(false); return false; }
+    }
+    reenviarPendente();
+    if(concluido() || adiado()){ fechar(false); return false; }
+    abrir();
+    return true;
   }
 
   window.VinciOnboarding = {
     abrirCasa,
     CONFIG,
-    iniciar(o){ opt = Object.assign(opt, o || {}); perfil = normalizar(lerLocal()); setTimeout(aplicarInteresses, 0); },
+    iniciar(o){ opt = Object.assign(opt, o || {}); sincronizarSessao(); perfil = normalizar(lerLocal()); setTimeout(aplicarInteresses, 0); },
     aplicarInteresses,
     carregar, concluido, contexto, apelido,
     abrir,
-    // Ao abrir o app com sessão: mostra o onboarding uma vez se ainda não foi feito.
-    async talvezAbrir(cb){
-      if(!opt.sessao()) return false;
-      // 24/11/2026: a Vinci pode pedir para a pessoa refazer o cadastro desta IA (perfil {refazer:true} no servidor).
-      if(!opt.local){
-        try{
-          const j = await chamar({ acao:'ler' }, 2500);
-          const sp = j && j.ok && j.perfis && j.perfis[opt.ia] && j.perfis[opt.ia].perfil;
-          const pp = typeof sp === 'string' ? JSON.parse(sp) : sp;
-          if(pp && pp.refazer === true){ try{ localStorage.removeItem(chave()); localStorage.removeItem(chave() + '.depois'); localStorage.removeItem(chave() + '.pendente'); }catch(e){} perfil = null; parcial = null; abrir(cb); return true; }
-        }catch(e){}
-      } else {
-        reenviarPendente();
-      }
-      if(!opt.local) reenviarPendente();
-      const decidiu = await carregar();
-      // servidor fora do ar, já concluído ou adiado: nunca bloqueia quem já usa o app
-      if(!decidiu || concluido() || adiado()){ if(cb) cb(false); return false; }
-      abrir(cb); return true;
-    },
-    // Depois do login: onboarding primeiro; a conversa começa no toque final.
-    async depoisDoLogin(seguir){
-      // 24/11/2026: a Vinci pode pedir para a pessoa refazer o cadastro desta IA (perfil {refazer:true} no servidor).
-      if(!opt.local){
-        try{
-          const j = await chamar({ acao:'ler' }, 2500);
-          const sp = j && j.ok && j.perfis && j.perfis[opt.ia] && j.perfis[opt.ia].perfil;
-          const pp = typeof sp === 'string' ? JSON.parse(sp) : sp;
-          if(pp && pp.refazer === true){ try{ localStorage.removeItem(chave()); localStorage.removeItem(chave() + '.depois'); localStorage.removeItem(chave() + '.pendente'); }catch(e){} perfil = null; parcial = null; abrir(cb); return true; }
-        }catch(e){}
-      } else {
-        reenviarPendente();
-      }
-      if(!opt.local) reenviarPendente();
-      const decidiu = await carregar();
-      if(!decidiu || concluido() || adiado()){ seguir(); return; }
-      abrir(()=> seguir());
-    },
-    limpar(){ try{ localStorage.removeItem(chave()); localStorage.removeItem(chave() + '.pendente'); localStorage.removeItem(chave() + '.depois'); }catch(e){} perfil = null; }
+    talvezAbrir,
+    depoisDoLogin(seguir){ return talvezAbrir(seguir); },
+    limpar(){ try{ localStorage.removeItem(chave()); localStorage.removeItem(chave() + '.pendente'); localStorage.removeItem(chave() + '.depois'); }catch(e){} perfil = null; parcial = null; }
   };
 })();
