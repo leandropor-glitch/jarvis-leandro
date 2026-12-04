@@ -4,7 +4,7 @@
  * 2) Google: vincula a conta e escolhe a casa (o usuário decide; nada automático).
  * 3) Revisão: aparelhos do Google (uma vez só), duplicados descartados, o que só existe na Amazon (sem botão)
  *    e as cenas que o Google consegue rodar. Salvar grava as cenas; tudo é operado pelo Google.
- * Botão que não funciona não aparece: sem a leitura de prints no app, a etapa Amazon some.
+ * Botão que não funciona não aparece: sem a leitura de prints no app, a etapa Amazon só orienta o vínculo (sem botão de prints).
  */
 (function(root){
 'use strict';
@@ -25,19 +25,27 @@ function start(done){
  dialog.addEventListener('cancel',ev=>{ev.preventDefault();finish();});
  function screen(t,...kids){title.textContent=t;body.replaceChildren(...kids.filter(Boolean));note.textContent='';}
  function stepAmazon(){
-  if(!canReadPrints())return stepGoogle();
-  const read=el('button',{type:'button',class:'pb',style:BTN,text:'Escolher prints da Amazon',onclick:async()=>{
+  // 04/12 20h31 (Leandro): o cliente faz o login com a Amazon E com o Google. A Amazon não tem API para o app ler a casa:
+  // o vínculo é feito no app da Amazon (skill Smart Life, app "Vinci"); a importação vem dos prints (só onde o app lê prints).
+  const prints=canReadPrints();
+  const read=prints?el('button',{type:'button',class:'pb',style:BTN,text:'Escolher prints da Amazon',onclick:async()=>{
    read.disabled=true;note.textContent='Lendo os prints no seu aparelho…';
    try{const r=await bridge().request('lerPrints',{});const telas=(r&&r.telas)||[];const got=root.VinciHouseImport.parseScreens(telas);
     amazon={aparelhos:[...amazon.aparelhos,...got.aparelhos],rotinas:[...amazon.rotinas,...got.rotinas]};
     note.textContent=telas.length?`Li ${telas.length} print(s): ${amazon.aparelhos.length} aparelho(s) e ${amazon.rotinas.length} rotina(s).`:'Nenhum print escolhido.';
     next.textContent=amazon.aparelhos.length||amazon.rotinas.length?'Continuar':'Pular esta etapa';
    }catch(e){note.textContent=friendly(e);}finally{read.disabled=false;}
-  }});
-  const next=el('button',{type:'button',class:'pb',style:BTN,text:'Pular esta etapa',onclick:()=>stepGoogle()});
-  screen('Importar da Amazon',
-   el('p',{text:'Abra o app da Amazon e tire prints da lista de Dispositivos e de cada Rotina (abra a rotina e tire o print com as ações). Depois escolha os prints aqui.'}),
-   el('p',{style:'opacity:.75',text:'Os prints são lidos no seu aparelho. Depois tudo passa a funcionar pelo Google.'}),read,next);
+  }}):null;
+  const next=el('button',{type:'button',class:'pb',style:BTN,text:prints?'Pular esta etapa':'Já vinculei, continuar',onclick:()=>stepGoogle()});
+  const passos=el('ol',{style:'padding-left:20px;line-height:1.5'},
+   el('li',{text:'No app da Amazon: Mais › Skills e jogos › busque "Smart Life" › Ativar para usar.'}),
+   el('li',{text:'Na página que abrir: país Brasil e, no campo logo abaixo, o app "Vinci".'}),
+   el('li',{text:'Entre com o e-mail ou celular e a senha da sua conta Vinci. Aguarde a Amazon encontrar os aparelhos.'}));
+  screen('Vincular Amazon',
+   el('p',{text:'Primeiro ligue sua conta Vinci à Amazon. Você faz o login no app da Amazon; o Felyx não vê suas senhas.'}),passos,
+   el('p',{style:'opacity:.75',text:'Se o app Smart Life estiver instalado no celular, a Amazon abre ele em vez da página de login. Nesse caso, desinstale o Smart Life antes de vincular.'}),
+   prints?el('p',{text:'Depois tire prints da lista de Dispositivos e de cada Rotina no app da Amazon e escolha os prints aqui. Eles são lidos no seu aparelho.'}):null,
+   read,next);
  }
  function stepGoogle(){
   const b=bridge(),st=b?b.getState():{};
@@ -58,10 +66,15 @@ function start(done){
   const kids=[el('p',{text:`${m.operaveis.length} aparelho(s) do Google prontos para usar.`})];
   if(m.duplicados.length)kids.push(el('p',{style:'opacity:.8',text:`${m.duplicados.length} aparelho(s) da Amazon já estão no Google e não serão repetidos.`}));
   if(m.soAmazon.length){kids.push(el('p',{text:'Só na Amazon (o Google não controla, por isso não entram no app):'}));kids.push(el('ul',{},...m.soAmazon.map(a=>el('li',{text:a.nome}))));}
+  if(m.comodos.length&&m.comodos.some(r=>r.nome!=='Sem cômodo')){
+   kids.push(el('p',{text:'Cômodos sugeridos:'}));
+   kids.push(el('ul',{},...m.comodos.map(r=>el('li',{},el('b',{text:r.nome}),el('small',{style:'opacity:.75',text:` — ${r.aparelhos.join(', ')}`+(r.origem==='amazon'?' (cômodo da Amazon)':'')})))));
+  }
   const checks=[];
   if(m.cenas.length){
-   kids.push(el('p',{text:'Cenas que o Google vai rodar:'}));
-   for(const c of m.cenas){const box=el('input',{type:'checkbox'});box.checked=true;checks.push([box,c]);
+   // Na Amazon, parte do que parece cena é automação (horário, sensor). A regra vem do Leandro; até lá o cliente confirma.
+   kids.push(el('p',{text:'Rotinas da Amazon que o Google consegue rodar. Marque só as que são cenas (algumas são automações):'}));
+   for(const c of m.cenas){const box=el('input',{type:'checkbox'});box.checked=false;checks.push([box,c]);
     const desc=c.acoes.map(a=>(a.ligar?'liga ':'desliga ')+a.nome).join(', ')+(c.faltam.length?` (sem: ${c.faltam.join(', ')})`:'');
     kids.push(el('label',{style:'display:flex;gap:10px;align-items:flex-start;margin:8px 0'},box,el('span',{},el('b',{text:c.nome}),el('br'),el('small',{text:desc}))));}
   }
