@@ -113,7 +113,10 @@ function afterRender(){
  let bar=root.document.getElementById('catBar');
  if(!bar){bar=root.document.createElement('nav');bar.id='catBar';bar.className='catbar';bar.setAttribute('aria-label','Categorias');const rb=root.document.getElementById('roomBar');if(rb)rb.insertAdjacentElement('afterend',bar);}
  bar.hidden=!rooms;
- const html=['Tudo','Cenas','Dispositivos','Controles'].map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
+ // 04/12/2026: categoria sem nenhum item não ganha botão (o Google não entrega as rotinas do app Google; Cenas fica vazia).
+ const present=new Set(list.filter(t=>t&&!t.houseRemoved).map(category));
+ if(filter!=='Tudo'&&!present.has(filter))filter='Tudo';
+ const html=['Tudo','Cenas','Dispositivos','Controles'].filter(c=>c==='Tudo'||present.has(c)).map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
  if(bar.innerHTML!==html)bar.innerHTML=html;
 }
 function schedule(){if(queued)return;queued=true;root.requestAnimationFrame(()=>{queued=false;afterRender();});}

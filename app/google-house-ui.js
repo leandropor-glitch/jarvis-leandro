@@ -116,7 +116,8 @@ function install(options){
   getOwner:owner,getBinding:read,onState:draw,
   selectHouse:structures=>{const g=generation,o=owner();return picker.select(structures,()=>g===generation&&o===owner());},
   onDisconnectIntent:clear,
-  ...(copy&&copy.confirmDisconnect?{confirmDisconnect:()=>{const g=generation,o=owner();return confirmInPage(root,copy.confirmDisconnect,()=>g===generation&&o===owner());}}:{}),
+  // 04/12/2026: Felyx também confirma dentro da página (o app nativo não mostra o confirm() do navegador e cancelava sozinho).
+  confirmDisconnect:()=>{const g=generation,o=owner();return confirmInPage(root,copy&&copy.confirmDisconnect||'Desvincular Google e apagar a configuração da casa neste aplicativo?',()=>g===generation&&o===owner());},
   onImport:(data,{reset})=>{
    const account=bridge.getState(),old=read();
    const changed=old.provider!=='google'||!root.VinciGoogleHouse.sameIdentity(old,account);
