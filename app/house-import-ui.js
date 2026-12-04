@@ -10,6 +10,7 @@
 'use strict';
 const doc=root.document;
 function bridge(){return root.VinciGoogleHouseBridge||null;}
+function canReadAmazon(){const b=bridge();return !!(b&&b.available()&&(b.getState().operations||[]).includes('lerAmazon'));}
 function canReadPrints(){const b=bridge();return !!(b&&b.available()&&(b.getState().operations||[]).includes('lerPrints'));}
 function el(tag,attrs,...kids){const e=doc.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='text')e.textContent=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}for(const k of kids)if(k)e.append(k);return e;}
 const BTN='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';
@@ -25,19 +26,37 @@ function start(done){
  dialog.addEventListener('cancel',ev=>{ev.preventDefault();finish();});
  function screen(t,...kids){title.textContent=t;body.replaceChildren(...kids.filter(Boolean));note.textContent='';}
  function stepAmazon(){
-  // 04/12/2026 (Leandro): print de qualquer app (Vinci, Amazon, SmartThings...). Basta a lista de cenas.
-  if(!canReadPrints())return stepGoogle();
-  const read=el('button',{type:'button',class:'pb',style:BTN,text:'Escolher prints',onclick:async()=>{
+  // 04/12/2026 08h57 (Leandro): "Integra e o Google assume as cenas. Regra: ao vincular a Amazon e capturar
+  // cenas e dispositivos, desvincular imediatamente sem voltar ao onboarding." A leitura é única, no aparelho
+  // (op nativa lerAmazon): o cliente entra na página da própria Amazon, o app lê aparelhos e rotinas e apaga o acesso.
+  // Os prints (de qualquer app) ficam como segunda opção.
+  const amz=canReadAmazon(),prints=canReadPrints();
+  if(!amz&&!prints)return stepGoogle();
+  const add=got=>{amazon={aparelhos:[...amazon.aparelhos,...(got.aparelhos||[])],rotinas:[...amazon.rotinas,...(got.rotinas||[])],nomes:[...(amazon.nomes||[]),...(got.nomes||[])]};
+   const n=amazon.rotinas.length+amazon.nomes.length;next.textContent=amazon.aparelhos.length||n?'Continuar':'Pular esta etapa';return n;};
+  const conn=amz&&el('button',{type:'button',class:'pb',style:BTN,text:'Conectar Amazon',onclick:async()=>{
+   conn.disabled=true;note.textContent='Abrindo a Amazon…';
+   try{const r=await bridge().request('lerAmazon',{});
+    if(r&&r.cancelado){note.textContent='Conexão com a Amazon cancelada.';return;}
+    if(!r||r.ok!==true)throw Error((r&&r.erro)||'Não consegui ler a Amazon agora.');
+    const got={aparelhos:(r.aparelhos||[]).filter(a=>a&&a.nome).map(a=>({nome:String(a.nome),comodo:String(a.comodo||'')})),
+     rotinas:(r.rotinas||[]).filter(x=>x&&x.nome).map(x=>({nome:String(x.nome),frase:String(x.frase||''),acoes:(x.acoes||[]).filter(a=>a&&a.aparelho).map(a=>({aparelho:String(a.aparelho),ligar:!!a.ligar}))}))};
+    const n=add(got);
+    note.textContent=`Li ${n} cena(s) e ${got.aparelhos.length} aparelho(s) da Amazon. `+(r.desvinculado===true?'A Amazon já foi desconectada; daqui em diante tudo roda pelo Google.':'');
+    conn.style.display='none';if(read)read.style.display='none';
+   }catch(e){note.textContent=friendly(e);}finally{conn.disabled=false;}
+  }});
+  const read=prints&&el('button',{type:'button',class:'pb',style:BTN,text:amz?'Usar prints de outro app':'Escolher prints',onclick:async()=>{
    read.disabled=true;note.textContent='Lendo os prints no seu aparelho…';
-   try{const r=await bridge().request('lerPrints',{});const telas=(r&&r.telas)||[];const got=root.VinciHouseImport.parseScreens(telas);
-    amazon={aparelhos:[...amazon.aparelhos,...got.aparelhos],rotinas:[...amazon.rotinas,...got.rotinas],nomes:[...(amazon.nomes||[]),...(got.nomes||[])]};
-    const nCenas=amazon.rotinas.length+amazon.nomes.length;
-    note.textContent=telas.length?`Li ${telas.length} print(s): ${nCenas} cena(s) e ${amazon.aparelhos.length} aparelho(s).`:'Nenhum print escolhido.';
-    next.textContent=amazon.aparelhos.length||nCenas?'Continuar':'Pular esta etapa';
+   try{const r=await bridge().request('lerPrints',{});const telas=(r&&r.telas)||[];const n=add(root.VinciHouseImport.parseScreens(telas));
+    note.textContent=telas.length?`Li ${telas.length} print(s): ${n} cena(s) e ${amazon.aparelhos.length} aparelho(s).`:'Nenhum print escolhido.';
    }catch(e){note.textContent=friendly(e);}finally{read.disabled=false;}
   }});
   const next=el('button',{type:'button',class:'pb',style:BTN,text:'Pular esta etapa',onclick:()=>stepGoogle()});
-  screen('Trazer suas cenas',
+  if(amz)screen('Trazer suas cenas',
+   el('p',{text:'Conecte sua conta Amazon para trazer suas rotinas e aparelhos. Você entra na página da própria Amazon.'}),
+   el('p',{style:'opacity:.75',text:'A leitura é feita uma vez só. Logo depois o app desconecta a Amazon e não guarda nenhum acesso; as cenas passam a rodar pelo Google.'}),conn,read,next);
+  else screen('Trazer suas cenas',
    el('p',{text:'Tire prints da lista de cenas (ou rotinas) do app que você já usa na casa: Vinci, Amazon, SmartThings ou outro. Um print por tela da lista basta.'}),
    el('p',{style:'opacity:.75',text:'O app monta cada cena pelo nome e pelos seus aparelhos, e você confere antes de salvar. Para uma cena exata, inclua também o print de dentro dela. Os prints são lidos no seu aparelho.'}),read,next);
  }
@@ -114,5 +133,5 @@ function start(done){
  stepAmazon();
  open={close:finish};return open;
 }
-root.VinciHouseImportUI={start,canReadPrints};
+root.VinciHouseImportUI={start,canReadPrints,canReadAmazon};
 })(typeof window==='object'?window:globalThis);
