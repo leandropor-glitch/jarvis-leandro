@@ -19,8 +19,18 @@ function sameIdentity(expected,actual){
  return !!first&&!!second&&first.structureId===second.structureId&&
   (first.accountId?first.accountId===second.accountId:first.email===second.email);
 }
+// 04/12/2026 (Leandro): erro técnico nunca aparece na tela. Vira frase simples e o detalhe vai em silêncio para o canal de falhas.
+const TECH=/Error Domain=|Code=\d|UserInfo=|NSLocalized|couldn.t be completed|googlemac_|GHP[A-Z]|NO_ROUTE_FOUND|Command failed|access_denied|AuthorizationError|ghp\.runtime/i;
+function reportSilently(detail){try{const f=typeof window==='object'&&window.vinciFalha;if(typeof f==='function')f('Google (casa)',detail);}catch(e){}}
+function friendly(detail){
+ if(/NO_ROUTE_FOUND|No route found/i.test(detail))return 'Não consegui falar com esse aparelho agora. Confira se ele está ligado e conectado à internet. Deixa eu dar uma olhadinha aqui.';
+ if(/AuthorizationError|access_denied|Autoriza(ç|c)ão Google/i.test(detail))return 'O Google não liberou o acesso desta conta. Tente de novo ou escolha outra conta Google.';
+ if(/OFFLINE|offline|unreachable|timed? ?out/i.test(detail))return 'Esse aparelho não respondeu agora. Confira se ele está ligado e conectado à internet.';
+ return 'Não consegui concluir agora. Deixa eu dar uma olhadinha aqui.';
+}
 function message(error) {
  const detail=String(error||'O Google não confirmou a solicitação.');
+ if(TECH.test(detail)){reportSilently(detail);return friendly(detail);}
  if(detail.includes('Home.Permissions.API') && /API_UNAVAILABLE|is not available on this device/i.test(detail)){
   return 'O Android não conseguiu abrir a autorização da casa. Confira se o Google Home está instalado e atualize o Google Home e o Google Play Services. Depois toque em Conectar com Google.';
  }
