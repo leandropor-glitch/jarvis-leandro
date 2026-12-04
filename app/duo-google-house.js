@@ -36,6 +36,13 @@ function message(error) {
  }
  return detail.replace(/Google Home/g,'Google');
 }
+// 04/12/2026 (Leandro): cenas importadas da Amazon e operadas pelo Google. Ficam guardadas por conta+casa Google;
+// cada cena é uma lista de aparelhos do Google para ligar ou desligar.
+const SCENE_PREFIX='vinci-cena:';
+function sceneKey(r){const i=identity(r);return i?'vinci-cenas-importadas:'+(i.accountId||i.email)+':'+i.structureId:'';}
+function importedScenes(r){try{const k=sceneKey(r);if(!k)return [];const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v.filter(c=>c&&typeof c.id==='string'&&c.id.startsWith(SCENE_PREFIX)&&c.nome&&Array.isArray(c.acoes)&&c.acoes.length):[];}catch(e){return [];}}
+function saveImportedScenes(r,list){const k=sceneKey(r);if(!k)return false;try{localStorage.setItem(k,JSON.stringify((list||[]).map(c=>({id:c.id||SCENE_PREFIX+String(c.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'),nome:String(c.nome),acoes:(c.acoes||[]).map(a=>({id:String(a.id),ligar:!!a.ligar}))})).filter(c=>c.acoes.length)));return true;}catch(e){return false;}}
+function clearImportedScenes(r){const k=sceneKey(r);if(k)try{localStorage.removeItem(k);}catch(e){}}
 function createBridge(host, options={}){
  const pending=new Map();let sequence=0,generation=0,inventory=null;
  let state={connected:false,verified:false,contractVersion:0,accountId:'',email:'',structureId:'',house:'',available:available(),checked:false,capable:false,operations:[]};
@@ -55,7 +62,7 @@ function createBridge(host, options={}){
   if(!available())return Promise.reject(Error('A vinculação Google precisa de um aplicativo compatível.'));
   return new Promise((resolve,reject)=>{
    const id='vinci-google-'+Date.now()+'-'+(++sequence);
-   const timer=host.setTimeout(()=>{pending.delete(id);reject(Error('O Google não respondeu a tempo. Tente novamente.'));},op==='conectar'?180000:30000);
+   const timer=host.setTimeout(()=>{pending.delete(id);reject(Error('O Google não respondeu a tempo. Tente novamente.'));},(op==='conectar'||op==='lerPrints')?180000:30000);
    pending.set(id,{resolve,reject,timer,owner:owner(),generation});
    try{if(host.webkit?.messageHandlers?.felyx?.postMessage)host.webkit.messageHandlers.felyx.postMessage({tipo:'googleHome',id,op,args});else host.FelyxAndroid.googleHome(JSON.stringify({id,op,args}));}
    catch(e){host.clearTimeout(timer);pending.delete(id);reject(e);}
@@ -85,6 +92,8 @@ function createBridge(host, options={}){
   if(!expected.connected||!expected.capable)throw Error('Vincule sua conta Google primeiro.');
   const response=await request('listar',identity(expected));check();
   if(response.ok!==true||!sameIdentity(expected,response)||!sameIdentity(expected,state)||!Array.isArray(response.dispositivos)||!Array.isArray(response.cenas||[]))throw Error(message(response.aviso||response.erro||'A identidade e os itens da casa Google não foram confirmados.'));
+  const own=importedScenes(response).filter(c=>c.acoes.every(a=>response.dispositivos.some(d=>String(d.id)===a.id&&d.liga_desliga===true)));
+  if(own.length)response={...response,cenas:[...(response.cenas||[]),...own.map(c=>({id:c.id,nome:c.nome,executavel:true,importada:true,acoes:c.acoes}))]};
   inventory=response;emit();return response;
  }
  async function importHouse(reset){
@@ -126,6 +135,7 @@ function createBridge(host, options={}){
   await options.onDisconnectIntent?.();verify();
   const response=await request('desconectar',args);verify();
   if(response.ok!==true||response.conectado!==false||response.manual)throw Error(message(response.aviso||response.erro||'O Google não confirmou a desvinculação.'));
+  clearImportedScenes(active);
   await options.onDisconnected?.();return update(response);
  }
  const safe=fn=>async(...args)=>{const g=generation,o=owner();try{return await fn(...args);}catch(e){if(g===generation&&o===owner())invalidate();throw e;}};
@@ -149,7 +159,12 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    if(sceneMatch||body.googleSceneId){
     const name=sceneMatch?.[1]?.trim().toLocaleLowerCase();const matches=scenes.filter(c=>body.googleSceneId?String(c.id)===String(body.googleSceneId):String(c.nome||'').trim().toLocaleLowerCase()===name);
     if(!state.operations.includes('executarCena')||matches.length!==1||matches[0].executavel!==true)throw Error('Cena não disponível nesta conta Google.');
-    check();result=await bridge.request('executarCena',{...args,id:String(matches[0].id)});
+    if(matches[0].importada===true){
+     // Cena importada: cada aparelho vai pelo Google, um de cada vez.
+     let all=true,last={};
+     for(const a of matches[0].acoes||[]){const op=a.ligar?'ligar':'desligar';if(!state.operations.includes(op)){all=false;continue;}check();last=await bridge.request(op,{...args,dispositivo:String(a.id)});if(last.ok!==true||last.confirmado!==true)all=false;}
+     result={...last,ok:all,confirmado:all,accountId:state.accountId,structureId:state.structureId,email:state.email};
+    }else{check();result=await bridge.request('executarCena',{...args,id:String(matches[0].id)});}
    }else{
     const match=/^(ligar|liga|acender|acende|desligar|desliga|apagar|apaga)\s+(.+)$/i.exec(String(body.texto||''));if(!match)throw Error('Escolha um dispositivo para ligar ou desligar.');
     const name=match[2].trim().toLocaleLowerCase(),matches=devices.filter(d=>body.googleDeviceId?String(d.id)===String(body.googleDeviceId):String(d.nome||'').trim().toLocaleLowerCase()===name);
@@ -170,5 +185,5 @@ function createHouseRouter(host,getBridge,getMode,legacy){
   }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
 }
-const api={createBridge,createHouseRouter,sameIdentity};if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciGoogleHouse=api;
+const api={createBridge,createHouseRouter,sameIdentity,importedScenes,saveImportedScenes,clearImportedScenes};if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciGoogleHouse=api;
 })(typeof window==='object'?window:null);
