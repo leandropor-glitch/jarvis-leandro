@@ -1,4 +1,4 @@
-/* Etapas "Amazon" e "Google" da casa (onboarding e Ambientes).
+/* Etapas "prints" e "Google" da casa (onboarding e Ambientes). Os prints podem vir de qualquer app (04/12, 01h11).
  * 04/12/2026 (Leandro): "Importa pela Amazon e Google e opera pelo Google. Descartando as duplicidades dos dispositivos."
  * 1) Amazon: o cliente escolhe os prints do app da Amazon (Dispositivos e cada Rotina); o aparelho lê o texto.
  * 2) Google: vincula a conta e escolhe a casa (o usuário decide; nada automático).
@@ -25,19 +25,21 @@ function start(done){
  dialog.addEventListener('cancel',ev=>{ev.preventDefault();finish();});
  function screen(t,...kids){title.textContent=t;body.replaceChildren(...kids.filter(Boolean));note.textContent='';}
  function stepAmazon(){
+  // 04/12/2026 (Leandro): print de qualquer app (Vinci, Amazon, SmartThings...). Basta a lista de cenas.
   if(!canReadPrints())return stepGoogle();
-  const read=el('button',{type:'button',class:'pb',style:BTN,text:'Escolher prints da Amazon',onclick:async()=>{
+  const read=el('button',{type:'button',class:'pb',style:BTN,text:'Escolher prints',onclick:async()=>{
    read.disabled=true;note.textContent='Lendo os prints no seu aparelho…';
    try{const r=await bridge().request('lerPrints',{});const telas=(r&&r.telas)||[];const got=root.VinciHouseImport.parseScreens(telas);
-    amazon={aparelhos:[...amazon.aparelhos,...got.aparelhos],rotinas:[...amazon.rotinas,...got.rotinas]};
-    note.textContent=telas.length?`Li ${telas.length} print(s): ${amazon.aparelhos.length} aparelho(s) e ${amazon.rotinas.length} rotina(s).`:'Nenhum print escolhido.';
-    next.textContent=amazon.aparelhos.length||amazon.rotinas.length?'Continuar':'Pular esta etapa';
+    amazon={aparelhos:[...amazon.aparelhos,...got.aparelhos],rotinas:[...amazon.rotinas,...got.rotinas],nomes:[...(amazon.nomes||[]),...(got.nomes||[])]};
+    const nCenas=amazon.rotinas.length+amazon.nomes.length;
+    note.textContent=telas.length?`Li ${telas.length} print(s): ${nCenas} cena(s) e ${amazon.aparelhos.length} aparelho(s).`:'Nenhum print escolhido.';
+    next.textContent=amazon.aparelhos.length||nCenas?'Continuar':'Pular esta etapa';
    }catch(e){note.textContent=friendly(e);}finally{read.disabled=false;}
   }});
   const next=el('button',{type:'button',class:'pb',style:BTN,text:'Pular esta etapa',onclick:()=>stepGoogle()});
-  screen('Importar da Amazon',
-   el('p',{text:'Abra o app da Amazon e tire prints da lista de Dispositivos e de cada Rotina (abra a rotina e tire o print com as ações). Depois escolha os prints aqui.'}),
-   el('p',{style:'opacity:.75',text:'Os prints são lidos no seu aparelho. Depois tudo passa a funcionar pelo Google.'}),read,next);
+  screen('Trazer suas cenas',
+   el('p',{text:'Tire prints da lista de cenas (ou rotinas) do app que você já usa na casa: Vinci, Amazon, SmartThings ou outro. Um print por tela da lista basta.'}),
+   el('p',{style:'opacity:.75',text:'O app monta cada cena pelo nome e pelos seus aparelhos, e você confere antes de salvar. Para uma cena exata, inclua também o print de dentro dela. Os prints são lidos no seu aparelho.'}),read,next);
  }
  function stepGoogle(){
   const b=bridge(),st=b?b.getState():{};
@@ -54,26 +56,53 @@ function start(done){
  async function stepReview(){
   const b=bridge();screen('Sua casa',el('p',{text:'Carregando a casa do Google…'}));
   let inv;try{inv=b.getInventory()||await b.list();}catch(e){note.textContent=friendly(e);return;}
-  const google=(inv.dispositivos||[]);const m=root.VinciHouseImport.merge(amazon,google);
+  const google=(inv.dispositivos||[]);
+  const jaTem=(inv.cenas||[]).map(c=>c&&c.nome).filter(Boolean);
+  const m=root.VinciHouseImport.merge({...amazon,cenasGoogle:jaTem},google);
+  const usable=google.filter(g=>g&&g.liga_desliga===true);
   const kids=[el('p',{text:`${m.operaveis.length} aparelho(s) do Google prontos para usar.`})];
-  if(m.duplicados.length)kids.push(el('p',{style:'opacity:.8',text:`${m.duplicados.length} aparelho(s) da Amazon já estão no Google e não serão repetidos.`}));
-  if(m.soAmazon.length){kids.push(el('p',{text:'Só na Amazon (o Google não controla, por isso não entram no app):'}));kids.push(el('ul',{},...m.soAmazon.map(a=>el('li',{text:a.nome}))));}
-  const checks=[];
-  if(m.cenas.length){
-   kids.push(el('p',{text:'Cenas que o Google vai rodar:'}));
-   for(const c of m.cenas){const box=el('input',{type:'checkbox'});box.checked=true;checks.push([box,c]);
-    const desc=c.acoes.map(a=>(a.ligar?'liga ':'desliga ')+a.nome).join(', ')+(c.faltam.length?` (sem: ${c.faltam.join(', ')})`:'');
-    kids.push(el('label',{style:'display:flex;gap:10px;align-items:flex-start;margin:8px 0'},box,el('span',{},el('b',{text:c.nome}),el('br'),el('small',{text:desc}))));}
+  if(m.duplicados.length)kids.push(el('p',{style:'opacity:.8',text:`${m.duplicados.length} aparelho(s) dos prints já estão no Google e não serão repetidos.`}));
+  if(m.soAmazon.length){kids.push(el('p',{text:'Só no outro app (o Google não controla, por isso não entram):'}));kids.push(el('ul',{},...m.soAmazon.map(a=>el('li',{text:a.nome}))));}
+  const rows=[];
+  function sceneRow(c,checked){
+   const acoes=new Map((c.acoes||[]).map(a=>[String(a.id),!!a.ligar]));
+   const box=el('input',{type:'checkbox'});box.checked=checked;
+   const small=el('small');
+   const paint=()=>{const list=[...acoes].map(([id,l])=>(l?'liga ':'desliga ')+((usable.find(g=>String(g.id)===id)||{}).nome||id));small.textContent=list.length?list.join(', '):'Escolha os aparelhos em Corrigir.';if(!list.length)box.checked=false;};
+   const editor=el('div',{hidden:'',style:'margin:6px 0 0 28px'});
+   for(const g of usable){
+    const sel=el('select',{'aria-label':g.nome,style:'margin-left:8px'},el('option',{value:'',text:'—'}),el('option',{value:'1',text:'liga'}),el('option',{value:'0',text:'desliga'}));
+    const id=String(g.id);sel.value=acoes.has(id)?(acoes.get(id)?'1':'0'):'';
+    sel.addEventListener('change',()=>{if(sel.value==='')acoes.delete(id);else acoes.set(id,sel.value==='1');if(acoes.size)box.checked=true;paint();});
+    editor.append(el('div',{style:'display:flex;justify-content:space-between;align-items:center;margin:4px 0'},el('span',{text:g.nome+(g.ambiente?' · '+g.ambiente:'')}),sel));
+   }
+   const fix=el('button',{type:'button',class:'pb',style:'margin-left:auto;padding:6px 10px;text-transform:none',text:'Corrigir',onclick:()=>{editor.hidden=!editor.hidden;}});
+   paint();
+   rows.push({box,get:()=>({nome:c.nome,acoes:[...acoes].map(([id,ligar])=>({id,ligar}))})});
+   return el('div',{style:'margin:10px 0'},el('label',{style:'display:flex;gap:10px;align-items:flex-start'},box,el('span',{},el('b',{text:c.nome}),el('br'),small),fix),editor);
   }
-  if(m.cenasIncompletas.length)kids.push(el('p',{style:'opacity:.75',text:`${m.cenasIncompletas.length} rotina(s) da Amazon não usam nenhum aparelho do Google e ficaram de fora.`}));
+  if(m.cenas.length){kids.push(el('p',{text:'Cenas montadas. Confira e corrija o que precisar:'}));for(const c of m.cenas)kids.push(sceneRow(c,true));}
+  if(m.cenasIncompletas.length){kids.push(el('p',{style:'opacity:.8',text:'Estas eu não consegui montar pelo nome. Escolha os aparelhos em Corrigir ou deixe de fora:'}));for(const c of m.cenasIncompletas)kids.push(sceneRow(c,false));}
   const existing=root.VinciGoogleHouse.importedScenes(b.getState());
-  const save=el('button',{type:'button',class:'pb',style:BTN,text:m.cenas.length?'Salvar cenas':'Concluir',onclick:async()=>{
+  const save=el('button',{type:'button',class:'pb',style:BTN,text:rows.length?'Salvar cenas':'Concluir',onclick:async()=>{
    save.disabled=true;
    try{
-    if(m.cenas.length){
-     const chosen=checks.filter(([box])=>box.checked).map(([,c])=>c);
-     const byName=new Map(existing.map(c=>[c.nome.toLowerCase(),c]));for(const c of chosen)byName.set(c.nome.toLowerCase(),c);
-     if(!root.VinciGoogleHouse.saveImportedScenes(b.getState(),[...byName.values()]))throw Error('Não consegui guardar as cenas neste aparelho.');
+    const chosen=rows.filter(r=>r.box.checked).map(r=>r.get()).filter(c=>c.acoes.length);
+    if(chosen.length){
+     const st=b.getState(),ops=st.operations||[],args={accountId:st.accountId,email:st.email,structureId:st.structureId};
+     const local=[];let criadas=0;
+     for(const c of chosen){
+      // Cena de verdade no Google quando o app já sabe criar; senão fica no aparelho e roda aparelho por aparelho.
+      if(ops.includes('criarCena')){
+       note.textContent=`Criando a cena ${c.nome} no Google…`;
+       try{const r=await b.request('criarCena',{...args,nome:c.nome,acoes:c.acoes.map(a=>({dispositivo:a.id,ligar:a.ligar}))});if(r&&r.ok===true){criadas++;continue;}}catch(e){}
+      }
+      local.push(c);
+     }
+     if(local.length){
+      const byName=new Map(existing.map(c=>[c.nome.toLowerCase(),c]));for(const c of local)byName.set(c.nome.toLowerCase(),c);
+      if(!root.VinciGoogleHouse.saveImportedScenes(st,[...byName.values()]))throw Error('Não consegui guardar as cenas neste aparelho.');
+     }
      await b.refresh();
     }
     finish();
