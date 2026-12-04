@@ -439,6 +439,8 @@
     const callbacks = Array.from(aoTerminar);
     aoTerminar.clear();
     for(const cb of callbacks) try{ cb(!!terminou); }catch(e){}
+    // 04/12/2026 (Leandro): o onboarding termina com as etapas Amazon e Google da casa.
+    if(terminou){ try{ if(window.VinciHouseImportUI && !document.getElementById('vinciHouseImport')) window.VinciHouseImportUI.start(); }catch(e){} }
   }
 
   async function reenviarPendente(){
