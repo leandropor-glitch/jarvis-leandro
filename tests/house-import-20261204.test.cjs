@@ -1,0 +1,16 @@
+const assert=require('assert');require('../app/house-import.js');const H=globalThis.VinciHouseImport;
+const devs=H.parseScreens([["Dispositivos","Sala","Luz da Sala","Ligado","Abajur","Desligado","Quarto","Luminária Varanda","Offline","Ventilador quarto","Desligado"]]);
+assert.deepStrictEqual(devs.aparelhos.map(a=>a.nome),["Luz da Sala","Abajur","Luminária Varanda","Ventilador quarto"]);
+assert.strictEqual(devs.aparelhos[0].comodo,"Sala");assert.strictEqual(devs.aparelhos[2].comodo,"Quarto");
+const rot=H.parseScreens([["Boa noite","Quando isto acontecer","Quando você disser: \"boa noite\"","Alexa vai","Luz da Sala: Desligar","Abajur: Desligar","Ligar Luminária Varanda"]]);
+assert.strictEqual(rot.rotinas.length,1);const r=rot.rotinas[0];
+assert.strictEqual(r.nome,"Boa noite");assert.strictEqual(r.frase,"boa noite");
+assert.deepStrictEqual(r.acoes,[{aparelho:"Luz da Sala",ligar:false},{aparelho:"Abajur",ligar:false},{aparelho:"Luminária Varanda",ligar:true}]);
+const google=[{id:"g1",nome:"Luz Sala",ambiente:"Sala",liga_desliga:true},{id:"g2",nome:"Luminaria Varanda",ambiente:"Varanda",liga_desliga:true},{id:"g3",nome:"Tomada TV",ambiente:"Sala",liga_desliga:true}];
+const m=H.merge({aparelhos:devs.aparelhos,rotinas:rot.rotinas},google);
+assert.deepStrictEqual(m.operaveis.map(g=>g.id),["g1","g2","g3"]);
+assert.deepStrictEqual(m.duplicados.map(d=>d.id),["g1","g2"]);
+assert.deepStrictEqual(m.soAmazon.map(a=>a.nome),["Abajur","Ventilador quarto"]);
+assert.strictEqual(m.cenas.length,1);assert.deepStrictEqual(m.cenas[0].acoes.map(a=>[a.id,a.ligar]),[["g1",false],["g2",true]]);
+assert.deepStrictEqual(m.cenas[0].faltam,["Abajur"]);
+console.log("house-import: all PASS");

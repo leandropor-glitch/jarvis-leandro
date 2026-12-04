@@ -104,6 +104,10 @@ function install(options){
   if(!account&&typeof box.prepend==='function'){account=doc.createElement('span');account.id='ghomeConta';account.className='ghome-conta';box.prepend(account);}
   if(account){account.hidden=!verified;account.textContent=verified?['Google vinculado',state.email,state.house].filter(Boolean).join(' · '):'';}
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
+  // 04/12/2026: importar cenas da Amazon (só aparece se o app lê prints; botão que não funciona não existe).
+  let imp=doc.getElementById('ghomeAmazon');
+  if(!imp&&typeof box.append==='function'&&typeof doc.createElement==='function'){imp=doc.createElement('button');imp.type='button';imp.id='ghomeAmazon';imp.className='pb';imp.textContent='Importar da Amazon';imp.onclick=()=>{try{root.VinciHouseImportUI&&root.VinciHouseImportUI.start();}catch(e){}};box.append(imp);}
+  if(imp){imp.hidden=!(verified&&(state.operations||[]).includes('lerPrints')&&root.VinciHouseImportUI);imp.disabled=busy;}
   if(!verified)options.lock();
   options.render();
   if(!busy){
@@ -168,7 +172,9 @@ function install(options){
   }
   return result;
  }
- button.onclick=()=>run(()=>allowed()?bridge.disconnect():connectAndLoad());refresh.onclick=()=>run(()=>bridge.refresh());
+ // 04/12/2026 (Leandro): desvinculou o Google, volta o onboarding todo, do começo.
+ function restartOnboarding(){try{const o=root.VinciOnboarding;const casa=()=>{try{root.VinciHouseImportUI&&root.VinciHouseImportUI.start();}catch(e){}};if(o&&typeof o.abrir==='function'){if(typeof o.limpar==='function')o.limpar();o.abrir(casa);}else casa();}catch(e){}}
+ button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)restartOnboarding();return r;});refresh.onclick=()=>run(()=>bridge.refresh());
  const start=()=>{if(owner()==='signed-out'||!bridge.available()){draw(bridge.getState());return;}
   if(busy)return;
   backgroundCheck=run(async()=>{const state=await bridge.status();if(state.connected)await bridge.refresh();});
