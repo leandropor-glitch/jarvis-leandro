@@ -585,6 +585,19 @@ html:not([data-google-house="verified"]) .co-entry{display:none!important}
 #matrix .addTile,#matrix [data-add],#matrix .edTipoLinha,#edReset{display:none!important}
 </style>
 <script src="session-expiry.js?v=1"></script>
+<style id="dashboard-ordem-20261204">/* 04/12/2026 (Leandro): Dashboard igual em todos os apps e telas, inclusive Duo: mini avatar no topo, depois Favoritos, Cotações, Notícias e o resto. */
+html body #hud#hud#hud#hud[data-tab="dashboard"]>.stage{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;height:auto!important;max-height:none!important;grid-template-areas:none!important;width:auto!important;max-width:920px!important;box-sizing:border-box!important;margin:0 auto!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] .col{display:contents!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] .center{order:1!important;flex:none!important;aspect-ratio:auto!important;width:auto!important;display:flex!important;justify-content:center!important;align-self:center!important;height:auto!important;min-height:0!important;padding:0!important;grid-area:auto!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] .orbWrap,html body #hud#hud#hud#hud.com-rosto[data-tab="dashboard"] .orbWrap{width:min(28vw,110px)!important;height:auto!important;aspect-ratio:1!important;margin:0 auto!important;position:relative!important;top:auto!important;flex:none!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] .deck,html body #hud#hud#hud#hud[data-tab="dashboard"] .boot{display:none!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] #matrix{order:2!important;grid-area:auto!important;flex:none!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] #market{order:3!important;grid-area:auto!important;flex:none!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] #newsPol{order:4!important;grid-area:auto!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:230px!important;max-height:none!important;flex:none!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] #newsTec{order:5!important;grid-area:auto!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:230px!important;max-height:none!important;flex:none!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] #climaP{order:6!important;grid-area:auto!important;flex:none!important}
+html body #hud#hud#hud#hud[data-tab="dashboard"] #casa4dP{order:7!important;grid-area:auto!important;flex:none!important}
+</style>
 </head>
 <body>
 <div class="unlock" id="unlock" hidden role="button" tabindex="0" aria-label="Toque para ler a sua íris">
