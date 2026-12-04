@@ -62,7 +62,7 @@ function createBridge(host, options={}){
   if(!available())return Promise.reject(Error('A vinculação Google precisa de um aplicativo compatível.'));
   return new Promise((resolve,reject)=>{
    const id='vinci-google-'+Date.now()+'-'+(++sequence);
-   const timer=host.setTimeout(()=>{pending.delete(id);reject(Error('O Google não respondeu a tempo. Tente novamente.'));},(op==='conectar'||op==='lerPrints')?180000:30000);
+   const timer=host.setTimeout(()=>{pending.delete(id);reject(Error('O Google não respondeu a tempo. Tente novamente.'));},op==='lerAmazon'?300000:(op==='conectar'||op==='lerPrints')?180000:30000);
    pending.set(id,{resolve,reject,timer,owner:owner(),generation});
    try{if(host.webkit?.messageHandlers?.felyx?.postMessage)host.webkit.messageHandlers.felyx.postMessage({tipo:'googleHome',id,op,args});else host.FelyxAndroid.googleHome(JSON.stringify({id,op,args}));}
    catch(e){host.clearTimeout(timer);pending.delete(id);reject(e);}
