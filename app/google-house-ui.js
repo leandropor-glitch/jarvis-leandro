@@ -173,7 +173,7 @@ function install(options){
   return result;
  }
  // 04/12/2026 (Leandro): desvinculou o Google, volta o onboarding todo, do começo.
- function restartOnboarding(){try{const o=root.VinciOnboarding;const casa=()=>{try{root.VinciHouseImportUI&&root.VinciHouseImportUI.start();}catch(e){}};if(o&&typeof o.abrir==='function'){if(typeof o.limpar==='function')o.limpar();o.abrir(casa);}else casa();}catch(e){}}
+ function restartOnboarding(){try{const o=root.VinciOnboarding;if(o&&typeof o.abrir==='function'){if(typeof o.limpar==='function')o.limpar();o.abrir();}else if(root.VinciHouseImportUI)root.VinciHouseImportUI.start();}catch(e){}}
  button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)restartOnboarding();return r;});refresh.onclick=()=>run(()=>bridge.refresh());
  const start=()=>{if(owner()==='signed-out'||!bridge.available()){draw(bridge.getState());return;}
   if(busy)return;

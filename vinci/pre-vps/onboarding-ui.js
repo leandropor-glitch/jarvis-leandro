@@ -39,8 +39,10 @@
     textoPlano: 'Os valores seguem a sua proposta. Recursos extras podem ser ligados depois.'
   };
 
-  const NOMES = { felyx:'Felyx', leda:'Leda', leo:'Leo' };
-  const COM_ARTIGO = { felyx:'o Felyx', leda:'a Leda', leo:'o Leo' };
+  const NOMES = { felyx:'Felyx', leda:'Leda', leo:'Leo', barbara:'Barbara' };
+  const COM_ARTIGO = { felyx:'o Felyx', leda:'a Leda', leo:'o Leo', barbara:'a Barbara' };
+  // 04/12/2026: a Barbara segue o fluxo do Felyx (casa pelo Google nativo), com o próprio nome.
+  const modeloFelyx = ()=> opt.ia === 'felyx' || opt.ia === 'barbara';
   let opt = { ia:'felyx', sessao: ()=>'' , salas: null };
   let perfil = null;          // perfil salvo (ou em edição)
   let parcial = null;         // perfil ainda não concluído vindo do servidor (ex.: como chamar já registrado)
@@ -102,7 +104,7 @@
 
   function aplicarInteresses(){
     try{
-      if(opt.ia === 'felyx') return;
+      if(modeloFelyx()) return;
       const p = perfil || normalizar(lerLocal());
       if(!p || !p.concluido || String(p.versao || '') < '2026-11-24') return;
       const tem = (id)=> (p.recursos || []).includes(id);
@@ -248,8 +250,8 @@
         <input type="text" id="vonbNome" autocomplete="given-name" placeholder="Seu nome" value="${esc(rascunho.chamar)}" maxlength="40">`;
       podeSeguir = opt.ia === 'leda' || rascunho.chamar.trim().length > 0;
     } else if(id === 'casa'){
-      rascunho.casa = opt.ia === 'felyx' ? 'vinci' : 'google';
-      corpo = opt.ia === 'felyx' ? `<h2>Conectar sua casa ao Felyx</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
+      rascunho.casa = modeloFelyx() ? 'vinci' : 'google';
+      corpo = modeloFelyx() ? `<h2>Conectar sua casa ${opt.ia === 'barbara' ? 'à Barbara' : 'ao Felyx'}</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
         <p>Eu trago os seus cômodos e aparelhos do jeito que você já organizou no Google.</p>
         <p>Autorize o acesso na tela oficial do Google, pelo app instalado no celular.</p>
         <button type="button" class="pri" id="vonbImportar">Conectar Google Home</button>
@@ -264,7 +266,7 @@
         <button type="button" class="chip" data-amb="*" aria-pressed="${rascunho.ambientes.includes('*')}">A casa toda</button></div>`;
       podeSeguir = rascunho.ambientes.length > 0;
     } else if(id === 'recursos'){
-      corpo = opt.ia === 'felyx' ? `<h2>O que você contratou?</h2>
+      corpo = modeloFelyx() ? `<h2>O que você contratou?</h2>
         <p>${esc(CONFIG.textoPlano)}</p>` : `<h2>Quais informações são relevantes para você?</h2>
         <p>O que você marcar aparece no seu painel e eu te conto quando você pedir.</p>`;
       corpo += `
@@ -278,9 +280,9 @@
     } else if(id === 'termos'){
       corpo = `<h2>Combinado entre nós</h2>
         <ul>
-          <li>${opt.ia === 'felyx' ? 'Se a autorização da sua conta expirar, conecte novamente sua casa VINCI.' : 'Se você trocar a senha do aplicativo da Vinci, ligue de novo o Google com a casa: ela pode desconectar até lá.'}</li>
-          <li>${opt.ia === 'felyx' ? 'A recuperação da conta vinculada é feita pelo provedor da conta. A VINCI ajuda a restabelecer a conexão.' : 'Se perder o acesso à conta Google, a Vinci ajuda a religar a casa, mas a recuperação da conta é feita com o Google.'}</li>
-          <li>${opt.ia === 'felyx' ? 'O controle depende da disponibilidade da central, da internet e da energia da casa.' : 'Quando o Google, a internet ou a energia da casa caem, eu não consigo acionar os aparelhos. Isso não é falha da Vinci.'}</li>
+          <li>${modeloFelyx() ? 'Se a autorização da sua conta expirar, conecte novamente sua casa VINCI.' : 'Se você trocar a senha do aplicativo da Vinci, ligue de novo o Google com a casa: ela pode desconectar até lá.'}</li>
+          <li>${modeloFelyx() ? 'A recuperação da conta vinculada é feita pelo provedor da conta. A VINCI ajuda a restabelecer a conexão.' : 'Se perder o acesso à conta Google, a Vinci ajuda a religar a casa, mas a recuperação da conta é feita com o Google.'}</li>
+          <li>${modeloFelyx() ? 'O controle depende da disponibilidade da central, da internet e da energia da casa.' : 'Quando o Google, a internet ou a energia da casa caem, eu não consigo acionar os aparelhos. Isso não é falha da Vinci.'}</li>
           <li>O suporte da Vinci cobre o app, a IA e as cenas. A rede e os aparelhos da casa ficam por conta do cliente.</li>
           <li>Quem você convidar para usar a casa responde pelas mudanças que fizer.</li>
         </ul>`;
@@ -439,6 +441,8 @@
     const callbacks = Array.from(aoTerminar);
     aoTerminar.clear();
     for(const cb of callbacks) try{ cb(!!terminou); }catch(e){}
+    // 04/12/2026 (Leandro): o onboarding termina com as etapas Amazon e Google da casa.
+    if(terminou){ try{ if(window.VinciHouseImportUI && !document.getElementById('vinciHouseImport')) window.VinciHouseImportUI.start(); }catch(e){} }
   }
 
   async function reenviarPendente(){
