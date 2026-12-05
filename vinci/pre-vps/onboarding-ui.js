@@ -42,7 +42,7 @@
   const NOMES = { felyx:'Felyx', leda:'Leda', leo:'Leo', barbara:'Barbara' };
   const COM_ARTIGO = { felyx:'o Felyx', leda:'a Leda', leo:'o Leo', barbara:'a Barbara' };
   // 04/12/2026: a Barbara segue o fluxo do Felyx (casa pelo Google nativo), com o próprio nome.
-  // 04/12/2026 (Leandro): o Leo novo (app-leo-felyx) é cópia exata do Felyx, com Amazon e Google no onboarding.
+  // 05/12/2026 (Leandro): onboarding igual nos 5 apps — "Conectar CASA" (sem Amazon) + "PRINT DAS CENAS".
   const modeloFelyx = ()=> opt.ia === 'felyx' || opt.ia === 'barbara' || opt.ia === 'leo';
   let opt = { ia:'felyx', sessao: ()=>'' , salas: null };
   let perfil = null;          // perfil salvo (ou em edição)
@@ -113,6 +113,14 @@
       document.querySelectorAll('section.panel.news').forEach(n=>{ n.style.display = tem('noticias') ? '' : 'none'; });
     }catch(e){}
   }
+
+  /* ---------- PRINT DAS CENAS (05/12/2026): guarda os arquivos no aparelho para a IA ler e montar as cenas depois ---------- */
+  function cenasAbrirDB(){ return new Promise((ok,no)=>{ try{ const q = indexedDB.open('vinciCenas', 1); q.onupgradeneeded = ()=>{ const db = q.result; if(!db.objectStoreNames.contains('arquivos')) db.createObjectStore('arquivos', { keyPath:'id', autoIncrement:true }); }; q.onsuccess = ()=> ok(q.result); q.onerror = ()=> no(q.error); }catch(e){ no(e); } }); }
+  async function cenasGuardar(files){
+    try{ const db = await cenasAbrirDB(); await new Promise((ok,no)=>{ const tx = db.transaction('arquivos','readwrite'), s = tx.objectStore('arquivos'); for(const f of files) s.add({ ia: opt.ia, sessao: opt.sessao(), nome: f.name, tipo: f.type, tamanho: f.size, quando: Date.now(), arquivo: f }); tx.oncomplete = ()=> ok(); tx.onerror = ()=> no(tx.error); }); }catch(e){}
+    try{ const k = chave() + '.cenas'; const meta = JSON.parse(localStorage.getItem(k) || '[]'); for(const f of files) meta.push({ nome: f.name, tipo: f.type, tamanho: f.size, quando: Date.now() }); localStorage.setItem(k, JSON.stringify(meta.slice(-80))); }catch(e){}
+  }
+  function cenasResumo(){ try{ const meta = JSON.parse(localStorage.getItem(chave() + '.cenas') || '[]'); if(!meta.length) return ''; const v = meta.filter(m=>/^video/.test(m.tipo || '')).length, i = meta.length - v, partes = []; if(i) partes.push(i + (i > 1 ? ' imagens' : ' imagem')); if(v) partes.push(v + (v > 1 ? ' vídeos' : ' vídeo')); return 'Recebido: ' + partes.join(' e ') + '. Vou montar as suas cenas.'; }catch(e){ return ''; } }
 
   /* ---------- texto que entra no cérebro Gemini Live ---------- */
   function contexto(){ try{ return contextoSeguro(); }catch(e){ return ''; } }
@@ -202,7 +210,7 @@
     document.head.appendChild(st);
   }
 
-  const PASSOS = ['chamar', 'casa', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
+  const PASSOS = ['chamar', 'casa', 'cenas', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
 
   function sincronizarSessao(){
     const sessao = opt.sessao();
@@ -248,35 +256,28 @@
         <p>Seu nome, um apelido, como você quiser. Se deixar em branco, eu te chamo de jovem.</p>
         <input type="text" id="vonbNome" autocomplete="nickname" placeholder="jovem" value="${esc(rascunho.chamar)}" maxlength="40">`
         : `<h2>Oi! Eu sou ${esc(COM_ARTIGO[opt.ia] || nome)}.<br>Como você quer que eu te chame?</h2>
-        <p>São só 6 passos rápidos. Depois é só conversar.</p>
+        <p>São poucos passos rápidos. Depois é só conversar.</p>
         <input type="text" id="vonbNome" autocomplete="given-name" placeholder="Seu nome" value="${esc(rascunho.chamar)}" maxlength="40">`;
       podeSeguir = opt.ia === 'leda' || rascunho.chamar.trim().length > 0;
     } else if(id === 'casa'){
-      rascunho.casa = modeloFelyx() ? 'vinci' : 'google';
-      // 04/12/2026 21h52 (Leandro): "Conectar sua casa", com Google e Amazon lado a lado: um, outro ou os dois.
-      // Função que não funciona não tem botão: no navegador não há ponte nativa, então o Google só orienta a abrir o app.
-      const temApp = !!(window.webkit?.messageHandlers?.felyx?.postMessage || window.FelyxAndroid?.googleHome);
-      if(modeloFelyx()){   // Leo, Felyx e Barbara: vínculo da casa só pela Amazon (ordem do Leandro 04/12/2026)
-        corpo = `<h2>Vincular sua casa</h2><p>Entre com a sua conta para eu trazer os seus ambientes e aparelhos.</p>
-          <div class="cc"><b>Amazon</b><button type="button" class="pri" id="vonbAmazon">Conectar com Amazon</button>
-            <div id="vonbAmazonPassos" hidden><ol class="gl">
-              <li>No app da Amazon: Mais › Skills e jogos › busque "Smart Life" › Ativar para usar.</li>
-              <li>Na página que abrir: país Brasil e, no campo logo abaixo, o app "Vinci".</li>
-              <li>Entre com o e-mail ou celular e a senha da sua conta Vinci e aguarde a Amazon encontrar os aparelhos.</li></ol>
-              <p class="st">Se o app Smart Life estiver instalado no celular, a Amazon abre ele em vez da página de login. Nesse caso, desinstale o Smart Life antes de vincular.</p>
-              <button type="button" class="pri" id="vonbAmazonFeito">Já vinculei a Amazon</button></div>
-            <p class="st" id="vonbAmazonStatus" role="status">${rascunho.amazon ? 'Casa vinculada.' : ''}</p></div>
-          <div id="vonbImportado"></div>`;
-        podeSeguir = !!casaConfirmada() || rascunho.amazon === true;
-      } else {
-      corpo = modeloFelyx() ? `<h2>Conectar sua casa ${opt.ia === 'barbara' ? 'à Barbara' : opt.ia === 'leo' ? 'ao Leo' : 'ao Felyx'}</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
-        <p>Eu trago os seus cômodos e aparelhos do jeito que você já organizou no Google.</p>
-        <p>Autorize o acesso na tela oficial do Google, pelo app instalado no celular.</p>
-        <button type="button" class="pri" id="vonbImportar">Conectar Google Home</button>
+      rascunho.casa = 'vinci';
+      // 05/12/2026 (Leandro): volta o vínculo da casa que já rodava liso; sem passo Amazon e sem o nome do provedor na tela.
+      corpo = `<h2>Conectar CASA</h2>
+        <p>Entre com a sua conta para eu trazer os seus ambientes e aparelhos.</p>
+        <button type="button" class="pri" id="vonbImportar">Conectar CASA</button>
         <p class="st" id="vonbStatus" role="status" aria-live="polite"></p>
         <div id="vonbImportado"></div>`;
-      podeSeguir = false;
-      }
+      podeSeguir = !!casaConfirmada();
+    } else if(id === 'cenas'){
+      // 05/12/2026 (Leandro): "PRINT DAS CENAS" — o cliente manda print, foto ou vídeo das cenas (de qualquer app, até papel escrito);
+      // a IA lê o nome e as execuções e monta as cenas. Etapa opcional, sem configuração do cliente.
+      corpo = `<h2>PRINT DAS CENAS</h2>
+        <p>Mande um print, uma foto ou um vídeo das suas cenas — do app que você já usa, ou até a foto de um papel escrito. Eu leio o nome e as execuções e monto as cenas pra você.</p>
+        <input type="file" id="vonbCenas" accept="image/*,video/*" multiple hidden>
+        <button type="button" class="pri" id="vonbCenasEscolher">Enviar prints ou vídeo</button>
+        <p class="st" id="vonbCenasStatus" role="status" aria-live="polite">${cenasResumo()}</p>
+        <p><small>Pode mandar agora ou depois, em Ajustes. Eu monto no meu tempo.</small></p>`;
+      podeSeguir = true;
     } else if(id === 'ambientes'){
       const amb = (rascunho.importado && rascunho.importado.ok && rascunho.importado.comodos.length) ? rascunho.importado.comodos.map(c=>c.nome) : ambientesDisponiveis();
       corpo = `<h2>Em quais ambientes eu vou atuar?</h2>
@@ -357,7 +358,7 @@
     else out.replaceChildren();
     el.querySelector('#vonbStatus').textContent = current ? 'Casa conectada.' : '';
     el.querySelector('#vonbErro').textContent = '';
-    el.querySelector('#vonbSeguir').disabled = (!current && rascunho.amazon !== true) || link.disabled;
+    el.querySelector('#vonbSeguir').disabled = !current || link.disabled;
   }
 
   document.addEventListener('vinci-google-house-change', sincronizarCasa);
@@ -374,18 +375,21 @@
       i.onkeydown = (e)=>{ if(e.key === 'Enter' && (opt.ia === 'leda' || i.value.trim())) seguir.click(); };
       setTimeout(()=>{ try{ i.focus(); }catch(e){} }, 300);
     }
-    if(id === 'casa'){
-      const ba = document.getElementById('vonbAmazon');
-      if(ba){
-        ba.onclick = ()=>{ const ps = document.getElementById('vonbAmazonPassos'); ps.hidden = !ps.hidden; };
-        document.getElementById('vonbAmazonFeito').onclick = ()=>{
+    if(id === 'cenas'){
+      const inp = document.getElementById('vonbCenas'), bc = document.getElementById('vonbCenasEscolher'), stc = document.getElementById('vonbCenasStatus');
+      if(bc && inp){
+        bc.onclick = ()=> inp.click();
+        inp.onchange = async ()=>{
+          const files = Array.from(inp.files || []); if(!files.length) return;
+          stc.textContent = 'Recebendo…';
+          await cenasGuardar(files);
           if(!vigente()) return;
-          rascunho.amazon = true;
-          document.getElementById('vonbAmazonPassos').hidden = true;
-          document.getElementById('vonbAmazonStatus').textContent = 'Casa vinculada.';
-          seguir.disabled = false;
+          stc.textContent = cenasResumo();
+          try{ inp.value = ''; }catch(e){}
         };
       }
+    }
+    if(id === 'casa'){
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
       // navegador: sem botão do Google (não usar return aqui: o Continuar é ligado no fim desta função)
       if(bi) sincronizarCasa();
@@ -441,7 +445,7 @@
     }
     seguir.onclick = async ()=>{
       if(!vigente()) return;
-      if(id === 'casa' && !casaConfirmada() && !(modeloFelyx() && rascunho.amazon === true)){ seguir.disabled = true; return; }
+      if(id === 'casa' && !casaConfirmada()){ seguir.disabled = true; return; }
       if(id === 'termos'){ seguir.disabled = true; seguir.textContent = 'Salvando…'; await concluir(); return; }
       if(id === 'fim'){ fechar(true); return; }
       passo++; desenhar();
@@ -452,7 +456,7 @@
     const p = {
       concluido: true, versao: CONFIG.versao, momento: CONFIG.momento,
       chamar: (rascunho.chamar.trim() || (opt.ia === 'leda' ? 'jovem' : '')).slice(0, 40),
-      casa: rascunho.casa, amazon: rascunho.amazon === true, contaCasa: rascunho.contaCasa.slice(0, 300), comodos: (rascunho.importado && rascunho.importado.ok) ? rascunho.importado.comodos.map(c=>({ nome: c.nome, aparelhos: c.aparelhos.map(a=>a.nome) })) : [],
+      casa: rascunho.casa, contaCasa: rascunho.contaCasa.slice(0, 300), comodos: (rascunho.importado && rascunho.importado.ok) ? rascunho.importado.comodos.map(c=>({ nome: c.nome, aparelhos: c.aparelhos.map(a=>a.nome) })) : [],
       ambientes: rascunho.ambientes.includes('*') ? ['A casa toda'] : rascunho.ambientes.slice(0, 30),
       recursos: [...new Set(todosRecursos().filter(r=>r.fixo).map(r=>r.id).concat(rascunho.recursos))],
       email: rascunho.email.trim().slice(0, 80), whatsapp: rascunho.whatsapp.replace(/[^\d+]/g, '').slice(0, 20),
@@ -466,15 +470,14 @@
   }
 
   function fechar(terminou){
-    const amazonFeita = rascunho?.amazon === true;
     sincronizarSessao();
     geracao++;
     el?.remove(); el = null; rascunho = null;
     const callbacks = Array.from(aoTerminar);
     aoTerminar.clear();
     for(const cb of callbacks) try{ cb(!!terminou); }catch(e){}
-    // 04/12/2026 (Leandro): o onboarding termina com as etapas Amazon e Google da casa.
-    if(terminou){ try{ if(window.VinciHouseImportUI && !document.getElementById('vinciHouseImport')) window.VinciHouseImportUI.start(null, opt.ia === 'leo' ? { amazonVinculada: amazonFeita } : undefined); }catch(e){} }
+    // 05/12/2026 (Leandro): o onboarding já conecta a casa; a revisão de Ambientes abre só se houver o que fazer (sem Amazon).
+    if(terminou){ try{ if(window.VinciHouseImportUI && !document.getElementById('vinciHouseImport')) window.VinciHouseImportUI.start(undefined, { amazonVinculada:false }); }catch(e){} }
   }
 
   async function reenviarPendente(){
