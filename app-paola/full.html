@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-google-house="unlinked">
 <head>
 <script>/* 05/12/2026: o update não desloga — sessão antiga da Paola vira a sessão desta página */(function(){try{if(!localStorage.getItem('felyx.sessao')&&!localStorage.getItem('felyx_sessao')){var t=localStorage.getItem('paola.session.v1');var reg=t?{token:t}:null;if(reg&&reg.token){localStorage.setItem('felyx.sessao',JSON.stringify(reg));localStorage.setItem('felyx_sessao',reg.token);}}var f=null;try{f=JSON.parse(localStorage.getItem('felyx.sessao')||'null');}catch(e){}if(f&&f.token)localStorage.setItem('paola.session.v1',f.token);}catch(e){}})();window.vinciLimparSessaoAntiga=function(){try{localStorage.removeItem('paola.session.v1');}catch(e){}};</script>
-<meta name="vinci-build" content="ar-1803e">
+<meta name="vinci-build" content="ar-1803f">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -832,6 +832,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
           <label>frase para desligar (opcional: o botão vira liga/desliga)<input id="edPhrase2" list="phrases" autocomplete="off" placeholder="ex.: desligar o interruptor Café"></label>
           <label>sala<select id="edRoom"></select></label>
           <label>controle remoto depois da cena<select id="edRc"><option value="">automático (TV e ar pelo nome)</option><option value="tv">televisão</option><option value="ar">ar-condicionado</option><option value="som">som</option><option value="nao">nenhum</option></select></label>
+          <label id="edArModoL" hidden>formato do ar<select id="edArModo"><option value="">mostrador (temperatura)</option><option value="remoto">controle remoto (teclas com cenas)</option></select></label>
           <label class="chk"><input type="checkbox" id="edFav"> favorito (vai para o topo do Dashboard e para a sala Favoritos)</label>
           <datalist id="phrases"></datalist>
           <div class="eb"><button class="pb" id="edSave" type="button">salvar</button><button class="pb" id="edClear" type="button">remover da minha seleção</button><button class="pb" id="edCancel" type="button">cancelar</button><button class="pb" id="edReset" type="button">restaurar padrão</button></div>
@@ -1472,7 +1473,43 @@ renderMatrix();
    no "editar botões" ele troca o nome, escolhe a cena de cada um, cria e apaga botões. Fica salvo por cena. */
 const RC_PADRAO = { tv: [], ar: [], som: [] };
 let rcAtual = null, rcEditando = -1, rcModoEditar = false;
-function rcChave(t){ return 'felyx.rc.botoes.' + t.n; }
+function rcChave(t){ return (t.googleDeviceId && t.rc === 'remoto') ? 'felyx.rc.botoes.g:' + t.googleDeviceId : 'felyx.rc.botoes.' + t.n; }
+/* 05/12 (Leandro): modelo controle remoto do aparelho infravermelho que o Google vê como ar-condicionado.
+   Teclas com comandos do próprio aparelho (só os que o Google aceita) ou com uma cena da casa, escolhida pelo cliente. */
+const RC_CMD = { '▸ Ligar o aparelho': ['ligar'], '▸ Desligar o aparelho': ['desligar'], '▸ Subir 1 °C': ['ar', 1], '▸ Descer 1 °C': ['ar', -1] };
+function rcOps(){ try{ return window.VinciGoogleHouseBridge?.getState?.().operations || []; }catch(e){ return []; } }
+function rcCmdsDisponiveis(){ const ops = rcOps(); return Object.keys(RC_CMD).filter(k=>ops.includes(RC_CMD[k][0])); }
+function abrirRemotoGoogle(t){
+  delete document.getElementById('remote').dataset.co; document.getElementById('rcBotoes').classList.remove('co-cards');
+  let botoes = null; try{ const j = JSON.parse(localStorage.getItem(rcChave(t)) || 'null'); if(Array.isArray(j)) botoes = j; }catch(e){}
+  if(!botoes) botoes = [['Ligar','▸ Ligar o aparelho'],['Desligar','▸ Desligar o aparelho'],['+','▸ Subir 1 °C'],['−','▸ Descer 1 °C']].filter(([,c])=>rcCmdsDisponiveis().includes(c)).map(([rot,cena])=>({ rot, cena }));
+  rcAtual = { tipo:'ar', t, botoes, google:true }; rcModoEditar = false;
+  document.getElementById('rcTitulo').textContent = t.n;
+  const cenas = tiles.filter(x=>isSceneTile(x) && x.googleSceneId && x.n).map(x=>x.n);
+  document.getElementById('rcCenas').innerHTML = [...rcCmdsDisponiveis(), ...new Set(cenas)].map((n)=>`<option value="${esc(n)}">`).join('');
+  rcDesenhar(); document.getElementById('rcRes').textContent = '';
+  document.getElementById('remote').hidden = false;
+}
+async function rcEnviarGoogle(alvo, btn){
+  if(window.VinciGoogleHouseAllowed?.()!==true) return;
+  if(window.VinciGoogleHouseDisconnected?.()){ document.getElementById('rcRes').textContent = 'Casa desconectada.'; return; }
+  const res = document.getElementById('rcRes'), t = rcAtual.t, cmd = RC_CMD[alvo];
+  if(btn) btn.dataset.busy = '1'; res.textContent = 'enviando…'; let ok = false, msg = '';
+  try{
+    if(cmd){
+      if(!rcOps().includes(cmd[0])) throw Error('Este aplicativo ainda não tem esse comando. Atualize o aplicativo.');
+      const r = await window.VinciGoogleHouseBridge.request(cmd[0], cmd[0] === 'ar' ? { dispositivo: t.googleDeviceId, acao: 'passo', graus: cmd[1] } : { dispositivo: t.googleDeviceId });
+      ok = !!(r && r.ok === true); msg = r && (r.resultado || r.erro) || '';
+      if(ok && cmd[0] === 'ar'){ try{ const k = 'felyx.ar.' + t.googleDeviceId, v = JSON.parse(localStorage.getItem(k) || 'null'); if(v && typeof v.t === 'number') localStorage.setItem(k, JSON.stringify({ t: Math.min(30, Math.max(16, v.t + cmd[1])), em: Date.now() })); }catch(e){} }
+    } else {
+      const q = String(alvo).trim().toLowerCase(), cena = tiles.find(x=>isSceneTile(x) && x.googleSceneId && String(x.n).trim().toLowerCase() === q);
+      if(!cena) throw Error('Cena não encontrada nesta casa.');
+      const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: 'ativar a cena ' + cena.n, googleSceneId: cena.googleSceneId }); const j = await r.json();
+      if(sessaoCaiu(r, j)) return; ok = j.ok === true; msg = j.text || j.erro || '';
+    }
+  }catch(e){ msg = String(e && e.message || e); }
+  if(btn) btn.dataset.busy = '0'; res.textContent = ok ? 'feito' : ('não concluído' + (msg ? ': ' + msg : ''));
+}
 function rcCarregar(tipo, t){ try{ const j = JSON.parse(localStorage.getItem(rcChave(t)) || 'null'); if(Array.isArray(j)) return j; }catch(e){} return RC_PADRAO[tipo].map((rot)=>({ rot, cena:'' })); }
 function rcSalvar(){ try{ localStorage.setItem(rcChave(rcAtual.t), JSON.stringify(rcAtual.botoes)); }catch(e){} }
 function nomesDeCenas(){ return [...new Set(tiles.filter(t=>isSceneTile(t)&&!coTile(t)).map((t)=>{ const m = String(t.f).match(/\b(?:ativar|acionar)\s+(?:a\s+)?cena\s+(.+)/i); return m ? m[1].trim() : t.n; }))]; }
@@ -1497,7 +1534,7 @@ function rcDaCena(nome){
 function rcDesenhar(){
   const g = document.getElementById('rcBotoes');
   g.innerHTML = rcAtual.botoes.map((b, i)=>`<button type="button" data-rcb="${i}" data-rot="${esc(String(b.rot).toLowerCase())}" ${b.cena ? '' : 'data-vazio="1"'} title="${esc(b.cena ? 'cena ' + b.cena : 'sem cena: toque em editar botões')}">${esc(b.rot)}</button>`).join('') + (rcModoEditar ? '<button type="button" data-rcadd="1" class="rcAdd">+ botão</button>' : '');
-  document.getElementById('rcEditar').textContent = 'Atualizar dispositivos e cenas';
+  document.getElementById('rcEditar').textContent = rcAtual.google ? (rcModoEditar ? 'concluir' : 'editar teclas') : 'Atualizar dispositivos e cenas';
   document.getElementById('rcEd').hidden = true; rcEditando = -1;
 }
 function rcAbrirEditor(i){
@@ -1516,6 +1553,7 @@ async function rcEnviar(frase, btn){
 }
 document.getElementById('remote').addEventListener('click', (e)=>{
   if(e.target.id === 'remote' || e.target.closest('#rcFechar')){ document.getElementById('remote').hidden = true; return; }
+  if(e.target.closest('#rcEditar') && rcAtual && rcAtual.google){ rcModoEditar = !rcModoEditar; rcDesenhar(); return; }
   if(e.target.closest('#rcEditar')){ window.felyxCO.reload(true).catch(()=>{document.getElementById('rcRes').textContent='não respondeu';}); return; }
   if(e.target.closest('[data-rcadd]')){ rcAbrirEditor(rcAtual.botoes.length); return; }
   if(e.target.closest('#rcEdCancel')){ document.getElementById('rcEd').hidden = true; return; }
@@ -1527,6 +1565,7 @@ document.getElementById('remote').addEventListener('click', (e)=>{
   const k = e.target.closest('[data-rcb]'); if(!k) return;
   const i = Number(k.dataset.rcb), b = rcAtual.botoes[i];
   if(rcModoEditar || !b.cena){ if(!rcModoEditar){ rcModoEditar = true; rcDesenhar(); } rcAbrirEditor(i); return; }
+  if(rcAtual.google){ rcEnviarGoogle(b.cena, k); return; }
   rcEnviar('ativar a cena ' + b.cena, k);
 });
 gridEl.addEventListener('click', (e)=>{
@@ -1535,6 +1574,8 @@ gridEl.addEventListener('click', (e)=>{
   const i = Number(b.dataset.i);
   if(editMode){ openEditor(i); return; }
   if(!tiles[i].n || !tiles[i].f){ openEditor(i, true); return; }
+  // 05/12 (Leandro): o ar pode virar controle remoto (renomeável, ex.: TV); cada tecla dispara uma cena ou um comando do aparelho.
+  if(tiles[i].googleTipo==='ar' && tiles[i].rc==='remoto' && tiles[i].googleDeviceId && window.VinciGoogleHouseAllowed?.()===true){ abrirRemotoGoogle(tiles[i]); return; }
   // 05/12 (Leandro): ar-condicionado abre o controle aprovado (mostrador, −/+, ligar/desligar), não liga direto.
   if(tiles[i].googleTipo==='ar' && tiles[i].googleDeviceId && window.VinciControleAr && window.VinciGoogleHouseAllowed?.()===true){
     const t=tiles[i]; window.VinciControleAr.abrir({id:t.googleDeviceId,nome:t.n,sala:roomForTile(t),ligado:tileOn[i]?true:false,
@@ -1562,7 +1603,7 @@ document.getElementById('rmDel').addEventListener('click', excluirSala);
 document.getElementById('rmCancel').addEventListener('click', fecharSala);
 function openEditor(i, temp){
   editing = i; if(temp && !editMode){ setEdit(true); }
-  edName.value = tiles[i].n || ''; edName.dataset.auto = '1'; edPhrase.value = tiles[i].f || ''; edPhrase2.value = tiles[i].f2 || ''; { const tp = tipoDoTile(tiles[i]); document.getElementById('edTipo').value = tp; edPreencherAlvos(tp, alvoDoTile(tiles[i], tp)); } renderRoomTabs(); document.getElementById('edRoom').value = tiles[i].s || ''; document.getElementById('edRc').value = tiles[i].rc || ''; document.getElementById('edFav').checked = !!tiles[i].fav;
+  edName.value = tiles[i].n || ''; edName.dataset.auto = '1'; edPhrase.value = tiles[i].f || ''; edPhrase2.value = tiles[i].f2 || ''; { const tp = tipoDoTile(tiles[i]); document.getElementById('edTipo').value = tp; edPreencherAlvos(tp, alvoDoTile(tiles[i], tp)); } renderRoomTabs(); document.getElementById('edRoom').value = tiles[i].s || ''; document.getElementById('edRc').value = tiles[i].rc || ''; { const ar = tiles[i].googleTipo === 'ar'; document.getElementById('edArModoL').hidden = !ar; document.getElementById('edArModo').value = tiles[i].rc === 'remoto' ? 'remoto' : ''; } document.getElementById('edFav').checked = !!tiles[i].fav;
   editorEl.hidden = false; edName.focus();
   editorEl.scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
@@ -1593,7 +1634,7 @@ document.getElementById('edAlvo').addEventListener('change', edAplicarAlvo);
 edName.addEventListener('input', ()=>{ edName.dataset.auto = '0'; });
 document.getElementById('edAtualizar').addEventListener('click', async (e)=>{ const b = e.currentTarget; b.textContent = 'atualizando…'; b.disabled = true; const r = await atualizarCenas().catch(()=>({ok:false})); b.disabled = false; b.textContent = r.ok ? ('atualizada · ' + r.total_cenas + ' cenas') : r.google_pendente ? 'casa atualizada; sincronização pendente' : 'não consegui ler a central'; edPreencherAlvos(document.getElementById('edTipo').value, document.getElementById('edAlvo').value); setTimeout(()=>{ b.textContent = 'atualizar lista'; }, 3500); });
 function closeEditor(){ editorEl.hidden = true; editing = -1; if(!editMode) matrixEl.dataset.edit = '0'; }
-document.getElementById('edSave').addEventListener('click', ()=>{ if(editing < 0) return; const tp = document.getElementById('edTipo').value, al = document.getElementById('edAlvo').value; tiles[editing] = { ...tiles[editing], n: edName.value.trim().slice(0,22), f: tiles[editing].f, f2: tiles[editing].f2, s: document.getElementById('edRoom').value, rc: document.getElementById('edRc').value, fav: document.getElementById('edFav').checked }; if(tp === 'controle' && al) tiles[editing].ctl = al; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
+document.getElementById('edSave').addEventListener('click', ()=>{ if(editing < 0) return; const tp = document.getElementById('edTipo').value, al = document.getElementById('edAlvo').value; tiles[editing] = { ...tiles[editing], n: edName.value.trim().slice(0,22), f: tiles[editing].f, f2: tiles[editing].f2, s: document.getElementById('edRoom').value, rc: tiles[editing].googleTipo === 'ar' ? document.getElementById('edArModo').value : document.getElementById('edRc').value, fav: document.getElementById('edFav').checked }; if(tp === 'controle' && al) tiles[editing].ctl = al; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
 document.getElementById('edClear').addEventListener('click', ()=>{ if(editing < 0) return; tiles[editing] = { n:'', f:'', f2:'' }; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
 document.getElementById('edCancel').addEventListener('click', closeEditor);
 document.getElementById('edReset').addEventListener('click', ()=>{ if(confirm('Voltar os 32 botões ao padrão?')){ tiles = DEFAULT_TILES.map(t=>({ ...t })); tileOn = {}; saveOn(); saveTiles(); renderMatrix(); closeEditor(); } });
