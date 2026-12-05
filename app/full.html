@@ -1,7 +1,21 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-google-house="unlinked">
 <head>
-<meta charset="utf-8"><script src="../app-assets/controle-co-parser.js"></script><script src="limite-pedidos.js"></script>
+<meta charset="utf-8"><script id="limpeza-1803-20261204">
+/* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
+   Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
+   remoto, ajustes dos aparelhos e as cenas importadas guardados neste app. Login, onboarding e vínculo Google ficam. */
+(function(){try{
+  var s=JSON.parse(localStorage.getItem('felyx.sessao')||'null'), tel=String((s&&s.telefone)||'').replace(/\D/g,'');
+  var marca='vinci.limpeza.1803.20261204';
+  if(!/1803$/.test(tel) || localStorage.getItem(marca)) return;
+  var fixas=['felyx.matrix.v2','felyx.matrix.on.v2','felyx.matrix.owner.v1','felyx.salas.v1','felyx.room.active','felyx.casa','felyx.casaGen'];
+  var apagar=fixas.slice();
+  for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&(k.indexOf('felyx.rc.')===0||k.indexOf('vinci-cenas-importadas:')===0||k.indexOf('felyx.house.preferences.v2:')===0))apagar.push(k);}
+  apagar.forEach(function(k){localStorage.removeItem(k);});
+  localStorage.setItem(marca,new Date().toISOString());
+}catch(e){}})();
+</script><script src="../app-assets/controle-co-parser.js"></script><script src="limite-pedidos.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Felyx FULL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
