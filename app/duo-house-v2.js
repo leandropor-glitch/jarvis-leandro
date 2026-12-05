@@ -137,6 +137,8 @@ function bind(options){
  const hud=root.document.getElementById('hud');if(hud)new root.MutationObserver(schedule).observe(hud,{attributes:true,attributeFilter:['data-tab']});
  bound.render();afterRender();
 }
-const api={orderedRooms,setRoomOrder,renameRoom,category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,resetCurrent,setFilter,bind,afterRender,remove,restore};
+// 05/12 (Claude): a configuração da conta chegou do servidor; relê as preferências no próximo uso.
+function reload(){storage=null;}
+const api={reload,orderedRooms,setRoomOrder,renameRoom,category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,resetCurrent,setFilter,bind,afterRender,remove,restore};
 if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciHouseV2=api;
 })(typeof window==='object'?window:null);

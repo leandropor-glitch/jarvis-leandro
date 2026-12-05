@@ -90,6 +90,8 @@ function install(options){
  root.VinciGoogleHouseAllowed=allowed;root.VinciGoogleHouseMode=()=>true;root.VinciGoogleHouseDisconnected=()=>!allowed();root.VinciGoogleHouseOwner=owner;
  function draw(state){
   current=state;if(state.verified)verifiedOwner=owner();
+  // 05/12 (Leandro): mesma conta = mesma configuração em qualquer aparelho (a conta no servidor manda).
+  try{if(allowed()&&state.house)root.VinciContaConfig?.sincronizar(state.house);}catch(e){}
   const verified=allowed(),canLink=state.checked&&state.available&&state.capable&&owner()!=='signed-out';
   const previousHouseState=doc.documentElement.dataset.googleHouse;
   doc.documentElement.dataset.googleHouse=verified?'verified':'unlinked';
@@ -177,6 +179,7 @@ function install(options){
  button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)restartOnboarding();return r;});refresh.onclick=async()=>{
   // 05/12/2026 (Leandro): "Atualizar" também traz a versão nova da página publicada; o app aberto não recarrega sozinho.
   try{if(root.fetch&&root.location&&/^https:/.test(root.location.href)){const r=await root.fetch(root.location.href.split('#')[0],{cache:'no-store'});const t=r.ok?await r.text():'';const m=/<meta name="vinci-build" content="([^"]+)"/.exec(t),cur=doc.querySelector?.('meta[name="vinci-build"]')?.content;if(m&&cur&&m[1]!==cur){root.location.reload();return;}}}catch(e){}
+  try{if(allowed()&&current.house)root.VinciContaConfig?.sincronizar(current.house,true);}catch(e){}
   return run(()=>bridge.refresh());
  };
  const start=()=>{if(owner()==='signed-out'||!bridge.available()){draw(bridge.getState());return;}
