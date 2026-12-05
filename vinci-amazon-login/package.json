@@ -1,0 +1,9 @@
+{
+  "name": "vinci-amazon-login",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vinci - pagina de login da Amazon para captura de cenas e aparelhos (teste).",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "alexa-remote2": "^5.0.6" }
+}

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: vinci-amazon-login
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: vinci-amazon-login
+    buildCommand: npm install
+    startCommand: node server.js
+    autoDeploy: false
