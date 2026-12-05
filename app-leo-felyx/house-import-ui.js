@@ -42,7 +42,7 @@ function start(done){
    el('li',{text:'Na página que abrir: país Brasil e, no campo logo abaixo, o app "Vinci".'}),
    el('li',{text:'Entre com o e-mail ou celular e a senha da sua conta Vinci. Aguarde a Amazon encontrar os aparelhos.'}));
   screen('Vincular Amazon',
-   el('p',{text:'Primeiro ligue sua conta Vinci à Amazon. Você faz o login no app da Amazon; o Felyx não vê suas senhas.'}),passos,
+   el('p',{text:'Primeiro ligue sua conta Vinci à Amazon. Você faz o login no app da Amazon; o Leo não vê suas senhas.'}),passos,
    el('p',{style:'opacity:.75',text:'Se o app Smart Life estiver instalado no celular, a Amazon abre ele em vez da página de login. Nesse caso, desinstale o Smart Life antes de vincular.'}),
    prints?el('p',{text:'Depois tire prints da lista de Dispositivos e de cada Rotina no app da Amazon e escolha os prints aqui. Eles são lidos no seu aparelho.'}):null,
    read,next);
