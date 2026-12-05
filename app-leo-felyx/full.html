@@ -2685,7 +2685,12 @@ unlockEl.addEventListener('pointerdown', liberarEComecar);
 unlockEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') liberarEComecar(); });
 (function autoAbrir(){ /* semIrisAuto */ try{ unlockEl.hidden = true; }catch(e){}
   if(!SESSAO){ mostrarLogin(''); return; }
-  try{ VinciOnboarding.talvezAbrir(); }catch(e){}   // onboarding Vinci: uma vez por IA, no primeiro acesso
+  try{
+    // Link de onboarding: ?onboarding=casa (ou #vonb) abre direto "Vincular sua casa"; ao concluir, entra no app.
+    const _onb = (new URLSearchParams(location.search).get('onboarding') || '').trim() || (location.hash === '#vonb' ? 'casa' : '');
+    if(_onb){ VinciOnboarding.abrirCasa(); }
+    else { VinciOnboarding.talvezAbrir(); }   // onboarding Vinci: uma vez por IA, no primeiro acesso
+  }catch(e){}
   try{ talkBtn.title = 'Fale com o Leo'; talkBtn.setAttribute('aria-label', 'Fale com o Leo'); }catch(e){}
   return;
 
