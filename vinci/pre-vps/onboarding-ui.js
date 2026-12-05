@@ -42,7 +42,8 @@
   const NOMES = { felyx:'Felyx', leda:'Leda', leo:'Leo', barbara:'Barbara' };
   const COM_ARTIGO = { felyx:'o Felyx', leda:'a Leda', leo:'o Leo', barbara:'a Barbara' };
   // 04/12/2026: a Barbara segue o fluxo do Felyx (casa pelo Google nativo), com o próprio nome.
-  const modeloFelyx = ()=> opt.ia === 'felyx' || opt.ia === 'barbara';
+  // 04/12/2026 (Leandro): o Leo novo (app-leo-felyx) é cópia exata do Felyx, com Amazon e Google no onboarding.
+  const modeloFelyx = ()=> opt.ia === 'felyx' || opt.ia === 'barbara' || opt.ia === 'leo';
   let opt = { ia:'felyx', sessao: ()=>'' , salas: null };
   let perfil = null;          // perfil salvo (ou em edição)
   let parcial = null;         // perfil ainda não concluído vindo do servidor (ex.: como chamar já registrado)
@@ -251,7 +252,7 @@
       podeSeguir = opt.ia === 'leda' || rascunho.chamar.trim().length > 0;
     } else if(id === 'casa'){
       rascunho.casa = modeloFelyx() ? 'vinci' : 'google';
-      corpo = modeloFelyx() ? `<h2>Conectar sua casa ${opt.ia === 'barbara' ? 'à Barbara' : 'ao Felyx'}</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
+      corpo = modeloFelyx() ? `<h2>Conectar sua casa ${opt.ia === 'barbara' ? 'à Barbara' : opt.ia === 'leo' ? 'ao Leo' : 'ao Felyx'}</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
         <p>Eu trago os seus cômodos e aparelhos do jeito que você já organizou no Google.</p>
         <p>Autorize o acesso na tela oficial do Google, pelo app instalado no celular.</p>
         <button type="button" class="pri" id="vonbImportar">Conectar Google Home</button>
