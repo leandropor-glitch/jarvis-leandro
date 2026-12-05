@@ -103,6 +103,10 @@ def main():
     h = h.replace('O seu Félix', 'O seu Leo').replace('Félix', 'Léo')
     f.write_text(h, encoding='utf-8')
 
+    # ---------- etapas Amazon e Google (house-import-ui.js) ----------
+    f = DESTINO / 'house-import-ui.js'
+    f.write_text(troca(f.read_text(encoding='utf-8'), 'o Felyx não vê suas senhas', 'o Leo não vê suas senhas', 1, 'house-import-ui.js'), encoding='utf-8')
+
     # ---------- manifest ----------
     f = DESTINO / 'manifest.json'
     f.write_text(f.read_text(encoding='utf-8').replace('"Felyx AI Vinci"', '"Leo AI Vinci"').replace('"short_name": "Felyx"', '"short_name": "Leo"'), encoding='utf-8')
