@@ -31,6 +31,9 @@ def main():
     if DESTINO.exists():
         shutil.rmtree(DESTINO)
     shutil.copytree(FELYX, DESTINO)
+    # 05/12 (Claude): as cenas do Felyx (casa Way210) não vão para outro app; cada app tem as suas, na conta dele.
+    (DESTINO / 'cenas-casas.js').write_text("/* Cenas deste app ficam na conta (servidor). */\n(function(r){var d={versao:'',casas:[]};if(typeof module==='object'&&module.exports)module.exports=d;if(r)r.VinciCenasCasas=d;})(typeof window==='object'?window:null);\n")
+    (DESTINO / 'cenas-conta.js').unlink(missing_ok=True)
     # identidade visual do Leo: ícones, logo e animação
     for nome in ['icone-1024.png', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'leo-logo.png']:
         shutil.copy2(LEO_ANTIGO / nome, DESTINO / nome)
