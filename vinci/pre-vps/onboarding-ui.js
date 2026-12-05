@@ -256,7 +256,7 @@
       // 04/12/2026 21h52 (Leandro): "Conectar sua casa", com Google e Amazon lado a lado: um, outro ou os dois.
       // Função que não funciona não tem botão: no navegador não há ponte nativa, então o Google só orienta a abrir o app.
       const temApp = !!(window.webkit?.messageHandlers?.felyx?.postMessage || window.FelyxAndroid?.googleHome);
-      if(modeloFelyx() && opt.ia === 'leo'){   // Leo: vínculo da casa só pela Amazon (ordem do Leandro 04/12/2026)
+      if(modeloFelyx()){   // Leo, Felyx e Barbara: vínculo da casa só pela Amazon (ordem do Leandro 04/12/2026)
         corpo = `<h2>Vincular sua casa</h2><p>Entre com a sua conta para eu trazer os seus ambientes e aparelhos.</p>
           <div class="cc"><b>Amazon</b><button type="button" class="pri" id="vonbAmazon">Conectar com Amazon</button>
             <div id="vonbAmazonPassos" hidden><ol class="gl">

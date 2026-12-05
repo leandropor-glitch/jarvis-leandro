@@ -55,22 +55,22 @@ function start(done,opts){
  function stepGoogle(){
   const b=bridge(),st=b?b.getState():{};
   if(st.verified||st.connected){return stepReview();}
-  const link=el('button',{type:'button',class:'pb',style:BTN,text:'Vincular Google',onclick:async()=>{
-   link.disabled=true;note.textContent='Abrindo o Google…';
+  const link=el('button',{type:'button',class:'pb',style:BTN,text:'Vincular casa',onclick:async()=>{
+   link.disabled=true;note.textContent='Conectando…';
    try{const r=await root.VinciGoogleHouseConnect();if(r&&r.cancelled){note.textContent='Vínculo cancelado.';return;}stepReview();}
    catch(e){note.textContent=friendly(e);}finally{link.disabled=false;}
   }});
-  if(!root.VinciGoogleHouseConnect||!b||!b.available()){screen('Vincular Google',el('p',{text:(root.webkit?.messageHandlers?.felyx||root.FelyxAndroid)?'Atualize o aplicativo para vincular sua conta Google.':'A casa se conecta pelo app instalado no celular. Abra o app para vincular sua conta Google.'}),el('button',{type:'button',class:'pb',style:BTN,text:'Fechar',onclick:finish}));return;}
-  screen('Vincular Google',el('p',{text:'Escolha a conta Google e a casa. É pelo Google que o app liga e desliga seus aparelhos.'}),link,
+  if(!root.VinciGoogleHouseConnect||!b||!b.available()){screen('Vincular casa',el('p',{text:(root.webkit?.messageHandlers?.felyx||root.FelyxAndroid)?'Atualize o aplicativo para vincular sua casa.':'A casa se conecta pelo app instalado no celular. Abra o app para vincular sua casa.'}),el('button',{type:'button',class:'pb',style:BTN,text:'Fechar',onclick:finish}));return;}
+  screen('Vincular casa',el('p',{text:'Escolha a sua conta e a casa. É assim que o app liga e desliga seus aparelhos.'}),link,
    el('button',{type:'button',class:'pb',style:BTN,text:'Agora não',onclick:finish}));
  }
  async function stepReview(){
-  const b=bridge();screen('Sua casa',el('p',{text:'Carregando a casa do Google…'}));
+  const b=bridge();screen('Sua casa',el('p',{text:'Carregando a sua casa…'}));
   let inv;try{inv=b.getInventory()||await b.list();}catch(e){note.textContent=friendly(e);return;}
   const google=(inv.dispositivos||[]);const m=root.VinciHouseImport.merge(amazon,google);
-  const kids=[el('p',{text:`${m.operaveis.length} aparelho(s) do Google prontos para usar.`})];
-  if(m.duplicados.length)kids.push(el('p',{style:'opacity:.8',text:`${m.duplicados.length} aparelho(s) da Amazon já estão no Google e não serão repetidos.`}));
-  if(m.soAmazon.length){kids.push(el('p',{text:'Só na Amazon (o Google não controla, por isso não entram no app):'}));kids.push(el('ul',{},...m.soAmazon.map(a=>el('li',{text:a.nome}))));}
+  const kids=[el('p',{text:`${m.operaveis.length} aparelho(s) prontos para usar.`})];
+  if(m.duplicados.length)kids.push(el('p',{style:'opacity:.8',text:`${m.duplicados.length} aparelho(s) da Amazon já estão na casa e não serão repetidos.`}));
+  if(m.soAmazon.length){kids.push(el('p',{text:'Só na Amazon (a casa não controla, por isso não entram no app):'}));kids.push(el('ul',{},...m.soAmazon.map(a=>el('li',{text:a.nome}))));}
   if(m.comodos.length&&m.comodos.some(r=>r.nome!=='Sem cômodo')){
    kids.push(el('p',{text:'Cômodos sugeridos:'}));
    kids.push(el('ul',{},...m.comodos.map(r=>el('li',{},el('b',{text:r.nome}),el('small',{style:'opacity:.75',text:` — ${r.aparelhos.join(', ')}`+(r.origem==='amazon'?' (cômodo da Amazon)':'')})))));
@@ -78,12 +78,12 @@ function start(done,opts){
   const checks=[];
   if(m.cenas.length){
    // Na Amazon, parte do que parece cena é automação (horário, sensor). A regra vem do Leandro; até lá o cliente confirma.
-   kids.push(el('p',{text:'Rotinas da Amazon que o Google consegue rodar. Marque só as que são cenas (algumas são automações):'}));
+   kids.push(el('p',{text:'Rotinas da Amazon que a casa consegue rodar. Marque só as que são cenas (algumas são automações):'}));
    for(const c of m.cenas){const box=el('input',{type:'checkbox'});box.checked=false;checks.push([box,c]);
     const desc=c.acoes.map(a=>(a.ligar?'liga ':'desliga ')+a.nome).join(', ')+(c.faltam.length?` (sem: ${c.faltam.join(', ')})`:'');
     kids.push(el('label',{style:'display:flex;gap:10px;align-items:flex-start;margin:8px 0'},box,el('span',{},el('b',{text:c.nome}),el('br'),el('small',{text:desc}))));}
   }
-  if(m.cenasIncompletas.length)kids.push(el('p',{style:'opacity:.75',text:`${m.cenasIncompletas.length} rotina(s) da Amazon não usam nenhum aparelho do Google e ficaram de fora.`}));
+  if(m.cenasIncompletas.length)kids.push(el('p',{style:'opacity:.75',text:`${m.cenasIncompletas.length} rotina(s) da Amazon não usam nenhum aparelho da casa e ficaram de fora.`}));
   const existing=root.VinciGoogleHouse.importedScenes(b.getState());
   const save=el('button',{type:'button',class:'pb',style:BTN,text:m.cenas.length?'Salvar cenas':'Concluir',onclick:async()=>{
    save.disabled=true;
