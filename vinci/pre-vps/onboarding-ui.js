@@ -190,6 +190,7 @@
 #vonb .bt{display:grid;gap:8px;margin-top:4px}
 #vonb .pri{width:100%;background:var(--accent,#d6ff1a);color:var(--accent-ink,#000);border:0;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 #vonb .pri:disabled{opacity:.4;cursor:default}
+#vonb .cc{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;margin:12px 0;text-align:left}#vonb .cc>b{display:block;margin-bottom:8px}#vonb .cc .pri{margin-top:4px}#vonb .cc ol{text-align:left;padding-left:20px;line-height:1.45}
 #vonb .sec{background:none;border:0;color:var(--muted,#8a8d86);font:inherit;font-size:14px;padding:8px;cursor:pointer}
 #vonb .er{color:#ff6a62;font-size:13px;text-align:center;min-height:1em}
 #vonb .ok{width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(var(--accent-rgb,214,255,26),.12);box-shadow:0 0 0 0 rgba(var(--accent-rgb,214,255,26),.5);animation:vonbPulso 1.8s ease-out infinite}
@@ -252,6 +253,26 @@
       podeSeguir = opt.ia === 'leda' || rascunho.chamar.trim().length > 0;
     } else if(id === 'casa'){
       rascunho.casa = modeloFelyx() ? 'vinci' : 'google';
+      // 04/12/2026 21h52 (Leandro): "Conectar sua casa", com Google e Amazon lado a lado: um, outro ou os dois.
+      // Função que não funciona não tem botão: no navegador não há ponte nativa, então o Google só orienta a abrir o app.
+      const temApp = !!(window.webkit?.messageHandlers?.felyx?.postMessage || window.FelyxAndroid?.googleHome);
+      if(modeloFelyx() && opt.ia === 'leo'){   // primeiro no Leo; se der certo, vale para o Felyx
+        const deQuem = COM_ARTIGO[opt.ia] ? 'd' + COM_ARTIGO[opt.ia] : '';
+        corpo = `<h2>Conectar sua casa</h2><p>Escolha por onde conectar: Google, Amazon ou os dois.</p>
+          <div class="cc"><b>Google</b>${temApp
+            ? '<button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p>'
+            : `<p class="st">Conecte o Google pelo app ${esc(deQuem)} instalado no celular.</p>`}</div>
+          <div class="cc"><b>Amazon</b><button type="button" class="pri" id="vonbAmazon">Conectar com Amazon</button>
+            <div id="vonbAmazonPassos" hidden><ol class="gl">
+              <li>No app da Amazon: Mais › Skills e jogos › busque "Smart Life" › Ativar para usar.</li>
+              <li>Na página que abrir: país Brasil e, no campo logo abaixo, o app "Vinci".</li>
+              <li>Entre com o e-mail ou celular e a senha da sua conta Vinci e aguarde a Amazon encontrar os aparelhos.</li></ol>
+              <p class="st">Se o app Smart Life estiver instalado no celular, a Amazon abre ele em vez da página de login. Nesse caso, desinstale o Smart Life antes de vincular.</p>
+              <button type="button" class="pri" id="vonbAmazonFeito">Já vinculei a Amazon</button></div>
+            <p class="st" id="vonbAmazonStatus" role="status">${rascunho.amazon ? 'Amazon vinculada.' : ''}</p></div>
+          <div id="vonbImportado"></div>`;
+        podeSeguir = !!casaConfirmada() || rascunho.amazon === true;
+      } else {
       corpo = modeloFelyx() ? `<h2>Conectar sua casa ${opt.ia === 'barbara' ? 'à Barbara' : opt.ia === 'leo' ? 'ao Leo' : 'ao Felyx'}</h2><p>Autorize o acesso à sua conta Google e selecione sua casa.</p><button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p><div id="vonbImportado"></div>` : `<h2>Google Link</h2>
         <p>Eu trago os seus cômodos e aparelhos do jeito que você já organizou no Google.</p>
         <p>Autorize o acesso na tela oficial do Google, pelo app instalado no celular.</p>
@@ -259,6 +280,7 @@
         <p class="st" id="vonbStatus" role="status" aria-live="polite"></p>
         <div id="vonbImportado"></div>`;
       podeSeguir = false;
+      }
     } else if(id === 'ambientes'){
       const amb = (rascunho.importado && rascunho.importado.ok && rascunho.importado.comodos.length) ? rascunho.importado.comodos.map(c=>c.nome) : ambientesDisponiveis();
       corpo = `<h2>Em quais ambientes eu vou atuar?</h2>
@@ -339,7 +361,7 @@
     else out.replaceChildren();
     el.querySelector('#vonbStatus').textContent = current ? 'Casa conectada.' : '';
     el.querySelector('#vonbErro').textContent = '';
-    el.querySelector('#vonbSeguir').disabled = !current || link.disabled;
+    el.querySelector('#vonbSeguir').disabled = (!current && rascunho.amazon !== true) || link.disabled;
   }
 
   document.addEventListener('vinci-google-house-change', sincronizarCasa);
@@ -357,9 +379,21 @@
       setTimeout(()=>{ try{ i.focus(); }catch(e){} }, 300);
     }
     if(id === 'casa'){
+      const ba = document.getElementById('vonbAmazon');
+      if(ba){
+        ba.onclick = ()=>{ const ps = document.getElementById('vonbAmazonPassos'); ps.hidden = !ps.hidden; };
+        document.getElementById('vonbAmazonFeito').onclick = ()=>{
+          if(!vigente()) return;
+          rascunho.amazon = true;
+          document.getElementById('vonbAmazonPassos').hidden = true;
+          document.getElementById('vonbAmazonStatus').textContent = 'Amazon vinculada.';
+          seguir.disabled = false;
+        };
+      }
       const bi = document.getElementById('vonbImportar'), out = document.getElementById('vonbImportado');
-      sincronizarCasa();
-      bi.onclick = async ()=>{
+      // navegador: sem botão do Google (não usar return aqui: o Continuar é ligado no fim desta função)
+      if(bi) sincronizarCasa();
+      if(bi) bi.onclick = async ()=>{
         if(!vigente()) return;
         const er = document.getElementById('vonbErro'), st = document.getElementById('vonbStatus');
         const form = rascunho;
@@ -411,7 +445,7 @@
     }
     seguir.onclick = async ()=>{
       if(!vigente()) return;
-      if(id === 'casa' && !casaConfirmada()){ seguir.disabled = true; return; }
+      if(id === 'casa' && !casaConfirmada() && !(modeloFelyx() && rascunho.amazon === true)){ seguir.disabled = true; return; }
       if(id === 'termos'){ seguir.disabled = true; seguir.textContent = 'Salvando…'; await concluir(); return; }
       if(id === 'fim'){ fechar(true); return; }
       passo++; desenhar();
@@ -422,7 +456,7 @@
     const p = {
       concluido: true, versao: CONFIG.versao, momento: CONFIG.momento,
       chamar: (rascunho.chamar.trim() || (opt.ia === 'leda' ? 'jovem' : '')).slice(0, 40),
-      casa: rascunho.casa, contaCasa: rascunho.contaCasa.slice(0, 300), comodos: (rascunho.importado && rascunho.importado.ok) ? rascunho.importado.comodos.map(c=>({ nome: c.nome, aparelhos: c.aparelhos.map(a=>a.nome) })) : [],
+      casa: rascunho.casa, amazon: rascunho.amazon === true, contaCasa: rascunho.contaCasa.slice(0, 300), comodos: (rascunho.importado && rascunho.importado.ok) ? rascunho.importado.comodos.map(c=>({ nome: c.nome, aparelhos: c.aparelhos.map(a=>a.nome) })) : [],
       ambientes: rascunho.ambientes.includes('*') ? ['A casa toda'] : rascunho.ambientes.slice(0, 30),
       recursos: [...new Set(todosRecursos().filter(r=>r.fixo).map(r=>r.id).concat(rascunho.recursos))],
       email: rascunho.email.trim().slice(0, 80), whatsapp: rascunho.whatsapp.replace(/[^\d+]/g, '').slice(0, 20),
@@ -436,6 +470,7 @@
   }
 
   function fechar(terminou){
+    const amazonFeita = rascunho?.amazon === true;
     sincronizarSessao();
     geracao++;
     el?.remove(); el = null; rascunho = null;
@@ -443,7 +478,7 @@
     aoTerminar.clear();
     for(const cb of callbacks) try{ cb(!!terminou); }catch(e){}
     // 04/12/2026 (Leandro): o onboarding termina com as etapas Amazon e Google da casa.
-    if(terminou){ try{ if(window.VinciHouseImportUI && !document.getElementById('vinciHouseImport')) window.VinciHouseImportUI.start(); }catch(e){} }
+    if(terminou){ try{ if(window.VinciHouseImportUI && !document.getElementById('vinciHouseImport')) window.VinciHouseImportUI.start(null, opt.ia === 'leo' ? { amazonVinculada: amazonFeita } : undefined); }catch(e){} }
   }
 
   async function reenviarPendente(){

@@ -15,7 +15,11 @@ function el(tag,attrs,...kids){const e=doc.createElement(tag);for(const [k,v] of
 const BTN='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';
 let open=null;
 function friendly(e){const t=root.VinciGoogleHouseText;return t?t(e&&e.message||String(e)):'Não consegui concluir agora. Deixa eu dar uma olhadinha aqui.';}
-function start(done){
+function start(done,opts){
+ opts=opts||{};
+ // 04/12/2026: depois do onboarding ("Conectar sua casa" já fez Google e/ou Amazon), só abre se houver o que fazer aqui.
+ const fromOnboarding=('amazonVinculada' in opts);
+ if(fromOnboarding){const b0=bridge();if(!canReadPrints()&&!(b0&&b0.available()&&b0.getState().verified)){if(typeof done==='function')done();return null;}}
  if(open)return open;
  const dialog=el('dialog',{id:'vinciHouseImport','aria-labelledby':'vhiTitle',style:'color:var(--ink,#f3f3f3);background:var(--panel,#17191d);border:1px solid var(--accent,#a9acb6);border-radius:18px;padding:22px;width:min(92vw,460px);max-height:86vh;overflow:auto;box-sizing:border-box;font:inherit'});
  const title=el('h3',{id:'vhiTitle'}),body=el('div'),note=el('p',{role:'status','aria-live':'polite',style:'min-height:1.2em;opacity:.85'});
@@ -24,7 +28,7 @@ function start(done){
  const finish=()=>{if(finished)return;finished=true;try{dialog.close();}catch(e){}dialog.remove();open=null;if(typeof done==='function')done();};
  dialog.addEventListener('cancel',ev=>{ev.preventDefault();finish();});
  function screen(t,...kids){title.textContent=t;body.replaceChildren(...kids.filter(Boolean));note.textContent='';}
- function stepAmazon(){
+ function stepAmazon(jaVinculada){
   // 04/12 20h31 (Leandro): o cliente faz o login com a Amazon E com o Google. A Amazon não tem API para o app ler a casa:
   // o vínculo é feito no app da Amazon (skill Smart Life, app "Vinci"); a importação vem dos prints (só onde o app lê prints).
   const prints=canReadPrints();
@@ -41,6 +45,7 @@ function start(done){
    el('li',{text:'No app da Amazon: Mais › Skills e jogos › busque "Smart Life" › Ativar para usar.'}),
    el('li',{text:'Na página que abrir: país Brasil e, no campo logo abaixo, o app "Vinci".'}),
    el('li',{text:'Entre com o e-mail ou celular e a senha da sua conta Vinci. Aguarde a Amazon encontrar os aparelhos.'}));
+  if(jaVinculada&&prints){screen('Importar da Amazon',el('p',{text:'Tire prints da lista de Dispositivos e de cada Rotina no app da Amazon e escolha os prints aqui. Eles são lidos no seu aparelho.'}),read,next);return;}
   screen('Vincular Amazon',
    el('p',{text:'Primeiro ligue sua conta Vinci à Amazon. Você faz o login no app da Amazon; o Felyx não vê suas senhas.'}),passos,
    el('p',{style:'opacity:.75',text:'Se o app Smart Life estiver instalado no celular, a Amazon abre ele em vez da página de login. Nesse caso, desinstale o Smart Life antes de vincular.'}),
@@ -55,7 +60,7 @@ function start(done){
    try{const r=await root.VinciGoogleHouseConnect();if(r&&r.cancelled){note.textContent='Vínculo cancelado.';return;}stepReview();}
    catch(e){note.textContent=friendly(e);}finally{link.disabled=false;}
   }});
-  if(!root.VinciGoogleHouseConnect||!b||!b.available()){screen('Vincular Google',el('p',{text:'Atualize o aplicativo para vincular sua conta Google.'}),el('button',{type:'button',class:'pb',style:BTN,text:'Fechar',onclick:finish}));return;}
+  if(!root.VinciGoogleHouseConnect||!b||!b.available()){screen('Vincular Google',el('p',{text:(root.webkit?.messageHandlers?.felyx||root.FelyxAndroid)?'Atualize o aplicativo para vincular sua conta Google.':'A casa se conecta pelo app instalado no celular. Abra o app para vincular sua conta Google.'}),el('button',{type:'button',class:'pb',style:BTN,text:'Fechar',onclick:finish}));return;}
   screen('Vincular Google',el('p',{text:'Escolha a conta Google e a casa. É pelo Google que o app liga e desliga seus aparelhos.'}),link,
    el('button',{type:'button',class:'pb',style:BTN,text:'Agora não',onclick:finish}));
  }
@@ -95,7 +100,7 @@ function start(done){
   kids.push(save);screen('Sua casa',...kids);
  }
  dialog.showModal?dialog.showModal():dialog.setAttribute('open','');
- stepAmazon();
+ if(fromOnboarding&&!canReadPrints())stepGoogle();else stepAmazon(opts.amazonVinculada===true);
  open={close:finish};return open;
 }
 root.VinciHouseImportUI={start,canReadPrints};
