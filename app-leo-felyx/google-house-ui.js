@@ -44,11 +44,11 @@ function confirmInPage(host,text,isCurrent=()=>true){
   const doc=host.document,previousFocus=doc.activeElement,dialog=doc.createElement('dialog');
   dialog.id='googleUnlinkConfirm';dialog.setAttribute('aria-labelledby','googleUnlinkConfirmTitle');
   dialog.style.cssText='color:var(--ink,#f3f3f3);background:var(--panel,#17191d);border:1px solid var(--accent,#a9acb6);border-radius:18px;padding:24px;width:min(90vw,420px);box-sizing:border-box;font:inherit';
-  const heading=doc.createElement('h3');heading.id='googleUnlinkConfirmTitle';heading.textContent='Desvincular Google';dialog.appendChild(heading);
+  const heading=doc.createElement('h3');heading.id='googleUnlinkConfirmTitle';heading.textContent='Desvincular casa';dialog.appendChild(heading);
   const hint=doc.createElement('p');hint.textContent=text;dialog.appendChild(hint);
   let settled=false;
   const finish=value=>{if(settled)return;settled=true;if(dialog.open)dialog.close();dialog.remove();resolve(isCurrent()&&value===true);previousFocus?.focus?.();};
-  const ok=doc.createElement('button');ok.type='button';ok.className='pb';ok.id='googleUnlinkConfirmOk';ok.textContent='Desvincular Google';ok.style.cssText='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';ok.addEventListener('click',()=>finish(true));
+  const ok=doc.createElement('button');ok.type='button';ok.className='pb';ok.id='googleUnlinkConfirmOk';ok.textContent='Desvincular casa';ok.style.cssText='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';ok.addEventListener('click',()=>finish(true));
   const cancel=doc.createElement('button');cancel.type='button';cancel.className='pb';cancel.id='googleUnlinkConfirmCancel';cancel.textContent='Cancelar';cancel.style.cssText='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';cancel.addEventListener('click',()=>finish(false));
   dialog.append(ok,cancel);
   dialog.addEventListener('cancel',event=>{event.preventDefault();finish(false);});
@@ -63,7 +63,7 @@ function install(options){
  // copy opcional (Leda/Leo): textos do padrão Google. Sem copy, o comportamento e os textos anteriores ficam iguais (Felyx).
  const copy=options.copy||null;
  const text=message=>copy&&typeof copy.translate==='function'?copy.translate(String(message)):String(message);
- const signedOutText=()=>copy?copy.signedOut:'Entre no aplicativo para vincular sua conta Google.';
+ const signedOutText=()=>copy?copy.signedOut:'Entre no aplicativo para vincular sua casa.';
  const owner=()=>options.getSession()?storage.getItem(product+'.house.owner.v2')||'signed-out':'signed-out';
  const marker=()=>product+'.google.house.v2:'+owner();
  const read=()=>{
@@ -78,7 +78,7 @@ function install(options){
  let busy=false,verifiedOwner='',current={},generation=0;
  const picker=createHousePicker(root);
  const onboardingLink=doc.getElementById('googleOnboardingLink');
- if(onboardingLink){onboardingLink.textContent='Vincular Google';}
+ if(onboardingLink){onboardingLink.textContent='Vincular casa';}
  if(onboardingLink)onboardingLink.onclick=event=>{event.preventDefault();if(owner()!=='signed-out')root.VinciOnboarding.abrirCasa();};
  const button=doc.getElementById('ghomeBtn'),box=doc.getElementById('ghome'),edit=doc.getElementById('editBtn');
  const note=doc.getElementById('googleHouseNotice');
@@ -97,12 +97,12 @@ function install(options){
    doc.dispatchEvent?.(new root.Event('vinci-google-house-change'));
   box.hidden=false;
   if(onboardingLink)onboardingLink.hidden=verified||owner()==='signed-out'||(!!copy&&!canLink);
-  button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'Desvincular Google':'Vincular Google';
-  // 03/12/2026 (Leandro): vinculado mostra a conta (e-mail) e a casa, e o botão Desvincular Google fica visível.
+  button.hidden=onboardingLink?!verified:!canLink;button.disabled=busy;button.textContent=verified?'Desvincular casa':'Vincular casa';
+  // 03/12/2026 (Leandro): vinculado mostra a conta (e-mail) e a casa, e o botão Desvincular casa fica visível.
   if(verified)button.dataset.connected='true';else delete button.dataset.connected;
   let account=doc.getElementById('ghomeConta');
   if(!account&&typeof box.prepend==='function'){account=doc.createElement('span');account.id='ghomeConta';account.className='ghome-conta';box.prepend(account);}
-  if(account){account.hidden=!verified;account.textContent=verified?['Google vinculado',state.email,state.house].filter(Boolean).join(' · '):'';}
+  if(account){account.hidden=!verified;account.textContent=verified?['Casa vinculada',state.email,state.house].filter(Boolean).join(' · '):'';}
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
   // 04/12/2026: importar cenas da Amazon (só aparece se o app lê prints; botão que não funciona não existe).
   let imp=doc.getElementById('ghomeAmazon');
@@ -112,7 +112,7 @@ function install(options){
   options.render();
   if(!busy){
    if(copy){const message=owner()==='signed-out'?copy.signedOut:!state.available?copy.unavailable:!state.checked?copy.checking:!state.capable?copy.outdated:(copy.unlinked||'');note.hidden=verified||!message;note.textContent=verified?'':message;}
-   else{note.hidden=verified;note.textContent=owner()==='signed-out'?'Entre no aplicativo para vincular sua conta Google.':!state.available?'Use um aplicativo compatível para vincular sua conta Google.':!state.checked?'Verificando disponibilidade da vinculação Google…':!state.capable?'Atualize o aplicativo para vincular sua conta Google com segurança.':'Vincule sua conta Google para importar a casa.';}
+   else{note.hidden=verified;note.textContent=owner()==='signed-out'?'Entre no aplicativo para vincular sua casa.':!state.available?'Use um aplicativo compatível para vincular sua casa.':!state.checked?'Verificando disponibilidade da vinculação da casa…':!state.capable?'Atualize o aplicativo para vincular sua casa com segurança.':'Vincule sua casa para começar.';}
   }
  }
  function clear(){options.clear();write({contractVersion:current.contractVersion===4?4:3,disconnected:true});}
@@ -121,7 +121,7 @@ function install(options){
   selectHouse:structures=>{const g=generation,o=owner();return picker.select(structures,()=>g===generation&&o===owner());},
   onDisconnectIntent:clear,
   // 04/12/2026: Felyx também confirma dentro da página (o app nativo não mostra o confirm() do navegador e cancelava sozinho).
-  confirmDisconnect:()=>{const g=generation,o=owner();return confirmInPage(root,copy&&copy.confirmDisconnect||'Desvincular Google e apagar a configuração da casa neste aplicativo?',()=>g===generation&&o===owner());},
+  confirmDisconnect:()=>{const g=generation,o=owner();return confirmInPage(root,copy&&copy.confirmDisconnect||'Desvincular casa e apagar a configuração da casa neste aplicativo?',()=>g===generation&&o===owner());},
   onImport:(data,{reset})=>{
    const account=bridge.getState(),old=read();
    const changed=old.provider!=='google'||!root.VinciGoogleHouse.sameIdentity(old,account);
@@ -143,7 +143,7 @@ function install(options){
 
  let backgroundCheck;
  async function run(task,propagate=false){
-  if(busy){if(propagate)throw Error('Já existe uma solicitação em andamento. Aguarde a resposta do Google.');return;}
+  if(busy){if(propagate)throw Error('Já existe uma solicitação em andamento. Aguarde a resposta da casa.');return;}
   const g=generation;busy=true;button.disabled=true;refresh.disabled=true;note.hidden=true;
   try{return await task();}catch(e){if(g===generation){note.hidden=false;note.textContent=text(e.message);}if(propagate)throw e;}
   finally{if(g===generation){busy=false;const text=note.hidden?'':note.textContent;draw(bridge.getState());if(text){note.hidden=false;note.textContent=text;}}}

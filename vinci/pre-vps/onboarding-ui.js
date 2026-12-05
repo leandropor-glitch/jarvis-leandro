@@ -256,12 +256,8 @@
       // 04/12/2026 21h52 (Leandro): "Conectar sua casa", com Google e Amazon lado a lado: um, outro ou os dois.
       // Função que não funciona não tem botão: no navegador não há ponte nativa, então o Google só orienta a abrir o app.
       const temApp = !!(window.webkit?.messageHandlers?.felyx?.postMessage || window.FelyxAndroid?.googleHome);
-      if(modeloFelyx() && opt.ia === 'leo'){   // primeiro no Leo; se der certo, vale para o Felyx
-        const deQuem = COM_ARTIGO[opt.ia] ? 'd' + COM_ARTIGO[opt.ia] : '';
-        corpo = `<h2>Conectar sua casa</h2><p>Escolha por onde conectar: Google, Amazon ou os dois.</p>
-          <div class="cc"><b>Google</b>${temApp
-            ? '<button type="button" class="pri" id="vonbImportar">Conectar com Google</button><p class="st" id="vonbStatus" role="status"></p>'
-            : `<p class="st">Conecte o Google pelo app ${esc(deQuem)} instalado no celular.</p>`}</div>
+      if(modeloFelyx() && opt.ia === 'leo'){   // Leo: vínculo da casa só pela Amazon (ordem do Leandro 04/12/2026)
+        corpo = `<h2>Vincular sua casa</h2><p>Entre com a sua conta para eu trazer os seus ambientes e aparelhos.</p>
           <div class="cc"><b>Amazon</b><button type="button" class="pri" id="vonbAmazon">Conectar com Amazon</button>
             <div id="vonbAmazonPassos" hidden><ol class="gl">
               <li>No app da Amazon: Mais › Skills e jogos › busque "Smart Life" › Ativar para usar.</li>
@@ -269,7 +265,7 @@
               <li>Entre com o e-mail ou celular e a senha da sua conta Vinci e aguarde a Amazon encontrar os aparelhos.</li></ol>
               <p class="st">Se o app Smart Life estiver instalado no celular, a Amazon abre ele em vez da página de login. Nesse caso, desinstale o Smart Life antes de vincular.</p>
               <button type="button" class="pri" id="vonbAmazonFeito">Já vinculei a Amazon</button></div>
-            <p class="st" id="vonbAmazonStatus" role="status">${rascunho.amazon ? 'Amazon vinculada.' : ''}</p></div>
+            <p class="st" id="vonbAmazonStatus" role="status">${rascunho.amazon ? 'Casa vinculada.' : ''}</p></div>
           <div id="vonbImportado"></div>`;
         podeSeguir = !!casaConfirmada() || rascunho.amazon === true;
       } else {
@@ -386,7 +382,7 @@
           if(!vigente()) return;
           rascunho.amazon = true;
           document.getElementById('vonbAmazonPassos').hidden = true;
-          document.getElementById('vonbAmazonStatus').textContent = 'Amazon vinculada.';
+          document.getElementById('vonbAmazonStatus').textContent = 'Casa vinculada.';
           seguir.disabled = false;
         };
       }
