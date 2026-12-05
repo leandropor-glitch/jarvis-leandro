@@ -42,7 +42,58 @@ const SCENE_PREFIX='vinci-cena:';
 function sceneKey(r){const i=identity(r);return i?'vinci-cenas-importadas:'+(i.accountId||i.email)+':'+i.structureId:'';}
 function importedScenes(r){try{const k=sceneKey(r);if(!k)return [];const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v.filter(c=>c&&typeof c.id==='string'&&c.id.startsWith(SCENE_PREFIX)&&c.nome&&Array.isArray(c.acoes)&&c.acoes.length):[];}catch(e){return [];}}
 function saveImportedScenes(r,list){const k=sceneKey(r);if(!k)return false;try{localStorage.setItem(k,JSON.stringify((list||[]).map(c=>({id:c.id||SCENE_PREFIX+String(c.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'),nome:String(c.nome),acoes:(c.acoes||[]).map(a=>({id:String(a.id),ligar:!!a.ligar}))})).filter(c=>c.acoes.length)));return true;}catch(e){return false;}}
-function clearImportedScenes(r){const k=sceneKey(r);if(k)try{localStorage.removeItem(k);}catch(e){}}
+function clearImportedScenes(r){for(const k of [sceneKey(r),txtKey(r)])if(k)try{localStorage.removeItem(k);}catch(e){}}
+// 05/12/2026 (Leandro, AGENTE CRIAR CENAS): cenas escritas em cena.txt ("Cenas <apto>_<casa Google>/<cena>/cena.txt"),
+// geradas em cenas-casas.js e gravadas na conta+casa Google do cliente. Cada passo vai pelo Google, um aparelho de cada vez.
+// O que o Google não entrega (botão DIY do receiver, TV por infravermelho, brilho) fica marcado como fora, nunca fingido.
+const TXT_PREFIX='vinci-cena:txt:';
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9+\-]/g,'');
+const PROTEGIDO=/cam|lock|fechad|door_lock|doorlock/i;
+function txtKey(r){const i=identity(r);return i?'vinci-cenas-txt:'+(i.accountId||i.email)+':'+i.structureId:'';}
+function txtDefinitions(r,houseName){
+ const k=txtKey(r);if(!k)return [];
+ const defs=root?.VinciCenasCasas||(typeof module==='object'&&module.exports&&typeof require==='function'?(()=>{try{return require('./cenas-casas.js');}catch(e){return null;}})():null);
+ const casa=defs&&Array.isArray(defs.casas)?defs.casas.find(c=>norm(c.casa)&&norm(c.casa)===norm(houseName)):null;
+ try{
+  if(casa){const v=JSON.stringify({versao:defs.versao,casa:casa.casa,apto:casa.apto,cenas:casa.cenas});if(localStorage.getItem(k)!==v)localStorage.setItem(k,v);}
+  const saved=JSON.parse(localStorage.getItem(k)||'null');return saved&&Array.isArray(saved.cenas)?saved.cenas:[];
+ }catch(e){return [];}
+}
+function resolveTxtScene(def,house,all){
+ const devices=(house.dispositivos||[]).filter(d=>d&&d.id&&d.liga_desliga===true&&!PROTEGIDO.test(String(d.tipo||'')));
+ const native=(house.cenas||[]).filter(c=>c&&c.id&&c.executavel===true&&!String(c.id).startsWith('vinci-cena:'));
+ // Canal usado por dois botões diferentes (ex.: Mesa do Café e Mesa da Sala) só vale com o nome completo.
+ const owners=new Map();for(const d of all||[])for(const p of d.passos||[])if(p.alvo&&!p.alvo.generico){const k=norm(p.alvo.k);if(!owners.has(k))owners.set(k,new Set());owners.get(k).add(norm(p.alvo.b));}
+ function device(alvo){
+  const cands=alvo.generico?[alvo.b]:[alvo.b+' '+alvo.k,alvo.k+' '+alvo.b,...((owners.get(norm(alvo.k))?.size||0)>1?[]:[alvo.k])];
+  let ambiguous=false;
+  for(const cand of cands){
+   let m=devices.filter(d=>norm(d.nome)===norm(cand));
+   if(m.length>1&&alvo.c&&!/^grupo:/i.test(alvo.c)){const inRoom=m.filter(d=>norm(d.ambiente)===norm(alvo.c));if(inRoom.length===1)m=inRoom;}
+   if(m.length===1)return {dev:m[0]};if(m.length>1)ambiguous=true;
+  }
+  return {why:ambiguous?'nome repetido no Google':'não encontrei no Google'};
+ }
+ const plano=[],fora=[];
+ for(const p of def.passos||[]){
+  if(p.t==='esperar'){plano.push({t:'esperar',s:Number(p.s)||0});continue;}
+  if(p.t==='set'||p.t==='inv'){const r=device(p.alvo);if(r.dev)plano.push({t:p.t,id:String(r.dev.id),ligar:!!p.ligar,desc:p.desc});else fora.push(p.desc+' ('+r.why+')');continue;}
+  if(p.t==='brilho'){fora.push(p.desc+' '+p.valor+'% (brilho não chega pelo Google neste app)');continue;}
+  if(p.t==='cena'){const names=(p.nomes||[]).map(norm).filter(Boolean);const m=native.filter(c=>names.includes(norm(c.nome)));if(m.length===1)plano.push({t:'cena',id:String(m[0].id),vezes:Math.max(1,Math.min(20,Number(p.vezes)||1)),desc:p.desc});else fora.push(p.desc+' (não disponível pelo Google)');continue;}
+  if(p.t==='comodo'){
+   const room=(house.dispositivos||[]).filter(d=>d&&norm(d.ambiente)===norm(p.comodo));
+   const ok=room.filter(d=>d.liga_desliga===true&&!PROTEGIDO.test(String(d.tipo||'')));
+   const prot=room.filter(d=>PROTEGIDO.test(String(d.tipo||'')));
+   if(ok.length)ok.forEach(d=>plano.push({t:'set',id:String(d.id),ligar:!!p.ligar,desc:p.desc+' · '+d.nome}));else fora.push(p.desc+' (nenhum aparelho desse cômodo chega pelo Google)');
+   if(prot.length)fora.push(prot.map(d=>d.nome).join(', ')+' (câmera/fechadura fica fora)');
+   continue;
+  }
+  fora.push(String(p.desc||'passo')+' (não entendi)');
+ }
+ const executavel=plano.some(x=>x.t!=='esperar');
+ return {id:TXT_PREFIX+norm(def.nome),nome:String(def.nome),executavel,importada:true,txt:true,plano,fora,motivo:executavel?'':'Nenhuma ação desta cena chega pelo Google: '+fora.join('; ')+'.'};
+}
+function txtScenes(r,house,houseName){const defs=txtDefinitions(r,houseName);return defs.map(d=>resolveTxtScene(d,house,defs));}
 function createBridge(host, options={}){
  const pending=new Map();let sequence=0,generation=0,inventory=null;
  let state={connected:false,verified:false,contractVersion:0,accountId:'',email:'',structureId:'',house:'',available:available(),checked:false,capable:false,operations:[]};
@@ -90,10 +141,12 @@ function createBridge(host, options={}){
  async function list(){
   const check=snapshot(),expected={...state};
   if(!expected.connected||!expected.capable)throw Error('Vincule sua casa primeiro.');
-  const response=await request('listar',identity(expected));check();
+  let response=await request('listar',identity(expected));check();
   if(response.ok!==true||!sameIdentity(expected,response)||!sameIdentity(expected,state)||!Array.isArray(response.dispositivos)||!Array.isArray(response.cenas||[]))throw Error(message(response.aviso||response.erro||'A identidade e os itens da casa não foram confirmados.'));
   const own=importedScenes(response).filter(c=>c.acoes.every(a=>response.dispositivos.some(d=>String(d.id)===a.id&&d.liga_desliga===true)));
   if(own.length)response={...response,cenas:[...(response.cenas||[]),...own.map(c=>({id:c.id,nome:c.nome,executavel:true,importada:true,acoes:c.acoes}))]};
+  const txt=txtScenes(response,response,response.casa||expected.house);
+  if(txt.length){const names=new Set(txt.map(c=>norm(c.nome)));response={...response,cenas:[...(response.cenas||[]).filter(c=>!names.has(norm(c.nome))||String(c.id).startsWith(TXT_PREFIX)),...txt]};}
   inventory=response;emit();return response;
  }
  async function importHouse(reset){
@@ -158,6 +211,27 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    let result, requestedState;
    if(sceneMatch||body.googleSceneId){
     const name=sceneMatch?.[1]?.trim().toLocaleLowerCase();const matches=scenes.filter(c=>body.googleSceneId?String(c.id)===String(body.googleSceneId):String(c.nome||'').trim().toLocaleLowerCase()===name);
+    if(matches.length===1&&matches[0].txt===true){
+     if(matches[0].executavel!==true)return reply({ok:false,erro:'cena_fora_do_google',mensagem:matches[0].motivo,text:matches[0].motivo||'Nenhuma ação desta cena chega pelo Google.'});
+     const wait=ms=>new Promise(r=>host.setTimeout(r,ms));
+     let all=true,last={};const falhas=[];
+     for(const step of matches[0].plano||[]){
+      check();
+      if(step.t==='esperar'){await wait(step.s*1000);continue;}
+      if(step.t==='cena'){
+       if(!state.operations.includes('executarCena')){all=false;falhas.push(step.desc);continue;}
+       for(let n=0;n<step.vezes;n++){if(n)await wait(350);check();last=await bridge.request('executarCena',{...args,id:step.id});if(last.ok!==true){all=false;falhas.push(step.desc);break;}}
+       continue;
+      }
+      let ligar=step.ligar;
+      if(step.t==='inv'){const d=devices.find(x=>String(x.id)===step.id);if(typeof d?.ligado!=='boolean'){all=false;falhas.push(step.desc+' (estado desconhecido)');continue;}ligar=!d.ligado;}
+      const op=ligar?'ligar':'desligar';if(!state.operations.includes(op)){all=false;falhas.push(step.desc);continue;}
+      last=await bridge.request(op,{...args,dispositivo:step.id});if(last.ok!==true||last.confirmado!==true){all=false;falhas.push(step.desc);}
+     }
+     const fora=matches[0].fora||[];
+     const texto=(all?'Cena executada pelo Google.':'A casa não confirmou: '+falhas.join('; ')+'.')+(fora.length?' Fora pelo Google: '+fora.join('; ')+'.':'');
+     result={...last,ok:all,confirmado:all,accountId:state.accountId,structureId:state.structureId,email:state.email,textoCena:texto};
+    }else{
     if(!state.operations.includes('executarCena')||matches.length!==1||matches[0].executavel!==true)throw Error('Cena não disponível nesta conta.');
     if(matches[0].importada===true){
      // Cena importada: cada aparelho vai pelo Google, um de cada vez.
@@ -165,6 +239,7 @@ function createHouseRouter(host,getBridge,getMode,legacy){
      for(const a of matches[0].acoes||[]){const op=a.ligar?'ligar':'desligar';if(!state.operations.includes(op)){all=false;continue;}check();last=await bridge.request(op,{...args,dispositivo:String(a.id)});if(last.ok!==true||last.confirmado!==true)all=false;}
      result={...last,ok:all,confirmado:all,accountId:state.accountId,structureId:state.structureId,email:state.email};
     }else{check();result=await bridge.request('executarCena',{...args,id:String(matches[0].id)});}
+    }
    }else{
     const match=/^(ligar|liga|acender|acende|desligar|desliga|apagar|apaga)\s+(.+)$/i.exec(String(body.texto||''));if(!match)throw Error('Escolha um dispositivo para ligar ou desligar.');
     const name=match[2].trim().toLocaleLowerCase(),matches=devices.filter(d=>body.googleDeviceId?String(d.id)===String(body.googleDeviceId):String(d.nome||'').trim().toLocaleLowerCase()===name);
@@ -181,9 +256,10 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    const disagrees=typeof requestedState==='boolean'&&typeof result.ligado==='boolean'&&result.ligado!==requestedState;
    const confirmed=result.ok===true&&result.confirmado===true&&!disagrees;
    const applied=confirmed&&typeof requestedState==='boolean'?{ligado:requestedState}:{};
+   if(result.textoCena)return reply({...result,ok:confirmed,text:result.textoCena});
    return reply({...result,...applied,ok:confirmed,text:confirmed?'Comando confirmado pela casa.':message(result.aviso||result.erro||'Solicitação não confirmada pela casa.')});
   }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
 }
-const api={createBridge,createHouseRouter,sameIdentity,importedScenes,saveImportedScenes,clearImportedScenes};if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciGoogleHouse=api;
+const api={createBridge,createHouseRouter,sameIdentity,importedScenes,saveImportedScenes,clearImportedScenes,resolveTxtScene,txtScenes};if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciGoogleHouse=api;
 })(typeof window==='object'?window:null);

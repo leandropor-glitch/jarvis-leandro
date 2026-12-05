@@ -136,7 +136,7 @@ function install(options){
  root.VinciGoogleHouseBridge=bridge;
  root.VinciGoogleHousePermittedTile=tile=>{
   if(!allowed())return false;const house=bridge.getInventory();if(!root.VinciGoogleHouse.sameIdentity(current,house))return false;
-  return tile.googleDeviceId?current.operations.includes('ligar')&&current.operations.includes('desligar')&&house.dispositivos.some(d=>String(d.id)===String(tile.googleDeviceId)&&d.liga_desliga===true):tile.googleSceneId?current.operations.includes('executarCena')&&(house.cenas||[]).some(c=>String(c.id)===String(tile.googleSceneId)&&c.executavel===true):false;
+  return tile.googleDeviceId?current.operations.includes('ligar')&&current.operations.includes('desligar')&&house.dispositivos.some(d=>String(d.id)===String(tile.googleDeviceId)&&d.liga_desliga===true):tile.googleSceneId?current.operations.includes('executarCena')&&(house.cenas||[]).some(c=>String(c.id)===String(tile.googleSceneId)&&(c.executavel===true||c.txt===true)):false;
  };
  // Native imports allow presentation edits, not arbitrary commands without a Google ID.
  for(const id of ['edPhrase','edPhrase2','edTipo','edAlvo','edRc']){const field=doc.getElementById(id);if(field){field.disabled=true;const label=field.closest?.('label');if(label)label.hidden=true;}}
