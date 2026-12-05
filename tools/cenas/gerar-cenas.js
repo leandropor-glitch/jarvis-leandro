@@ -90,5 +90,6 @@ if (require.main === module) {
     '(function(r){var d=' + JSON.stringify({ versao, casas: casas.map(c => ({ casa: c.casa, apto: c.apto, cenas: c.cenas.map(({ nome, passos, notas }) => ({ nome, passos, notas })) })) }) +
     ';if(typeof module===\'object\'&&module.exports)module.exports=d;if(r)r.VinciCenasCasas=d;})(typeof window===\'object\'?window:null);\n');
   console.log('gravado ' + saida + ' versão ' + versao);
+  console.log('Agora grave na conta: node felyx-local/cenas-gravar.js app/cenas-casas.js <final do telefone> <casa>');
 }
 module.exports = { lerCena, lerPasta };

@@ -55,10 +55,11 @@ function txtDefinitions(r,houseName){
  const defs=root?.VinciCenasCasas||(typeof module==='object'&&module.exports&&typeof require==='function'?(()=>{try{return require('./cenas-casas.js');}catch(e){return null;}})():null);
  const casa=defs&&Array.isArray(defs.casas)?defs.casas.find(c=>norm(c.casa)&&norm(c.casa)===norm(houseName)):null;
  try{
-  if(casa){const v=JSON.stringify({versao:defs.versao,casa:casa.casa,apto:casa.apto,cenas:casa.cenas});if(localStorage.getItem(k)!==v)localStorage.setItem(k,v);}
+  // 05/12/2026 (Leandro): a conta no servidor manda. O arquivo publicado só preenche o aparelho vazio (sem internet na primeira vez).
+  if(casa&&!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({versao:defs.versao,casa:casa.casa,apto:casa.apto,cenas:casa.cenas}));
   const saved=JSON.parse(localStorage.getItem(k)||'null');
   // Cópia no servidor, por conta: o arquivo da casa manda a cópia local para a conta; sem arquivo, a conta devolve as cenas.
-  try{root?.VinciCenasConta?.sincronizar({estrutura:identity(r).structureId,local:saved,fonte:casa?'arquivo':'conta',aplicar:d=>{try{localStorage.setItem(k,JSON.stringify(d));}catch(e){}}});}catch(e){}
+  try{root?.VinciCenasConta?.sincronizar({estrutura:identity(r).structureId,casa:houseName,local:saved,aplicar:d=>{try{localStorage.setItem(k,JSON.stringify(d));}catch(e){}}});}catch(e){}
   return saved&&Array.isArray(saved.cenas)?saved.cenas:[];
  }catch(e){return [];}
 }
