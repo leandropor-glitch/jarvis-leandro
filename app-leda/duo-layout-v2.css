@@ -46,7 +46,7 @@ html body #hud#hud#hud[data-duo-layout-v2]:is([data-tab="dashboard"],[data-tab="
 }
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] > .stage {
   grid-template-columns:minmax(0,1fr)!important;
-  grid-template-areas:"avatar" "house" "market" "weather" "specialty" "politics" "technology"!important;
+  grid-template-areas:"avatar" "house" "market" "weather" "casa" "politics" "technology"!important;
 }
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .stage > .col {display:contents!important;}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .stage > .center {
@@ -62,12 +62,16 @@ html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] :is(.orbWrap,.f
   border:0!important; border-radius:0!important; box-shadow:none!important; background:transparent!important;
   transform:none!important; translate:none!important; overflow:hidden!important;
 }
-
+html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .face :is(.retrato,video,.ledaBusto) {
+  position:absolute!important; inset:0!important; width:100%!important; height:100%!important;
+  max-width:100%!important; max-height:100%!important; object-fit:contain!important;
+  object-position:center!important; transform:none!important; translate:none!important;
+}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] :is(#rings,.scan,.boot,.deck) {display:none!important;}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #matrix {grid-area:house!important;}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #market {grid-area:market!important;}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #climaP {grid-area:weather!important;}
-html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #receitaP {grid-area:specialty!important;}
+html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #casa4dP {grid-area:casa!important;}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #newsPol {grid-area:politics!important;}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #newsTec {grid-area:technology!important;}
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .panel {
@@ -100,12 +104,12 @@ html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile > span:not(.ctlTag):not
   word-break:normal!important; overflow-wrap:anywhere!important; -webkit-line-clamp:3;
 }
 html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile[hidden] {display:none!important;}
-html body #hud#hud#hud[data-duo-layout-v2] #matrix :is(.ph,.pavBar,.roombar,#catBar,.ghome) {
+html body #hud#hud#hud[data-duo-layout-v2] :where(#matrix) :where(.ph,.pavBar,.roombar,#catBar,.ghome) {
   box-sizing:border-box!important; max-width:100%!important; min-width:0!important;
   gap:6px!important; padding-inline:0!important; margin-inline:0!important; flex-wrap:wrap!important;
   overflow:visible!important;
 }
-html body #hud#hud#hud[data-duo-layout-v2] #matrix :is(.ph,.pavBar,.roombar,#catBar) button,
+html body #hud#hud#hud[data-duo-layout-v2] :where(#matrix) :where(.ph,.pavBar,.roombar,#catBar) button,
 html body #hud#hud#hud[data-duo-layout-v2] #ghomeBtn {
   box-sizing:border-box!important; max-width:100%!important; min-width:0!important;
   min-height:36px!important; padding:7px 10px!important; margin:0!important;
@@ -121,8 +125,8 @@ html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] #duoUnassigned 
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] :is(#roomBar,#pavBar,#catBar) {display:none!important;}
 @media (min-width:650px) {
   html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] > .stage {
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-template-areas:"avatar house" "market weather" "specialty specialty" "politics technology"!important;
+    grid-template-columns:minmax(180px,1fr) minmax(0,2fr)!important;
+    grid-template-areas:"avatar house" "market market" "weather casa" "politics technology"!important;
   }
   html body #hud#hud#hud[data-duo-layout-v2][data-tab="rooms"] #grid {
     grid-template-columns:repeat(4,minmax(0,1fr))!important;
@@ -130,12 +134,10 @@ html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] :is(#roomBar,#p
 }
 @media (min-width:1000px) {
   html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] > .stage {
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-template-areas:"avatar house" "market weather" "specialty specialty" "politics technology"!important;
+    grid-template-columns:minmax(180px,1fr) minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-areas:"avatar house house" "market weather casa" "politics technology technology"!important;
   }
 }
-
-/* 03/12 (Leandro): a aba Receitas volta a aparecer na barra de abas da Leda. */
 
 /* Filter presentation is independent of the optional provider adapter. */
 html body #hud#hud#hud[data-duo-layout-v2] #catBar > button {border:1px solid var(--line,#454545)!important;border-radius:20px!important;background:transparent!important;color:var(--ink,#eee)!important;}
@@ -151,20 +153,117 @@ html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile > span:not(.ctlTag):not
   width:100%!important; text-align:center!important; margin-inline:auto!important;
 }
 
-/* Keep category names intact on narrow phones. */
-html body #hud#hud#hud[data-duo-layout-v2] #catBar {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;}
-html body #hud#hud#hud[data-duo-layout-v2] #matrix #catBar > button {min-width:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;padding:7px 2px!important;font-size:11px!important;letter-spacing:0!important;}
+/* House toolbar outside the content card: one refresh action. */
+html body #hud#hud#hud[data-duo-layout-v2] #matrix {
+ border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #matrix > .ph {
+ display:flex!important;align-items:center!important;padding:0 8px 12px!important;gap:16px!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #matrix > .ph > .k {margin-right:auto!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #atualizarBtn,
+html body #hud#hud#hud[data-duo-layout-v2] #editBtn {
+ display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+ border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:4px 8px!important;min-width:44px!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #atualizarBtn {gap:3px!important;text-transform:none!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #editBtn {text-transform:none!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #ghome {
+ border:1px solid var(--line,#454545)!important;border-bottom:0!important;border-radius:14px 14px 0 0!important;
+ background:rgba(24,24,24,.8)!important;padding:12px!important;margin:0!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #grid {
+ border:1px solid var(--line,#454545)!important;border-top:0!important;border-radius:0 0 14px 14px!important;
+ background:rgba(24,24,24,.8)!important;padding:10px!important;
+}
 
-/* 03/12/2026 (Leandro, mesma implementação do Felyx): conta Google vinculada visível em Ambientes, com Desvincular ao lado. */
+/* The only refresh control is in the external toolbar. */
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeBtn {display:none!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #ghome {justify-content:flex-start!important;}
+
+/* Room navigation and house account are separate from the four-column controls. */
+html body #hud#hud#hud[data-duo-layout-v2] #matrix > .ph {
+ display:grid!important;grid-template-columns:minmax(0,1fr) max-content max-content!important;grid-template-areas:"title refresh edit"!important;
+ gap:4px 10px!important;align-items:center!important;padding:0 0 8px!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #matrix > .ph .k {grid-area:title!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #atualizarBtn {grid-area:refresh!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #editBtn {grid-area:edit!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #duoUnassigned {grid-area:unassigned!important;justify-self:center!important;margin:0!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #duoUnassigned > button {
+ color:#909090!important;background:transparent!important;border:0!important;box-shadow:none!important;
+ font:500 9px/1.2 var(--sans,system-ui)!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;text-transform:none!important;min-height:28px!important;padding:3px!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(150px,1fr)!important;gap:16px!important;align-items:start!important;margin-bottom:14px!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #roomBar {display:flex!important;align-items:center!important;gap:4px!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #roomBar > button:not(.duo-unassigned-source) {
+ border:0!important;border-radius:10px!important;background:transparent!important;color:#999!important;
+ min-height:38px!important;padding:8px 12px!important;font-size:11px!important;text-align:center!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #roomBar > button[aria-selected="true"] {background:rgba(var(--accent-rgb),.09)!important;color:var(--accent)!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #ghome {display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;border:0!important;border-radius:0!important;background:none!important;padding:4px 0!important;gap:8px!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #catBar {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;margin:8px 0 14px!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #catBar > button {border:0!important;border-radius:8px!important;white-space:nowrap!important;overflow-wrap:normal!important;font-size:10px!important;padding:8px 2px!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #grid {grid-template-columns:repeat(4,minmax(0,1fr))!important;border:0!important;background:none!important;padding:0!important;gap:8px!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile {justify-content:center!important;align-items:center!important;text-align:center!important;background:#141414!important;border:1px solid #292929!important;min-height:52px!important;padding:6px 4px!important;font-size:11px!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile > span:not(.ctlTag):not(.scene-result) {text-align:center!important;font-size:11px!important;width:100%!important;}
+
+
+html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile {
+ border:0!important;border-radius:12px!important;background:#111!important;box-shadow:none!important;color:#bdbdbd!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #grid > .tile[data-on="1"] {
+ background:rgba(var(--accent-rgb),.10)!important;color:var(--accent)!important;
+}
+/* Only an account action binds this data attribute. Keep legacy refresh out of the account row. */
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeBtn[data-connected] {
+ display:inline-flex!important;align-items:center!important;border:0!important;background:transparent!important;
+ font:600 12px/1.25 var(--sans,system-ui)!important;letter-spacing:normal!important;text-transform:none!important;color:#85d997!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeBtn[data-connected="true"] {color:#ff8585!important;}
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeEmail:not([hidden]) {width:100%;text-align:end;overflow-wrap:anywhere;color:#ccc;}
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeError:empty {display:none;}
+
+html body #hud#hud#hud[data-duo-layout-v2] #ghome.account {
+ display:grid!important;grid-template-columns:auto max-content!important;align-items:center!important;justify-content:end!important;column-gap:6px!important;row-gap:2px!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #ghome.account > :is(#ghomeEmail,#ghomeError) {grid-column:1/-1!important;min-width:0;max-width:100%;}
+html body #hud#hud#hud[data-duo-layout-v2] #ghome.account > #ghomeTxt {grid-column:1;white-space:nowrap;font:500 11px/1.2 var(--sans,system-ui);letter-spacing:normal;}
+html body #hud#hud#hud[data-duo-layout-v2] #ghome.account > #ghomeBtn {grid-column:2;white-space:nowrap!important;padding:4px!important;}
+
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top {
+ grid-template-columns:minmax(0,1fr) minmax(0,max-content)!important;
+ grid-template-areas:"rooms account" ". unassigned"!important;
+ gap:4px 8px!important;align-items:start!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation {
+ grid-area:rooms;min-width:0;display:flex;flex-flow:row wrap;align-items:start;gap:3px;
+}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation > nav {
+ min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation > #pavBar[hidden] {display:none!important;}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top > #ghome {grid-area:account!important;justify-self:end!important;max-width:100%!important;}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top > #duoUnassigned {grid-area:unassigned!important;justify-self:end!important;max-width:100%!important;}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top > #duoUnassigned button {
+ color:#999!important;white-space:nowrap!important;letter-spacing:normal!important;
+ font:500 10px/1.2 var(--sans,system-ui)!important;text-transform:none!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] #ghomeEmail {overflow-wrap:anywhere;max-width:min(48vw,30ch);}
+
+/* 03/12/2026 (Leandro): conta Google vinculada visível em Ambientes, com Desvincular ao lado. */
 html body #hud#hud#hud[data-duo-layout-v2] #ghomeConta:not([hidden]) {
  display:block;width:100%;text-align:end;overflow-wrap:anywhere;
  font:500 11px/1.3 var(--sans,system-ui);letter-spacing:normal;text-transform:none;color:#cfcfcf;
 }
-html body #hud#hud#hud[data-duo-layout-v2] #ghomeBtn[data-connected="true"] {color:#ff8585!important;text-transform:none!important;}
 
-/* 03/12/2026 (Leandro): no Dashboard a foto ocupa o espaço dela (igual ao Felyx), em vez do quadro fixo de 180 px. */
+/* 03/12/2026 (Leandro): no Dashboard a foto do Felyx ocupa o espaço dela, rosto em primeiro plano
+   (antes: quadro fixo de 180 px com faixas pretas, pequeno demais no iPhone Duo na vertical). */
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .stage > .center {
   width:100%!important; height:auto!important; aspect-ratio:1 / 1!important;
   max-height:min(62dvh,560px)!important; justify-self:stretch!important;
   border-radius:16px!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .face > :is(img.retrato,video#avatarVideo) {
+  object-fit:cover!important; object-position:50% 28%!important;
 }

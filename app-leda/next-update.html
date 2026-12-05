@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-google-house="unlinked">
 <head>
 <meta name="robots" content="noindex,nofollow">
-<meta charset="utf-8"><script src="base/controle-co-parser.js?v=20261127leda"></script><script src="base/limite-pedidos.js?v=20261127leda"></script>
+
+<meta charset="utf-8"><script src="../app-assets/controle-co-parser.js"></script><script src="limite-pedidos.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Leda FULL</title>
+<title>Felyx FULL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#06070a; --ink:#e9eae6; --muted:#8a8d86; --line:rgba(255,255,255,.08);
-  --accent:#c98a4b; --accent-rgb:201,138,75; --accent-ink:#000; --led:#4fa8ff; --down:#ff6a62; --down-rgb:255,106,98;
+  --accent:#d6ff1a; --accent-rgb:214,255,26; --accent-ink:#000; --led:#4fa8ff; --down:#ff6a62; --down-rgb:255,106,98;
   --grid:rgba(255,255,255,.035);
   --mono:"Share Tech Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --sans:"Saira",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -65,7 +66,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 /* com o rosto ao vivo, o centro vira o quadro do FULL: retângulo grande, sem os anéis */
 #hud.com-rosto .orbWrap{width:min(100%,960px);aspect-ratio:16/9}
 #hud.com-rosto #rings{display:none}
-#hud.com-rosto .face{width:100%;aspect-ratio:16/9;border-radius:18px;box-shadow:0 0 0 1px rgba(201,138,75,.18),0 0 50px rgba(201,138,75,.08)}
+#hud.com-rosto .face{width:100%;aspect-ratio:16/9;border-radius:18px;box-shadow:0 0 0 1px rgba(214,255,26,.18),0 0 50px rgba(214,255,26,.08)}
 #hud.com-rosto .face video{object-fit:contain}
 #hud.com-rosto .face canvas{opacity:0}
 .scan{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
@@ -151,10 +152,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .tile[data-toggle="1"]::before{content:"";position:absolute;left:6px;top:6px;width:5px;height:5px;border-radius:50%;background:#3a3d38}
 .tile[data-toggle="1"][data-on="1"]{border-color:rgba(var(--accent-rgb),.7);color:var(--accent);box-shadow:inset 0 0 14px rgba(var(--accent-rgb),.12)}
 .tile[data-toggle="1"][data-on="1"]::before{background:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),.9)}
-.tile.scene-command{background:transparent;border-color:rgba(201,138,75,.68);color:#dfe2da}
+.tile.scene-command{background:transparent;border-color:rgba(225,254,6,.68);color:#dfe2da}
 .tile.scene-command.scene-pulse{animation:scenePulse 600ms ease-in-out both}
-@keyframes scenePulse{0%,100%{background:transparent;color:inherit;box-shadow:none}18%,58%{background:rgba(201,138,75,.5);color:#111;box-shadow:0 0 16px rgba(201,138,75,.28)}38%,78%{background:transparent;color:inherit;box-shadow:none}}
-@media(prefers-reduced-motion:reduce){.tile.scene-command.scene-pulse{animation:scenePulseReduced 300ms ease-out both}@keyframes scenePulseReduced{0%,100%{background:transparent;box-shadow:none}35%,65%{background:rgba(201,138,75,.4);box-shadow:0 0 12px rgba(201,138,75,.25)}}}
+@keyframes scenePulse{0%,100%{background:transparent;color:inherit;box-shadow:none}18%,58%{background:rgba(225,254,6,.5);color:#111;box-shadow:0 0 16px rgba(225,254,6,.28)}38%,78%{background:transparent;color:inherit;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.tile.scene-command.scene-pulse{animation:scenePulseReduced 300ms ease-out both}@keyframes scenePulseReduced{0%,100%{background:transparent;box-shadow:none}35%,65%{background:rgba(225,254,6,.4);box-shadow:0 0 12px rgba(225,254,6,.25)}}}
 .tile[data-empty="1"]{color:#55584f;border-style:dashed;font-family:var(--mono);font-size:.8rem}
 .tile[data-busy="1"]{border-color:var(--led);color:var(--led);box-shadow:0 0 14px rgba(79,168,255,.35);animation:busy 1s ease-in-out infinite}
 @keyframes busy{50%{box-shadow:0 0 4px rgba(79,168,255,.15)}}
@@ -368,7 +369,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
   #hud[data-tab="dashboard"] .orbWrap{width:min(26vh,120px)}
   #hud[data-tab="rooms"]{padding-bottom:env(safe-area-inset-bottom)}
 }
-/* ===== 09/11/2026 (Leandro, 4ª ordem): o FULL só mostra o rosto humano (leda-rosto.jpg) dentro do círculo com os anéis, em todas as telas;
+/* ===== 09/11/2026 (Leandro, 4ª ordem): o FULL só mostra o rosto humano (felyx-retrato.jpg) dentro do círculo com os anéis, em todas as telas;
    a cabeça inteira, cabelo incluído, com cerca de 10% de margem; barra de abas e microfone embaixo; Dashboard sem salas. O rosto ciborgue é só do GEM. ===== */
 :root{--tabsH:calc(58px + env(safe-area-inset-bottom));--micZ:86px}
 #hud .face #cv,#hud[data-tab] .face canvas#cv{display:none!important}
@@ -499,8 +500,8 @@ input,select,textarea{font-size:16px!important}
   addEventListener('DOMContentLoaded', folgas); addEventListener('resize', folgas); addEventListener('orientationchange', ()=>setTimeout(folgas, 250));
 })();
 </script>
-<style id="ghome2511">/* 25/11/2026: Google Home pelo aparelho (só aparece no app nativo com o SDK) */.ghome{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:2px 0 6px;font-family:var(--mono);font-size:.6rem;letter-spacing:.04em;color:#9aa0a6}.ghome[hidden]{display:none}.ghome[data-on="1"] #ghomeTxt{color:#dfe2da}</style>
-<style id="semIris">#unlock{display:none!important}#hud>.mic{overflow:visible}#hud[data-tab="home"]>.mic[data-on="0"]::after{content:attr(data-rotulo);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);color:#e1fe06;font:700 1.02rem/1.1 "Barlow Semi Condensed","Barlow",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;pointer-events:none;text-shadow:0 0 6px rgba(201,138,75,.75),0 0 18px rgba(201,138,75,.45),0 1px 2px #000}@media (orientation:landscape){#hud[data-tab="home"]>.mic[data-on="0"]::after{left:auto;right:-4px;transform:none;text-align:right}}@media (orientation:portrait){html body #hud>.mic{bottom:calc(var(--tabsH,64px) + 36px)!important}}html body #hud[data-tab]>.mic{display:grid!important}</style>
+<style id="ghome2511">/* 25/11/2026: Google pelo aparelho (só aparece no app nativo com o SDK) */.ghome{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:2px 0 6px;font-family:var(--mono);font-size:.6rem;letter-spacing:.04em;color:#9aa0a6}.ghome[hidden]{display:none}.ghome[data-on="1"] #ghomeTxt{color:#dfe2da}</style>
+<style id="semIris">#unlock{display:none!important}#hud>.mic{overflow:visible}#hud[data-tab="home"]>.mic[data-on="0"]::after{content:attr(data-rotulo);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);color:#e1fe06;font:700 1.02rem/1.1 "Barlow Semi Condensed","Barlow",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;pointer-events:none;text-shadow:0 0 6px rgba(225,254,6,.75),0 0 18px rgba(225,254,6,.45),0 1px 2px #000}@media (orientation:landscape){#hud[data-tab="home"]>.mic[data-on="0"]::after{left:auto;right:-4px;transform:none;text-align:right}}@media (orientation:portrait){html body #hud>.mic{bottom:calc(var(--tabsH,64px) + 36px)!important}}html body #hud[data-tab]>.mic{display:grid!important}</style>
 <style id="telaGrandeDeitada">/* 12/11/2026: tela grande deitada (iPad, tablet, dobrável aberto, Duo aberto, Vision): mesmo arranjo do celular deitado e da TV, microfone na lateral direita, nada na frente do rosto */
 @media (orientation:landscape) and (min-height:561px){
  :root{--micZ:0px}
@@ -567,329 +568,29 @@ input,select,textarea{font-size:16px!important}
 }
 </style>
 <style id="modoLive">/* 14/11/2026: botão de mudo do modo live */#hud>.mic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#hud>.mic[data-on="1"][data-mudo="1"]{filter:grayscale(1);opacity:.6}#hud>.mic[data-on="1"][data-mudo="1"]::after{content:"microfone mudo";position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);color:var(--down,#ff6a62);font:700 1rem/1.1 "Barlow Semi Condensed","Barlow",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;pointer-events:none;filter:none}@media (orientation:landscape){#hud>.mic[data-on="1"][data-mudo="1"]::after{left:auto;right:-4px;transform:none;text-align:right}}</style>
-<script src="base/noticias-fotos.js?v=20261127leda" defer></script><script src="base/dashboard-links.js?v=20261127leda" defer></script><script src="base/senha-campos.js?v=20261127leda" defer></script><style id="favCabe">/* 25/11/2026 (Leandro): no computador os Favoritos cabem na tela (4 colunas, quadrado limitado pela altura), sem depender de rolagem */@media (min-width:900px){#hud[data-tab="dashboard"] #matrix .grid{grid-template-columns:repeat(4,min(104px,calc((100dvh - 250px) / 8)))!important;justify-content:center!important}#hud[data-tab="dashboard"]>.stage{scrollbar-width:thin;scrollbar-color:rgba(201,138,75,.45) transparent}}</style><style id="ledaVisual">
-/* Leda (12/11/2026, revisão 3): arte oficial em fundo marrom; barra, microfone e frase em cobre metálico (como o anel do pescoço); aba Receitas; sem cotações */
-:root{--leda:#c98a4b;--ledaRGB:201,138,75;--cobre:linear-gradient(135deg,#f6d2a4 0%,#d39a5f 28%,#a8692f 52%,#e2b07a 74%,#8c5527 100%);--fundo:#291b16;--ink950:#291b16;--ink900:#34231c;--ink800:#3d2a22;--ink700:#4a3328;--linha:#563c2f;--mist:#bfa38b;--texto:#f3e8dc;--accent:#c98a4b;--accent-rgb:201,138,75}
-html,body,#hud{overscroll-behavior:none;background:var(--fundo)!important}
-
-/* o rosto: nada do Felyx aparece (retrato, vídeo, canvas, anéis) */
-html body #hud[data-tab] .face img.retrato,html body #hud.com-rosto[data-tab] .face img.retrato,html body #hud[data-tab] .face video,html body #hud[data-tab] .face canvas,#hud #rings{display:none!important}
-#hud .face{background:var(--fundo)!important;overflow:hidden!important;position:relative}
-#hud .face .ledaBusto,#hud .face .ledaRosto{display:none;-webkit-user-select:none;user-select:none;pointer-events:none}
-/* ABA LEDA: busto grande no preto, rosto bem definido */
-html body #hud[data-tab="home"] .face{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:var(--fundo)!important;z-index:0!important}
-/* em pé: a Leda ocupa a largura toda (cabelo inteiro, sem corte), começa logo abaixo da área segura e o corpo desce por trás do microfone e das abas */
-html body #hud[data-tab="home"] .face .ledaBusto{display:block!important;position:absolute!important;left:0!important;right:auto!important;top:max(env(safe-area-inset-top,0px),calc(100dvh - var(--tabsH,64px) - 132px - 100vw * 1.2487))!important;bottom:auto!important;
-  width:100vw!important;height:auto!important;max-width:none!important;max-height:none!important;transform:none;transform-origin:50% 30%;
-  animation:ledaRespira 5.5s ease-in-out infinite}
-html body #hud[data-tab="home"][data-state="speaking"] .face .ledaBusto{animation:ledaFala .9s ease-in-out infinite}
-html body #hud[data-tab="home"][data-state="thinking"] .face .ledaBusto{animation:ledaPensa 1.6s ease-in-out infinite}
-html body #hud[data-tab="home"] .face::after{display:none;content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,rgba(var(--ledaRGB),.0) 10%,rgba(var(--ledaRGB),.65) 50%,rgba(var(--ledaRGB),0) 90%,transparent);opacity:.35;transition:opacity .2s}
-html body #hud[data-tab="home"][data-state="listening"] .face::after{opacity:.8}
-html body #hud[data-tab="home"][data-state="speaking"] .face::after{opacity:1;animation:ledaLinha .9s ease-in-out infinite}
-/* DASHBOARD (e qualquer outro lugar do rosto): o círculo é a cabeça dela, preenchendo tudo, sem deslocar */
-html body #hud:not([data-tab="home"]) .face{border-radius:50%!important}
-html body #hud:not([data-tab="home"]) .face .ledaRosto{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  transform:none!important;left:0!important;top:0!important;object-fit:cover;object-position:50% 45%;border-radius:50%}
-html body #hud:not([data-tab="home"]) .orbWrap{box-shadow:0 0 0 2px rgba(var(--ledaRGB),.55),0 0 26px rgba(var(--ledaRGB),.18)!important;border-radius:50%;background:var(--fundo)!important}
-html body #hud:not([data-tab="home"])[data-state="listening"] .orbWrap{box-shadow:0 0 0 3px rgba(var(--ledaRGB),.9),0 0 34px rgba(var(--ledaRGB),.3)!important}
-html body #hud:not([data-tab="home"])[data-state="speaking"] .orbWrap{animation:ledaAnel .9s ease-in-out infinite}
-@keyframes ledaRespira{0%,100%{scale:1}50%{scale:1.012}}
-@keyframes ledaFala{0%,100%{scale:1.004}50%{scale:1.022}}
-@keyframes ledaPensa{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
-@keyframes ledaLinha{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes ledaAnel{0%,100%{box-shadow:0 0 0 3px rgba(var(--ledaRGB),.6),0 0 20px rgba(var(--ledaRGB),.15)}50%{box-shadow:0 0 0 4px rgba(var(--ledaRGB),1),0 0 40px rgba(var(--ledaRGB),.35)}}
-@media (prefers-reduced-motion:reduce){#hud .face .ledaBusto,#hud .orbWrap{animation:none!important}}
-/* deitado: o busto cabe inteiro na altura, centralizado */
-@media (orientation:landscape){html body #hud[data-tab="home"] .face .ledaBusto{top:0!important;left:50%!important;width:auto!important;height:calc(100dvh - var(--tabsH,42px))!important;transform:translateX(-50%)}}
-/* BARRA DE ABAS na paleta da VINCI */
-#hud .appTabs,#hud[data-tab="home"] .appTabs{background:var(--ink950)!important;border-top:1px solid var(--linha)!important}
-#hud .appTabs button{color:var(--mist)!important;font-family:"Barlow Semi Condensed","Barlow",var(--mono,inherit);letter-spacing:.14em}
-#hud .appTabs button[aria-selected="true"]{color:var(--leda)!important;background:rgba(var(--ledaRGB),.08)!important;box-shadow:inset 0 2px 0 var(--leda)}
-#hud .mic{border-color:rgba(var(--ledaRGB),.6)!important}
-#hud .mic[data-on="1"]{background:var(--leda)!important;color:var(--ink950)!important}
-/* ABA RECEITAS */
-#receitas{display:none}
-#hud[data-tab="receitas"]>.top,#hud[data-tab="receitas"]>.stage,#hud[data-tab="receitas"]>.bottom,#hud[data-tab="receitas"]>.moreView{display:none!important}
-#hud[data-tab="receitas"] #receitas{display:block;position:fixed;left:0;right:0;top:0;bottom:var(--tabsH,64px);overflow:auto;-webkit-overflow-scrolling:touch;
-  background:var(--ink950);color:var(--texto);padding:calc(max(env(safe-area-inset-top),12px) + 10px) 14px calc(var(--micZ,86px) + 64px);z-index:3}
-#receitas .rcTopo{max-width:760px;margin:0 auto 14px}
-#receitas .rcK{font-family:"IBM Plex Mono",var(--mono,monospace);font-size:.66rem;letter-spacing:.2em;color:var(--mist);text-transform:uppercase}
-#receitas .rcK i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--leda);margin-right:8px;vertical-align:middle}
-#receitas h2{margin:.35em 0 .2em;font:600 1.5rem "Barlow Semi Condensed","Barlow",sans-serif;letter-spacing:.02em}
-#receitas .rcFrase{margin:0;color:var(--mist);font-size:.95rem;line-height:1.4}
-#receitas .rcForca{max-width:760px;margin:0 auto 16px;padding:14px 16px;border-radius:14px;border:1px solid rgba(var(--ledaRGB),.45);background:linear-gradient(180deg,rgba(var(--ledaRGB),.08),rgba(var(--ledaRGB),.02));font-size:1rem;line-height:1.45}
-#receitas .rcForca b{color:var(--leda);font-weight:600}
-#receitas .rcFiltro{max-width:760px;margin:0 auto 12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-#receitas .rcFiltro button{flex:none;border:1px solid var(--linha);background:var(--ink900);color:var(--mist);border-radius:999px;padding:8px 14px;font:inherit;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
-#receitas .rcFiltro button[aria-pressed="true"]{color:var(--ink950);background:var(--leda);border-color:var(--leda)}
-#receitas .rcLista{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-#receitas .rcCard{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;border:1px solid var(--linha);background:var(--ink900)}
-#receitas .rcCard small{font-family:"IBM Plex Mono",var(--mono,monospace);font-size:.6rem;letter-spacing:.16em;color:var(--mist);text-transform:uppercase}
-#receitas .rcCard h3{margin:0;font:600 1.08rem "Barlow Semi Condensed","Barlow",sans-serif}
-#receitas .rcCard p{margin:0;color:#c9d3da;font-size:.88rem;line-height:1.4}
-#receitas .rcCard button{margin-top:auto;align-self:flex-start;border:1px solid rgba(var(--ledaRGB),.6);background:transparent;color:var(--leda);border-radius:10px;padding:8px 12px;font:inherit;font-size:.78rem;letter-spacing:.06em}
-#receitas .rcCard button:active{background:var(--leda);color:var(--ink950)}
-@media (orientation:landscape) and (max-height:600px){#hud[data-tab="receitas"] #receitas{right:calc(max(16px,env(safe-area-inset-right)) + 70px)}}
-/* 4 abas numa linha só (Leda, Dashboard, Receitas, Salas) */
-html body #hud .appTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:auto}
-html body #hud:not([data-tab="home"]) .orbWrap .face{width:100%!important;height:100%!important;max-width:none!important}
-
-/* cobre metálico: barra, microfone e frase */
-#hud .appTabs,#hud[data-tab="home"] .appTabs{background:linear-gradient(180deg,#3a271f,#2a1b15)!important;border-top:1px solid transparent!important;border-image:var(--cobre) 1!important}
-#hud .appTabs button[aria-selected="true"]{background:rgba(201,138,75,.12)!important;box-shadow:inset 0 2px 0 #d39a5f!important}
-html body #hud[data-tab="home"]>.mic[data-on="0"]::after{color:transparent!important;background-image:var(--cobre);-webkit-background-clip:text;background-clip:text}
-#hud .appTabs button[aria-selected="true"]{color:#e8b77f!important;text-shadow:0 0 10px rgba(211,154,95,.35)}
-#hud .appTabs button{color:#a88d77!important}
-html body #hud[data-tab="home"]>.mic[data-on="0"]::after{text-shadow:none!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(211,154,95,.35));font-size:1.08rem}
-#hud>.mic,#hud .mic{background:var(--cobre)!important;border:0!important;color:#2a1b15!important;box-shadow:0 0 0 2px rgba(246,210,164,.35),0 6px 18px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -2px 3px rgba(80,45,15,.5)!important}
-#hud>.mic svg,#hud .mic svg{fill:#2a1b15!important;color:#2a1b15!important}
-#hud .mic[data-on="1"]{background:var(--cobre)!important;filter:brightness(1.12) saturate(1.1);animation:ledaAnel 1.6s ease-in-out infinite}
-html body #hud[data-tab="home"] .face::after{background:var(--cobre)!important}
-html body #hud:not([data-tab="home"]) .orbWrap{aspect-ratio:1/1!important;height:auto!important}
-
-/* abas e microfone por cima da Leda, com degradê marrom */
-html body #hud[data-tab="home"] .appTabs{background:linear-gradient(180deg,rgba(41,27,22,.55),rgba(41,27,22,.92))!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);position:relative;z-index:5}
-html body #hud[data-tab="home"]::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabsH,64px) + 150px);background:linear-gradient(180deg,rgba(41,27,22,0),rgba(41,27,22,.75) 55%,rgba(41,27,22,.95));z-index:1;pointer-events:none}
-html body #hud[data-tab="home"]>.mic{z-index:6}
-
-/* Salas: espaço para o microfone (que agora aparece em todas as abas) */
-html body #hud[data-tab="rooms"]{padding-bottom:calc(var(--tabsH,64px) + 120px)!important}
-html body #hud[data-tab="rooms"] .stage{padding-bottom:110px}
-/* rev5 (12/11): faixa de status sem preto do Felyx */
-html body footer.bottom{background:linear-gradient(rgba(41,27,22,0),rgba(41,27,22,.94) 35%)!important}
-html body footer.bottom:has(#statusText:empty){background:transparent!important}
-/* rev5: Leda Gem com as abas embaixo, igual ao Full (microfone no mesmo lugar em todas as telas) */
-html[data-leda="gem"]{--tabsH:calc(60px + env(safe-area-inset-bottom,0px))}
-html[data-leda="gem"] body nav.appTabs,html[data-leda="gem"] body #hud[data-tab] nav.appTabs{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;z-index:40!important;border-bottom:0!important;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important}
-html[data-leda="gem"] body #hud{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(var(--tabsH) + 130px)!important}
-html[data-leda="gem"] body #hud[data-tab="home"]{padding-bottom:0!important}
-/* rev6 (12/11): em telas mais largas que altas (iPad, celular baixo) a Leda encolhe para caber inteira acima do microfone, centralizada */
-@media (orientation:portrait){html body #hud[data-tab="home"] .face .ledaBusto{--bw:min(100vw,calc((100dvh - var(--tabsH,64px) - 60px - env(safe-area-inset-top,0px)) / 1.2487));width:var(--bw)!important;left:50%!important;translate:-50% 0;top:max(env(safe-area-inset-top,0px),calc(100dvh - var(--tabsH,64px) - 132px - var(--bw) * 1.2487))!important}}
-
-
-/* 27/11/2026: layout do Felyx na paleta da Leda */
-:root{--bg:#291b16;--ink:#f3e8dc;--muted:#bfa38b;--line:rgba(201,138,75,.22);--grid:rgba(201,138,75,.05);--accent:#c98a4b;--accent-rgb:201,138,75;--accent-ink:#2a1b15}
-#hud .panel{background:linear-gradient(180deg,#34231c,#2c1d17)!important;border-color:rgba(201,138,75,.38)!important}
-#hud .panel .ph .k i,#hud .panel .dots i.on{background:var(--leda)!important}
-#receitaP .c4dBtn{background:var(--cobre)!important;color:#2a1b15!important}
+<script src="../vinci/noticias-fotos.js?v=20261125b" defer></script><script src="../vinci/dashboard-links.js?v=1" defer></script><script src="../vinci/senha-campos.js?v=4" defer></script><style id="favCabe">/* 25/11/2026 (Leandro): no computador os Favoritos cabem na tela (4 colunas, quadrado limitado pela altura), sem depender de rolagem */@media (min-width:900px){#hud[data-tab="dashboard"] #matrix .grid{grid-template-columns:repeat(4,min(104px,calc((100dvh - 250px) / 8)))!important;justify-content:center!important}#hud[data-tab="dashboard"]>.stage{scrollbar-width:thin;scrollbar-color:rgba(214,255,26,.45) transparent}}</style><style id="google-house-binding">
+html:not([data-google-house="verified"]) #grid,
+html:not([data-google-house="verified"]) #editBtn,
+html:not([data-google-house="verified"]) #atualizarBtn,
+html:not([data-google-house="verified"]) #roomBar,
+html:not([data-google-house="verified"]) #pavBar,
+html:not([data-google-house="verified"]) #catBar,
+html:not([data-google-house="verified"]) #dicaOrdem,
+html:not([data-google-house="verified"]) #editor,
+html:not([data-google-house="verified"]) #roomEditor,
+html:not([data-google-house="verified"]) #remote,
+html:not([data-google-house="verified"]) #coPicker,
+html:not([data-google-house="verified"]) .co-entry{display:none!important}
+#ghome [hidden],#matrix .ph [hidden]{display:none!important}
+#googleHouseNotice{color:var(--muted,#aaa);font-size:13px;line-height:1.5;margin:12px 0}
+#ghome{flex-wrap:wrap}#ghomeBtn{text-transform:none}
+#matrix .addTile,#matrix [data-add],#matrix .edTipoLinha,#edReset{display:none!important}
 </style>
-<script>
-// Leda (12/11/2026, revisão 2): frases de vó e de mãe, cumprimento "jovem", aba Receitas e boas práticas do lar.
-// Gerado por gerar_html.py; não editar a página, editar este arquivo.
-const FRASES_LEDA = {
-  // abertura do dia (sempre uma destas antes das notícias)
-  manha: [
-    'Saco vazio não para em pé: tomou café direitinho?',
-    'Deus ajuda quem cedo madruga, e você já está de pé. Que orgulho!',
-    'Arruma a cama primeiro, que o dia todo fica mais arrumado.',
-    'Bebe um copo d\'água antes de qualquer coisa, que faz bem pra pele e pro juízo.',
-    'O dia começa no capricho: café quentinho e cabeça no lugar.',
-    'Quem sai bem alimentado resolve tudo melhor. Comeu uma frutinha?',
-    'Hoje é dia de fazer bonito, viu? Eu acredito em você.',
-    'Manhã boa é manhã sem pressa. Respira fundo e vamos com calma.'
-  ],
-  tarde: [
-    'Já almoçou? Não vale beliscar de pé na cozinha, hein!',
-    'Uma pausinha pra um cafezinho faz milagre na tarde.',
-    'Devagar se vai ao longe. Metade do dia já foi, e foi bem.',
-    'Bebe uma água, que a tarde no Rio não perdoa.',
-    'Quem planta com carinho colhe com fartura. Segue firme.',
-    'Uma fruta agora vale mais que um doce mais tarde.'
-  ],
-  noite: [
-    'Janta leve que o sono vem bonito.',
-    'Já trancou a porta e conferiu o gás? Vó pergunta porque se importa.',
-    'Desliga essa tela um pouquinho antes de dormir, que o descanso agradece.',
-    'Amanhã é outro dia, e o travesseiro é o melhor conselheiro.',
-    'Deixa a roupa de amanhã separada, que a manhã fica mais tranquila.',
-    'Noite boa é noite de casa em paz. Descansa, jovem.'
-  ],
-  // clima
-  frio: [
-    'Tá friozinho, hein? Não vai esquecer de levar o casaco!',
-    'Põe uma meia nesse pé, que o frio entra pelo chão.',
-    'Com esse tempo, um chazinho quente cai que é uma beleza.',
-    'Agasalha o pescoço, que é por ali que a gripe chega.'
-  ],
-  calor: [
-    'Que calorão! Bebe bastante água e anda na sombra.',
-    'Com esse sol, protetor solar até pra ir na padaria, viu?',
-    'Calor assim pede roupa leve e janela aberta na hora certa.',
-    'Liga o ar só onde tiver gente, que a conta de luz agradece.'
-  ],
-  chuva: [
-    'Olha, tem chance de chover, hein? Se for sair, leva o guarda-chuva.',
-    'Tem roupa no varal? Melhor recolher antes da chuva.',
-    'Com chuva, sai um pouquinho mais cedo, que o trânsito fica uma lástima.',
-    'Fecha as janelas antes de sair, que a chuva não pede licença.'
-  ],
-  // fecho (depois das notícias)
-  fecho: [
-    'Quem tem calma resolve tudo, e você tem.',
-    'Lugar de mulher é onde ela quiser: na cabine do avião, na presidência ou na cozinha, se for a vontade dela.',
-    'Não deixa ninguém dizer que você não pode. Pode, e pode muito.',
-    'Gentileza gera gentileza. Começa por você, que o resto acompanha.',
-    'Faz o seu melhor, que o resto se ajeita.',
-    'Cuidar de si também é cuidar da casa.',
-    'Coragem não é não ter medo: é ir mesmo assim.',
-    'Toda grande mulher começou acreditando que dava conta. E dá.',
-    'Tem tempo pra tudo, menos pra se diminuir.',
-    'Sorriso no rosto abre mais portas que chave.',
-    'Pequenos cuidados fazem uma casa feliz.',
-    'Sonho grande cabe em qualquer casa, é só arrumar um cantinho pra ele.'
-  ],
-  // conselhos gerais de mãe e de vó (o cérebro usa conforme a conversa)
-  conselhos: [
-    'Liga pra sua mãe, que ela adora ouvir a sua voz.',
-    'Antes de sair, confere: chave, celular, carteira e documento.',
-    'Não deixa pra amanhã o que dá pra fazer agora.',
-    'Mais vale um gosto do que seis vinténs.',
-    'Quem guarda tem: separa um pouquinho todo mês.',
-    'Panela no fogo não se abandona.',
-    'A pressa é inimiga da perfeição.',
-    'Água mole em pedra dura tanto bate até que fura.',
-    'Leva um casaquinho, que o ar-condicionado do escritório é traiçoeiro.',
-    'Come devagar, que a comida não vai fugir do prato.',
-    'Desliga o que não estiver usando; luz acesa em quarto vazio é dinheiro indo embora.',
-    'Um dia de cada vez, e tudo dá certo.',
-    'Não vai sair de cabelo molhado nesse vento!',
-    'Quem avisa amigo é.',
-    'Casa limpa, cabeça leve.',
-    'Leva um lanchinho na bolsa, que fome deixa a gente de mau humor.',
-    'Respeito se dá e se recebe; em casa começa tudo.',
-    'Estuda sempre, que conhecimento ninguém tira de você.',
-    'Se a mulher quiser pilotar avião, que pilote; se quiser fazer bolo, que faça. E se quiser os dois, melhor ainda!',
-    'Ser gentil não é ser fraco: é ser forte com educação.',
-    'Toma sol de manhãzinha, que a vitamina D agradece.',
-    'Abre a janela e deixa a casa respirar.'
-  ]
-};
-function _sorteia(lista){ return lista[Math.floor(Math.random() * lista.length)]; }
-function _fraseDoMomento(){ const h = new Date().getHours(); return _sorteia(h >= 5 && h < 12 ? FRASES_LEDA.manha : (h >= 12 && h < 18 ? FRASES_LEDA.tarde : FRASES_LEDA.noite)); }
-function _fraseDoClima(c){
-  if(!c) return '';
-  if(typeof c.chuva === 'number' && c.chuva >= 40) return _sorteia(FRASES_LEDA.chuva);
-  const t = typeof c.sensacao === 'number' ? c.sensacao : c.temperatura;
-  if(typeof t === 'number' && t <= 20) return _sorteia(FRASES_LEDA.frio);
-  if(typeof t === 'number' && t >= 30) return _sorteia(FRASES_LEDA.calor);
-  return '';
-}
-function _manchete(){
-  try{
-    const lista = [].concat((typeof newsPol !== 'undefined' && newsPol.items) || [], (typeof newsTec !== 'undefined' && newsTec.items) || []);
-    const n = lista.find((x)=> x && x.title && !/d[óo]lar|bitcoin|bolsa|ibovespa|cota[çc][ãa]o|a[çc][õo]es|cripto/i.test(x.title));
-    return n ? String(n.title).replace(/\s+/g, ' ').trim().replace(/[.!?]*$/, '.') : '';
-  }catch(e){ return ''; }
-}
-// dados do cumprimento da Leda: só o clima (nada de dólar)
-async function dadosDoCumprimentoLeda(){ const clima = await climaAgora().catch(()=> null); return { clima }; }
-// frase de vó, o tempo, uma manchete, outra frase e a pergunta de sempre ("jovem", nunca "chefe" nem nome)
-function textoDoCumprimentoLeda(d){
-  const c = d && d.clima, partes = [saudacaoAgora() + ', ' + ((window.VinciOnboarding && VinciOnboarding.apelido && VinciOnboarding.apelido()) || 'jovem') + '!', _fraseDoMomento()];
-  if(c && typeof c.temperatura === 'number') partes.push('Aqui no Rio estão ' + fmt(c.temperatura, 0) + ' graus' + (c.descricao ? ', ' + String(c.descricao).toLowerCase() : '') + '.');
-  const fc = _fraseDoClima(c); if(fc) partes.push(fc);
-  const m = _manchete(); if(m) partes.push('Nas notícias: ' + m);
-  partes.push(_sorteia(FRASES_LEDA.fecho));
-  partes.push('Como é que eu posso te ajudar aqui na sua casa?');
-  return partes.join(' ');
-}
-
-/* ---------- aba Receitas e boas práticas do lar ---------- */
-const RECEITAS_PADRAO = [
-  { tipo:'doce', nome:'Brigadeiro de panela', resumo:'Leite condensado, 1 colher de manteiga e 3 de chocolate em pó. Mexe sem parar até desgrudar do fundo.', pedido:'me ensina a fazer brigadeiro, passo a passo' },
-  { tipo:'doce', nome:'Bolo de caneca', resumo:'Um ovo, uma colher de açúcar, farinha, leite e chocolate. Três minutinhos no micro-ondas.', pedido:'me ensina um bolo de caneca com um ovo e uma colher de açúcar' },
-  { tipo:'doce', nome:'Bolo de cenoura com cobertura', resumo:'Liquidificador faz quase tudo; o segredo é a cobertura brilhante.', pedido:'me ensina o bolo de cenoura com cobertura de chocolate' },
-  { tipo:'doce', nome:'Pudim de leite', resumo:'Calda no ponto de caramelo e banho-maria sem pressa.', pedido:'me ensina a fazer pudim de leite condensado' },
-  { tipo:'salgado', nome:'Arroz soltinho', resumo:'Refoga o arroz no alho antes da água fervendo, e não mexe mais.', pedido:'me ensina a fazer arroz soltinho' },
-  { tipo:'salgado', nome:'Feijão temperado', resumo:'Panela de pressão, louro e um refogado caprichado no final.', pedido:'me ensina a fazer um feijão bem temperado' },
-  { tipo:'salgado', nome:'Escondidinho de carne seca', resumo:'Purê de aipim cremoso e queijo gratinado por cima.', pedido:'me ensina escondidinho de carne seca' },
-  { tipo:'salgado', nome:'Omelete de geladeira', resumo:'Dois ovos e o que tiver na geladeira; frigideira bem quente.', pedido:'me ensina uma omelete com o que eu tenho na geladeira' },
-  { tipo:'salgado', nome:'Sopa de legumes', resumo:'Para dia frio ou corpo cansado: tudo picadinho e paciência.', pedido:'me ensina uma sopa de legumes caseira' },
-  { tipo:'salgado', nome:'Pão de queijo', resumo:'Polvilho, queijo, ovo e leite; a massa não pode grudar na mão.', pedido:'me ensina a fazer pão de queijo mineiro' },
-  { tipo:'lar', nome:'Mancha de gordura na roupa', resumo:'Detergente de louça na hora, sem esfregar com água quente.', pedido:'como eu tiro mancha de gordura da roupa?' },
-  { tipo:'lar', nome:'Geladeira sem cheiro', resumo:'Um potinho de bicarbonato ou de pó de café no fundo.', pedido:'como eu tiro o cheiro ruim da geladeira?' },
-  { tipo:'lar', nome:'Conta de luz mais leve', resumo:'Ar a 23 graus, porta fechada e nada ligado em cômodo vazio.', pedido:'me dá dicas para economizar na conta de luz aqui em casa' },
-  { tipo:'lar', nome:'Plantas felizes', resumo:'Água pela manhã, dedo na terra antes de regar de novo.', pedido:'como eu cuido das minhas plantas de casa?' },
-  { tipo:'lar', nome:'Casa em ordem em 15 minutos', resumo:'Um cômodo por vez, do alto para baixo, e uma música animada.', pedido:'me ensina a arrumar a casa em 15 minutos' },
-  { tipo:'lar', nome:'Antes de viajar', resumo:'Gás fechado, tomadas desligadas, lixo fora e a Leda de olho na casa.', pedido:'o que eu preciso conferir em casa antes de viajar?' },
-  { tipo:'força', nome:'Mulher que voa', resumo:'Mulheres pilotam aviões, comandam países e fazem ciência. E fazem bolo também, se quiserem.', pedido:'me conta a história de uma mulher pioneira que inspire a gente' },
-  { tipo:'força', nome:'Um conselho para hoje', resumo:'Um conselho de vó para começar o dia com coragem.', pedido:'me dá um conselho de vó para hoje' }
-];
-// 14/11/2026: a Leda edita as Receitas por voz (criar, editar, renomear, apagar); a lista fica salva neste aparelho
-let RECEITAS_LEDA = (()=>{ try{ const x = JSON.parse(localStorage.getItem('leda_receitas') || 'null'); if(Array.isArray(x) && x.every(r=> r && r.nome)) return x; }catch(e){} return RECEITAS_PADRAO.map(r=>({ ...r })); })();
-const _escR = (t)=> String(t == null ? '' : t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.ledaReceitas = {
-  lista: ()=> RECEITAS_LEDA.map(r=>({ ...r })),
-  salvar(l){ RECEITAS_LEDA = l.map(r=>({ ...r })); try{ localStorage.setItem('leda_receitas', JSON.stringify(RECEITAS_LEDA)); }catch(e){} if(window.redesenharReceitas) window.redesenharReceitas(); },
-  padrao(){ RECEITAS_LEDA = RECEITAS_PADRAO.map(r=>({ ...r })); try{ localStorage.removeItem('leda_receitas'); }catch(e){} if(window.redesenharReceitas) window.redesenharReceitas(); }
-};
-const TIPOS_RECEITA = [['todas','Tudo'],['doce','Doces'],['salgado','Salgados'],['lar','Boas práticas do lar'],['força','Força e conselhos']];
-function _pedirParaLeda(texto){
-  const msg = 'Leda, ' + texto + '. Responda como uma vó que sabe tudo de cozinha e de casa: carinhosa, clara e direto ao ponto, em passos curtos.';
-  try{
-    if(typeof conv !== 'undefined' && conv && conv.ws && conv.ws.readyState === 1){
-      conv.ws.send(JSON.stringify({ clientContent: { turns: [{ role:'user', parts:[{ text: msg }] }], turnComplete: true } }));
-      return true;
-    }
-  }catch(e){}
-  return false;
-}
-// 24/11/2026 (ordem do Leandro): recados da Leda no tom da escola da vida, 62 opções, sem repetir até passar por todos.
-const RECADOS_ESCOLA = ["Isso aí eu aprendi na escola da vida: quem guarda, tem.", "Na escola da vida, a primeira lição é levantar cedo e arrumar a cama.", "A escola da vida não dá diploma, mas dá juízo.", "Aprendi na escola da vida que panela vigiada não queima.", "Na escola da vida, quem ouve mais erra menos.", "A escola da vida me ensinou: não se gasta o que ainda não se ganhou.", "Isso eu aprendi na escola da vida: casa arrumada, cabeça arrumada.", "Na escola da vida, paciência vale mais que pressa.", "A escola da vida ensina devagar, mas ensina pra sempre.", "Aprendi na escola da vida que um obrigado abre mais portas que chave.", "Na escola da vida, quem semeia gentileza colhe amigo.", "A escola da vida me mostrou que tropeço não é queda.", "Isso aí é matéria da escola da vida: palavra dada é palavra cumprida.", "Na escola da vida, o recreio é a família reunida na mesa.", "A escola da vida ensina que pouco com Deus é muito.", "Aprendi na escola da vida: quem tem pressa come cru.", "Na escola da vida não tem cola, jovem: cada um faz a sua prova.", "A escola da vida me ensinou a fazer render o arroz e o salário.", "Isso eu aprendi na escola da vida: depois da tempestade vem a bonança.", "Na escola da vida, a lição mais difícil é pedir desculpas. E a mais bonita também.", "A escola da vida ensina que o tempo cura quase tudo. O resto, a gente aprende a carregar.", "Aprendi na escola da vida que água mole em pedra dura tanto bate até que fura.", "Na escola da vida, quem não arrisca não petisca.", "A escola da vida me ensinou a não deixar a louça pra amanhã.", "Isso aí é lição da escola da vida: cada coisa no seu lugar.", "Na escola da vida, a nota mais alta é dormir de consciência tranquila.", "A escola da vida mostra que amizade se rega como planta.", "Aprendi na escola da vida que é melhor prevenir do que remediar.", "Na escola da vida, o caderno é o coração: anota tudo.", "A escola da vida ensina que o mais forte é quem sabe recomeçar.", "Isso eu aprendi na escola da vida: devagar se vai ao longe.", "Na escola da vida, quem cuida do pouco ganha o muito.", "A escola da vida me ensinou que sorriso não custa nada e vale muito.", "Aprendi na escola da vida que mentira tem perna curta.", "Na escola da vida, a lição de casa é cuidar de quem a gente ama.", "A escola da vida ensina que não se chora pelo leite derramado: limpa e segue.", "Isso aí é da escola da vida: o combinado não sai caro.", "Na escola da vida, cada ruga é uma matéria aprendida.", "A escola da vida me mostrou que a gente aprende mais errando do que acertando.", "Aprendi na escola da vida que quem planta tâmaras planta pros netos.", "Na escola da vida, a professora mais exigente é a necessidade.", "A escola da vida ensina a dizer não sem perder a doçura.", "Isso eu aprendi na escola da vida: o barato às vezes sai caro.", "Na escola da vida, quem tem boca vai a Roma. Pergunta, jovem.", "A escola da vida me ensinou que casa cheia é casa feliz.", "Aprendi na escola da vida que não se mede ninguém pelo sapato.", "Na escola da vida, a matéria do dia é ter calma.", "A escola da vida ensina que o que é seu está guardado.", "Isso aí é lição da escola da vida: quem avisa amigo é.", "Na escola da vida, o melhor tempero é o carinho.", "A escola da vida me mostrou que coragem é ir com medo mesmo.", "Aprendi na escola da vida que roupa suja se lava em casa.", "Na escola da vida, a gente se forma todo dia e nunca termina o curso.", "A escola da vida ensina que a gratidão deixa o pão mais gostoso.", "Isso eu aprendi na escola da vida: não deixe pra amanhã o abraço de hoje.", "Na escola da vida, quem respeita é respeitado.", "A escola da vida me ensinou que pão de ontem vira rabanada. Nada se perde.", "Aprendi na escola da vida que uma andorinha só não faz verão. Junta a turma.", "Na escola da vida, a lição final é simples: ser bom compensa.", "A escola da vida ensina que, com jeito, tudo se ajeita.", "Isso aí eu aprendi na escola da vida: quem tem fé não anda só.", "Na escola da vida, o boletim é o jeito como a gente trata os outros."];
-function recadoEscola(){
-  let bag = []; try{ bag = JSON.parse(localStorage.getItem('leda.recados.bag') || '[]'); }catch(e){}
-  bag = (Array.isArray(bag) ? bag : []).filter(i => Number.isInteger(i) && i >= 0 && i < RECADOS_ESCOLA.length);
-  if(!bag.length){ bag = RECADOS_ESCOLA.map((_, i) => i); for(let i = bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
-  const i = bag.shift(); try{ localStorage.setItem('leda.recados.bag', JSON.stringify(bag)); }catch(e){}
-  const ap = (window.VinciOnboarding && VinciOnboarding.apelido) ? VinciOnboarding.apelido() : 'jovem';
-  return RECADOS_ESCOLA[i].replace(/\bjovem\b/g, ap || 'jovem');
-}
-function montarReceitas(){
-  const sec = document.getElementById('receitas'); if(!sec || sec.dataset.ok) return; sec.dataset.ok = '1';
-  const frase = recadoEscola();
-  sec.innerHTML = '<div class="rcTopo"><div class="rcK"><i></i>receitas · boas práticas do lar</div><h2>Da cozinha da Leda</h2><p class="rcFrase">Me dá um ovo e uma colher de açúcar que eu te ensino um bolo. Toque em "Ensina, Leda" e eu explico em voz alta.</p></div>'
-    + '<div class="rcForca"><b>Recado da Leda:</b> ' + frase + '</div>'
-    + '<div class="rcFiltro" data-noswipe>' + TIPOS_RECEITA.map(([k,n],i)=> '<button type="button" data-k="' + k + '" aria-pressed="' + (i===0) + '">' + n + '</button>').join('') + '</div>'
-    + '<div class="rcLista"></div>';
-  const lista = sec.querySelector('.rcLista');
-  const desenhar = (k)=>{
-    lista.innerHTML = RECEITAS_LEDA.filter((r)=> k === 'todas' || r.tipo === k).map((r)=> '<article class="rcCard"><small>' + ({doce:'doce',salgado:'salgado',lar:'boas práticas',força:'força'}[r.tipo] || 'receita') + '</small><h3>' + _escR(r.nome) + '</h3><p>' + _escR(r.resumo) + '</p><button type="button" data-p="' + _escR(r.pedido || ('me ensina ' + r.nome)) + '">Ensina, Leda</button></article>').join('');
-  };
-  desenhar('todas');
-  window.redesenharReceitas = ()=>{ const f = sec.querySelector('.rcFiltro button[aria-pressed="true"]'); desenhar(f ? f.dataset.k : 'todas'); };
-  sec.addEventListener('click', (e)=>{
-    const f = e.target.closest('.rcFiltro button');
-    if(f){ sec.querySelectorAll('.rcFiltro button').forEach((b)=> b.setAttribute('aria-pressed', String(b === f))); desenhar(f.dataset.k); return; }
-    const b = e.target.closest('.rcCard button'); if(!b) return;
-    if(!_pedirParaLeda(b.dataset.p)){
-      try{ const mic = document.querySelector('#hud > .mic, .mic'); if(mic) mic.click(); }catch(err){}
-      let tent = 0; const t = setInterval(()=>{ if(_pedirParaLeda(b.dataset.p) || ++tent > 40) clearInterval(t); }, 500);
-    }
-    b.textContent = 'A Leda está explicando…'; setTimeout(()=>{ b.textContent = 'Ensina, Leda'; }, 6000);
-  });
-}
-// quando as abas ficam em cima (Gem), a aba Receitas começa logo abaixo delas
-function encaixarReceitas(){
-  const sec = document.getElementById('receitas'), nav = document.querySelector('#hud .appTabs'); if(!sec || !nav) return;
-  const r = nav.getBoundingClientRect();
-  if(r.height && r.top < innerHeight / 2){ sec.style.top = Math.round(r.bottom) + 'px'; sec.style.paddingTop = '14px'; }
-  else { sec.style.top = ''; sec.style.paddingTop = ''; }
-  const face = document.querySelector('#hud .face'), hud = document.getElementById('hud');
-  if(face){ if(hud && hud.dataset.tab === 'home' && r.height && r.top < innerHeight / 2) face.style.setProperty('top', Math.round(r.bottom) + 'px', 'important'); else face.style.removeProperty('top'); }
-}
-document.addEventListener('DOMContentLoaded', ()=>{
-  montarReceitas(); encaixarReceitas();
-  document.querySelectorAll('[data-tab-target]').forEach((b)=> b.addEventListener('click', ()=> setTimeout(encaixarReceitas, 30)));
-  addEventListener('resize', ()=> setTimeout(encaixarReceitas, 60));
-});
-
-</script>
-<style id="iaCards">html body #hud[data-tab] .face img.retrato,html body #hud.com-rosto[data-tab] .face img.retrato{display:none!important}#hud:not([data-tab="dashboard"]) #receitaP,#hud:not([data-tab="dashboard"]) #noticiasP{display:none!important}</style>
+<script src="session-expiry.js?v=1"></script>
 </head>
 <body>
 <div class="unlock" id="unlock" hidden role="button" tabindex="0" aria-label="Toque para ler a sua íris">
-  <div class="box"><div class="eye"></div><div class="t1">toque para ler a sua íris</div><div class="t2">leda · vinci ai</div></div>
+  <div class="box"><div class="eye"></div><div class="t1">toque para ler a sua íris</div><div class="t2">felyx · vinci ai</div></div>
 </div>
 <div class="remote" id="remote" hidden role="dialog" aria-modal="true" aria-labelledby="rcTitulo"><div class="rc">
   <header><h3 id="rcTitulo">Controle</h3><button class="pb" type="button" id="rcEditar">editar botões</button><button class="x" type="button" id="rcFechar" aria-label="Fechar">✕</button></header>
@@ -904,7 +605,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 </div></div>
 <div class="hud" id="hud" data-state="idle" data-tab="home">
   <header class="top">
-    <div class="meta left"><span class="dot" id="dotHouse"></span><span id="houseLabel">leda · vinci ai</span></div>
+    <div class="meta left"><span class="dot" id="dotHouse"></span><span id="houseLabel">felyx · vinci ai</span></div>
     <div class="state"><div class="stateLabel" id="stateLabel">aguardando</div><div class="ticks" id="ticks" aria-hidden="true"></div></div>
     <div class="meta right"><span id="dateLabel"></span><span id="clock">--:--</span></div>
   </header>
@@ -920,9 +621,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
         <div class="ph"><span class="k"><i></i>clima · rio de janeiro</span><span class="pr" id="climaWhen">carregando</span></div>
         <div class="climaBox"><b id="climaT">—</b><div><span id="climaD">—</span><small id="climaX"></small></div></div>
       </section>
-      <section class="panel specialty" id="receitaP" aria-label="Receitas">
-        <div class="ph"><span class="k"><i></i>receitas</span><span class="pr" id="receitaDia">da cozinha da leda</span></div>
-        <a class="c4dBtn" href="#" id="receitaAbrir">Abrir as receitas da Leda</a>
+      <section class="panel casa4d" id="casa4dP" aria-label="Casa 4D">
+        <div class="ph"><span class="k"><i></i>casa 4d</span><span class="pr">veja sua casa em 4D</span></div>
+        <a class="c4dBtn" href="casa4d/">Abrir minha Casa 4D</a>
       </section>
       <section class="panel news" id="newsPol" aria-label="Notícias de política">
         <div class="ph"><span class="k"><i></i>política</span><span class="pr">brasil · mundo</span></div>
@@ -932,11 +633,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
     </aside>
 
     <section class="center">
-      <section class="orbWrap" aria-label="Leda">
+      <section class="orbWrap" aria-label="Felyx">
         <canvas id="rings" aria-hidden="true"></canvas>
-        <div class="face"><img class="ledaBusto" src="leda-busto.jpg?v=20261127" decoding="sync" alt="Leda" draggable="false"><img class="ledaRosto" src="leda-rosto.jpg?v=20261127" alt="" draggable="false">
-          <img class="retrato" src="leda-rosto.jpg" alt="" aria-hidden="true"><canvas id="cv" width="1000" height="1000" aria-hidden="true"></canvas>
-          <video id="avatarVideo" autoplay playsinline muted aria-hidden="true"></video>
+        <div class="face">
+          <img class="retrato" src="felyx-avatar-ombros-20261127.png" data-avatar-approved="20261127" alt="" aria-hidden="true"><canvas id="cv" width="1000" height="1000" aria-hidden="true"></canvas>
+          <video id="avatarVideo" autoplay playsinline webkit-playsinline disablepictureinpicture muted aria-hidden="true"></video>
           <audio id="avatarAudio" autoplay></audio>
           <div class="scan" id="scan" data-on="0" aria-hidden="true"><div class="line"></div><div class="ret l"></div><div class="ret r"></div></div>
         </div>
@@ -947,8 +648,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
     <aside class="col right">
       <section class="panel matrix" id="matrix" aria-label="Comandos da casa">
-        <div class="ph"><span class="k"><i></i><b class="lbDash">favoritos</b><b class="lbSala">ambientes</b></span><button class="pb" id="editBtn" type="button" data-on="0">editar</button></div>
-        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><span id="ghomeTxt">Conecte sua casa VINCI</span><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn">conectar</button></div><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
+        <div class="ph"><span class="k"><i></i><b class="lbDash">favoritos</b><b class="lbSala">ambientes</b></span><button class="pb" id="editBtn" type="button" data-on="0">edit</button></div>
+        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação Google…</p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
         <div class="editor" id="editor" hidden>
           <div class="edTipoLinha"><label>tipo<select id="edTipo"><option value="cena">cena</option><option value="aparelho">aparelho</option><option value="controle">controle remoto</option><option value="frase">frase livre</option></select></label><label>qual<select id="edAlvo"></select></label><button class="pb" id="edAtualizar" type="button">atualizar lista</button></div>
           <label>nome no botão<input id="edName" maxlength="22" autocomplete="off"></label>
@@ -973,29 +674,28 @@ document.addEventListener('DOMContentLoaded', ()=>{
   <footer class="bottom">
     <div class="status" id="statusText" role="status" aria-live="polite"></div>
   </footer>
-    <button class="mic" id="talk" data-on="0" data-rotulo="Fale com a Leda" aria-label="Falar" title="Falar">
+    <button class="mic" id="talk" data-on="0" data-rotulo="Fale com o Felyx" aria-label="Falar" title="Falar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a1 1 0 1 1 2 0 8 8 0 0 1-7 7.93V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.07A8 8 0 0 1 4 11a1 1 0 1 1 2 0 6 6 0 0 0 12 0z"/></svg>
     </button>
   <div id="addSheet" hidden role="dialog" aria-modal="true" aria-label="Adicionar"><div class="box"><h3 id="addTitulo">Adicionar aos favoritos</h3><p style="margin:-6px 0 0;opacity:.65;font-size:.85rem">O que você quer adicionar?</p><div class="tabs" role="tablist"><button type="button" data-k="cena" aria-selected="true">Cenas</button><button type="button" data-k="aparelho" aria-selected="false">Dispositivos</button><button type="button" data-k="controle" aria-selected="false">Controle remoto</button></div><input type="search" id="addBusca" placeholder="Buscar" aria-label="Buscar"><div class="lista" id="addLista" role="listbox"></div><div class="rod"><button type="button" id="addAtualizar">Atualizar dispositivos e cenas</button><button type="button" id="addFechar">Fechar</button></div></div></div>
-  <section id="receitas" aria-label="Receitas e boas práticas do lar"></section>
-  <nav class="appTabs" role="tablist" aria-label="Navegação principal"><button type="button" role="tab" data-tab-target="home" aria-selected="true">Leda</button><button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Dashboard</button><button type="button" role="tab" data-tab-target="receitas" aria-selected="false">Receitas</button><button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Ambientes</button></nav>
+  <nav class="appTabs" role="tablist" aria-label="Navegação principal"><button type="button" role="tab" data-tab-target="home" aria-selected="true">Felyx</button><button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Dashboard</button><button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Ambientes</button></nav>
 </div>
 
 <script>
 // Félix GEN dentro do app (iPhone, iPad, Mac, Android): o login é o do app; a sessão chega pelo localStorage (mesmo endereço).
 // Sessão inválida = volta para o login do app. O app nativo espera o aviso "pronto".
 (function(){
-  try{ const s = JSON.parse(localStorage.getItem('leda.sessao') || 'null'); if(s && s.token) localStorage.setItem('leda_sessao', s.token); }catch(e){}
+  try{ const s = JSON.parse(localStorage.getItem('felyx.sessao') || 'null'); if(s && s.token) localStorage.setItem('felyx_sessao', s.token); }catch(e){}
   const aviso = (tipo) => { try{ window.webkit.messageHandlers.felyx.postMessage({ tipo }); }catch(e){} try{ window.FelyxAndroid.evento(JSON.stringify({ tipo })); }catch(e){} };
-  window.felyxVoltarAoLogin = function(){ try{ localStorage.removeItem('leda.sessao'); localStorage.removeItem('leda_sessao'); }catch(e){} aviso('logout'); location.replace('./' + location.search); };
+  window.felyxVoltarAoLogin = function(){ try{ localStorage.removeItem('felyx.sessao'); localStorage.removeItem('felyx_sessao'); }catch(e){} aviso('logout'); location.replace('./' + location.search); };
   addEventListener('DOMContentLoaded', () => aviso('pronto'));
 })();
 </script>
-<script src="base/cumprimento.js?v=20261127leda"></script>
-<script src="base/iris-sons.js?v=20261127leda"></script>
-<script src="base/iris.js?v=20261127leda"></script>
-<script src="base/esqueci-senha.js?v=20261127leda"></script>
-<script src="base/onboarding-ui.js?v=onboarding-google-1"></script><script src="base/liveavatar-contract.js?v=20261127leda"></script><script src="base/house-display-adapter.js?v=20261127leda"></script><script src="duo-house-v2.js?v=20261128-edit1"></script><script src="base/onboarding-contexto.js?v=20261127leda"></script><script src="base/contexto-adapter.js?v=20261127leda"></script>
+<script src="cumprimento.js"></script>
+<script src="iris-sons.js"></script>
+<script src="iris.js"></script>
+<script src="esqueci-senha.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=onboarding-google-1"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=erros-google-20261204"></script><script src="duo-google-house.js?v=erros-google-20261204"></script><script src="google-house-ui.js?v=erros-google-20261204"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script src="../vinci/comando-direto.js?v=20261202a"></script>
 <script>
 /* =====================================================================
@@ -1014,7 +714,7 @@ const ticksEl = document.getElementById('ticks'), bootEl = document.getElementBy
 const deckEl = document.getElementById('deck'), talkBtn = document.getElementById('talk');
 const dotHouse = document.getElementById('dotHouse');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ACCENT = '201,138,75';
+const ACCENT = '214,255,26';
 const STATE_TXT = { idle:'aguardando', boot:'iniciando', listening:'ouvindo', thinking:'pensando', speaking:'falando', error:'falha' };
 
 /* ---------- relógio ---------- */
@@ -1252,10 +952,10 @@ function clearCards(){ [...deckEl.children].forEach(c=>{ c.dataset.in='0'; setTi
 const WMO = {0:'céu limpo',1:'quase limpo',2:'parcialmente nublado',3:'nublado',45:'nevoeiro',48:'nevoeiro',51:'garoa',53:'garoa',55:'garoa',61:'chuva fraca',63:'chuva',65:'chuva forte',80:'pancadas',81:'pancadas',82:'pancadas fortes',95:'trovoadas'};
 
 /* ===================== n8n (ponte) ===================== */
-const N8N = 'https://ia.uservinci.com/api';   // 25/11: Felyx Full no n8n do Mac (senhas e ponte da casa ficam lá)
-const TOKEN_URL = N8N + '/leda/token';
+const N8N = 'https://ia.uservinci.com/api/felyx-pre-vps';   // 25/11: Felyx Full no n8n do Mac (senhas e ponte da casa ficam lá)
+const TOKEN_URL = N8N + '/felix/token';
 // Felyx GEN: a tela do FULL com o cérebro só no Gemini, sem o Claude. O n8n (felix/gemini-apoio) só entrega dados.
-const APOIO_URL = N8N + '/leda/gemini-apoio';
+const APOIO_URL = N8N + '/felix/gemini-apoio';
 const MERCADO_URL = 'https://ia.uservinci.com/api/felix/mercado';   // 25/11 (Leandro): o feed da nuvem respondia 403; agora vem do Mac (mesmo do Leo)   // 25/11: cotações e notícias (só leitura) seguem no feed da nuvem
 const NOTICIAS_URL = 'https://ia.uservinci.com/api/felix/noticias';
 const SESSION_ID = 'hud-' + Math.random().toString(36).slice(2, 8);
@@ -1263,24 +963,35 @@ const SESSION_ID = 'hud-' + Math.random().toString(36).slice(2, 8);
 /* ===================== acesso (login) ===================== */
 const LOGIN_URL = 'https://ia.uservinci.com/api/felix/login';
 let SESSAO = '';
-try{ SESSAO = localStorage.getItem('leda_sessao') || ''; }catch(e){}
+try{ SESSAO = localStorage.getItem('felyx_sessao') || ''; }catch(e){}
 function salvarSessao(t,telefone){
-  if(t && telefone){try{localStorage.setItem('leda.sessao',JSON.stringify({token:t,telefone:String(telefone).replace(/\D/g,'')}));}catch(e){}}
+  if(t && telefone){try{localStorage.setItem('felyx.sessao',JSON.stringify({token:t,telefone:String(telefone).replace(/\D/g,'')}));}catch(e){}}
   SESSAO = t || '';
-  const houseLink = document.getElementById('googleOnboardingLink');
-  if (houseLink) houseLink.hidden = !SESSAO;
-  try{ if(t) localStorage.setItem('leda_sessao', t); else localStorage.removeItem('leda_sessao'); }catch(e){}
+  try{ if(t) localStorage.setItem('felyx_sessao', t); else {localStorage.removeItem('felyx_sessao');localStorage.removeItem('felyx.sessao');} }catch(e){}
+  // A successful login or expiry must reach the native session before a house recheck.
+  const nativeSession=t?{tipo:'login',token:t,nome:''}:{tipo:'logout'};
+  try{window.webkit?.messageHandlers?.felyx?.postMessage(nativeSession);}catch(e){}
+  try{window.FelyxAndroid?.evento(JSON.stringify(nativeSession));}catch(e){}
   if(syncMatrixOwner()){
-    casaGen = {aparelhos:[],cenas:[]}; window.felyxCOAllScenes = []; tiles = loadTiles(); tileOn = JSON.parse(localStorage.getItem(MATRIX_ON_KEY)||'{}'); salas = JSON.parse(localStorage.getItem('leda.salas.v1')||'null') || {renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}}; roomActive = localStorage.getItem('leda.room.active')||'';
+    casaGen = {aparelhos:[],cenas:[]}; window.felyxCOAllScenes = []; tiles = loadTiles(); tileOn = JSON.parse(localStorage.getItem(MATRIX_ON_KEY)||'{}'); salas = JSON.parse(localStorage.getItem('felyx.salas.v1')||'null') || {renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}}; roomActive = localStorage.getItem('felyx.room.active')||'';
     renderMatrix();
   }
 }
 function comS(url){ return url + (url.indexOf('?') < 0 ? '?' : '&') + 's=' + encodeURIComponent(SESSAO); }
-try{ VinciOnboarding.iniciar({ ia:'leda', sessao: ()=>SESSAO, salas: ()=> (typeof listaSalas === 'function' ? listaSalas() : []) }); }catch(e){}   // onboarding Vinci (14/11/2026)
-function sessaoCaiu(resp, j){ if((resp && resp.status === 401) || (j && j.relogar)){ salvarSessao(''); try{ if(conv) stop(); }catch(e){} mostrarLogin('A sessão expirou. Entre de novo.'); return true; } return false; }
+try{ VinciOnboarding.iniciar({ ia:'felyx', sessao: ()=>SESSAO, salas: ()=> (typeof listaSalas === 'function' ? listaSalas() : []) }); }catch(e){}   // onboarding Vinci (14/11/2026)
+const confirmarExpiracao = felyxSessionGuard(()=>SESSAO, ()=>{
+  salvarSessao('');
+  try{ if(conv) stop(); }catch(e){}
+  mostrarLogin('A sessão expirou. Entre de novo.');
+});
+function sessaoCaiu(resp, j){
+  if(resp?.status !== 401 && !j?.relogar) return false;
+  void confirmarExpiracao(SESSAO);
+  return true;
+}
 (function montarLogin(){
   const st = document.createElement('style');
-  st.textContent = '#felyxLogin{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#06070a;font-family:inherit}#felyxLogin[data-on="1"]{display:flex}#felyxLogin .cx{width:min(88vw,340px);text-align:center}#felyxLogin h1{color:#e9eae6;font-size:22px;letter-spacing:.3em;margin:0 0 4px;font-weight:600}#felyxLogin p{color:#8a8d86;font-size:12px;margin:0 0 22px}#felyxLogin input{width:100%;box-sizing:border-box;background:#0f1116;border:1px solid #23262d;color:#e9eae6;border-radius:12px;padding:14px 16px;font-size:16px;margin:7px 0;outline:none}#felyxLogin input:focus{border-color:#c98a4b}#felyxLogin button{width:100%;margin-top:14px;background:#c98a4b;color:#000;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;cursor:pointer}#felyxLogin button:disabled{opacity:.5}#felyxLogin .er{color:#ff6a62;font-size:13px;min-height:18px;margin-top:12px}';
+  st.textContent = '#felyxLogin{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#06070a;font-family:inherit}#felyxLogin[data-on="1"]{display:flex}#felyxLogin .cx{width:min(88vw,340px);text-align:center}#felyxLogin h1{color:#e9eae6;font-size:22px;letter-spacing:.3em;margin:0 0 4px;font-weight:600}#felyxLogin p{color:#8a8d86;font-size:12px;margin:0 0 22px}#felyxLogin input{width:100%;box-sizing:border-box;background:#0f1116;border:1px solid #23262d;color:#e9eae6;border-radius:12px;padding:14px 16px;font-size:16px;margin:7px 0;outline:none}#felyxLogin input:focus{border-color:#d6ff1a}#felyxLogin button{width:100%;margin-top:14px;background:#d6ff1a;color:#000;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;cursor:pointer}#felyxLogin button:disabled{opacity:.5}#felyxLogin .er{color:#ff6a62;font-size:13px;min-height:18px;margin-top:12px}';
   document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'felyxLogin';
   el.innerHTML = '<div class="cx"><h1>FELYX</h1><p>GEN · vinci ai</p>'
@@ -1296,7 +1007,7 @@ function sessaoCaiu(resp, j){ if((resp && resp.status === 401) || (j && j.reloga
     entrar.disabled = true; erro.textContent = 'entrando…';
     try{
       // mesma senha do app Felyx (GEM, FULL e apps); a senha antiga da casa continua valendo como segunda tentativa
-      let r = await fetch(N8N + '/leda/app', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ acao:'entrar', telefone: tel, senha, aparelho:'App · Félix GEN' }) });
+      let r = await felyxHouseRequest({ acao:'entrar', telefone: tel, senha, aparelho:'App · Félix GEN' });
       let j = {}; try{ j = await r.json(); }catch(e){}
       if(!(r.ok && j.ok && j.token)){
         r = await fetch(LOGIN_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ telefone: tel, senha }) });
@@ -1412,7 +1123,7 @@ class NewsPanel {
     this.items = list; this.i = -1;
     this.slides.innerHTML = list.map((n, k)=>`
       <a class="slide" data-k="${k}" href="${esc(urlSegura(n.link))}" target="_blank" rel="noopener noreferrer" data-on="0" tabindex="-1">
-        ${n.image && urlSegura(n.image) !== '#' ? `<img alt="" src="${esc(urlSegura(n.image))}" referrerpolicy="no-referrer" loading="${k===0?'eager':'lazy'}" decoding="async" data-fonte="${esc((n.source||'').slice(0,2))}">` : `<div class="noimg">${esc((n.source||'nt').slice(0,2))}</div>`}
+        ${urlSegura(n.image) !== '#' ? `<img alt="" src="${esc(urlSegura(n.image))}" referrerpolicy="no-referrer" loading="${k===0?'eager':'lazy'}" decoding="async" data-fonte="${esc((n.source||'').slice(0,2))}">` : `<div class="noimg">${esc((n.source||'nt').slice(0,2))}</div>`}
         <div class="shade"></div>
         <div class="cap"><div class="src">${esc(n.source||'')}${n.cat ? ' · '+esc(n.cat) : ''}${n.date ? ' · '+esc(timeAgo(n.date)) : ''}</div><div class="tt">${esc(n.title)}</div></div>
       </a>`).join('') + '<div class="bar"></div><div class="tag" data-tag></div>';
@@ -1459,10 +1170,10 @@ async function buscarNoticias(){
 }
 
 /* ===================== matriz de comandos (4×8) ===================== */
-const MATRIX_KEY = 'leda.matrix.v2', MATRIX_ON_KEY = 'leda.matrix.on.v2';
-const MATRIX_OWNER_KEY = 'leda.matrix.owner.v1';
+const MATRIX_KEY = 'felyx.matrix.v2', MATRIX_ON_KEY = 'felyx.matrix.on.v2';
+const MATRIX_OWNER_KEY = 'felyx.matrix.owner.v1';
 function syncMatrixOwner(){
-  try{return VinciHouseV2.syncOwner(SESSAO,localStorage);}catch(e){return false;}
+  try{const changed=VinciHouseV2.syncOwner(SESSAO,localStorage);if(changed)window.VinciGoogleHouseAccountChanged?.();return changed;}catch(e){return false;}
 }
 syncMatrixOwner();
 const DEFAULT_TILES = [];
@@ -1484,9 +1195,9 @@ function loadTiles(){
 function saveTiles(){ try{tiles=VinciHouseV2.prepareSave(tiles);localStorage.setItem(MATRIX_KEY, JSON.stringify(tiles));}catch(e){} }
 let tileOn = (()=>{ try{ return JSON.parse(localStorage.getItem(MATRIX_ON_KEY)||'{}') || {}; }catch(e){ return {}; } })();
 function saveOn(){ try{ localStorage.setItem(MATRIX_ON_KEY, JSON.stringify(tileOn)); }catch(e){} }
-const SALAS_KEY='leda.salas.v1';let salas=(()=>{try{const j=JSON.parse(localStorage.getItem(SALAS_KEY)||'null');if(j)return{renomes:j.renomes||{},extras:j.extras||[],ocultas:j.ocultas||[],pavimentos:j.pavimentos||[],pavDe:j.pavDe||{}};}catch(e){}return{renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}};})();
+const SALAS_KEY='felyx.salas.v1';let salas=(()=>{try{const j=JSON.parse(localStorage.getItem(SALAS_KEY)||'null');if(j)return{renomes:j.renomes||{},extras:j.extras||[],ocultas:j.ocultas||[],pavimentos:j.pavimentos||[],pavDe:j.pavDe||{}};}catch(e){}return{renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}};})();
 function saveSalas(){try{localStorage.setItem(SALAS_KEY,JSON.stringify(salas))}catch(e){}}
-const roomStoreKey='leda.room.active';let roomConfig={comodos:[],ordemTela:[],fixos:{},semComodo:'Sem ambiente'},roomActive=localStorage.getItem(roomStoreKey)||'';
+const roomStoreKey='felyx.room.active';let roomConfig={comodos:[],ordemTela:[],fixos:{},semComodo:'Sem ambiente'},roomActive=localStorage.getItem(roomStoreKey)||'';
 const normRoom=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/_/g,' ').trim();
 function coTile(t){ return !!t && !t.ctl && (VinciCO.isCO(t.n)||VinciCO.isCO(String(t.f||'').replace(/^.*\bcena\s+/i,''))); }
 function isSceneTile(t){ return !!t && /\b(?:ativar|acionar)\s+(?:a\s+)?cena\b/i.test(String(t.f||'')); }
@@ -1502,8 +1213,8 @@ function fecharSala(){document.getElementById('roomEditor').hidden=true;salaEdit
 function renomearSala(velho,novo){VinciHouseV2.renameRoom(velho,novo);if(salas.extras.includes(velho))salas.extras=salas.extras.map(c=>c===velho?novo:c);else{let orig=Object.keys(salas.renomes).find(k=>salas.renomes[k]===velho)||velho;salas.renomes[orig]=novo;}tiles.forEach(t=>{if(t.s===velho)t.s=novo;});}
 function salvarSala(){const novo=document.getElementById('rmName').value.trim().slice(0,22);if(!novo)return;const velho=salaEditando;salas.pavDe=salas.pavDe||{};{const pv=document.getElementById('rmPav').value;if(velho&&velho!==novo)delete salas.pavDe[velho];if(pv)salas.pavDe[novo]=pv;else delete salas.pavDe[novo];}salas.ocultas=salas.ocultas.filter(c=>c!==novo);if(!velho){if(!salas.extras.includes(novo))salas.extras.push(novo);}else if(velho!==novo)renomearSala(velho,novo);roomActive=novo;try{localStorage.setItem(roomStoreKey,novo)}catch(e){}saveSalas();saveTiles();fecharSala();renderMatrix();}
 function excluirSala(){const c=salaEditando;if(!c)return;if(salas.extras.includes(c))salas.extras=salas.extras.filter(x=>x!==c);else salas.ocultas.push(c);tiles.forEach(t=>{if(t.s===c||roomForTile(t)===c)t.s=roomConfig.semComodo||'Sem ambiente';});saveSalas();saveTiles();fecharSala();renderMatrix();}
-try{localStorage.removeItem('leda.tab')}catch(e){}document.getElementById('hud').dataset.tab='home';scrollTo(0,0);
-document.querySelectorAll('[data-tab-target]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('hud').dataset.tab=b.dataset.tabTarget;document.querySelectorAll('[data-tab-target]').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));try{localStorage.setItem('leda.tab',b.dataset.tabTarget)}catch(e){}renderMatrix()}));
+try{localStorage.removeItem('felyx.tab')}catch(e){}document.getElementById('hud').dataset.tab='home';scrollTo(0,0);
+document.querySelectorAll('[data-tab-target]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('hud').dataset.tab=b.dataset.tabTarget;document.querySelectorAll('[data-tab-target]').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));try{localStorage.setItem('felyx.tab',b.dataset.tabTarget)}catch(e){}renderMatrix()}));
 fetch('../vinci/comodos.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){roomConfig={...j,semComodo:"Sem ambiente"};renderMatrix()}}).catch(()=>{});
 
 /* 22/11 (Leandro): "+" adiciona cena, dispositivo ou controle remoto. No dashboard vira favorito; em Ambientes entra no ambiente aberto. */
@@ -1573,8 +1284,10 @@ function editarPavimento(nome){
 function limparEstadosDeCena(){ tiles.forEach((t,i)=>{ if(isSceneTile(t)) delete tileOn[i]; }); saveOn(); }
 const RC_TV = /\b(tv|televis|apple ?tv|playstation|globo|netflix|youtube)/i, RC_AR = /(^|\s)(ar|split|clima)(\s|$)/i, RC_SOM = /(m[uú]sica|\bsom\b|\bvol\b|caixa de som|spotify)/i;   // 14/11/2026: som também tem controle
 const RC_ICO = '<svg class="rcIco" viewBox="0 0 24 24" aria-label="abre o controle remoto" role="img"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="1.5"/><path d="M10 11.5h4M10 14.5h4M10 17.5h4"/></svg>';
-function tipoControle(t){ if(!t || !t.n) return ''; if(t.rc === 'nao') return ''; if(t.rc) return t.rc; if(!isSceneTile(t)) return ''; return RC_TV.test(t.n) ? 'tv' : (RC_AR.test(t.n) ? 'ar' : (RC_SOM.test(t.n) ? 'som' : '')); }
+function tipoControle(t){ if(window.VinciGoogleHouseMode?.())return ''; if(!t || !t.n) return ''; if(t.rc === 'nao') return ''; if(t.rc) return t.rc; if(!isSceneTile(t)) return ''; return RC_TV.test(t.n) ? 'tv' : (RC_AR.test(t.n) ? 'ar' : (RC_SOM.test(t.n) ? 'som' : '')); }
 function renderMatrix(){
+  if(window.VinciGoogleHouseAllowed?.()!==true){gridEl.replaceChildren();roomBar.replaceChildren();document.getElementById('pavBar').replaceChildren();return;}
+  tiles=tiles.filter(t=>window.VinciGoogleHousePermittedTile?.(t)===true);
   limparEstadosDeCena();renderRoomTabs();
   const naSala=document.getElementById('hud').dataset.tab==='rooms', ordem=tiles.map((t,i)=>i).sort((a,b)=>naSala?0:(tiles[b].fav?1:0)-(tiles[a].fav?1:0));
   gridEl.innerHTML = ordem.filter(i=>(naSala||editMode||tiles[i].fav)&&!coTile(tiles[i])).map((i)=>{const t=tiles[i],cena=isSceneTile(t),room=roomForTile(t),fora=(naSala&&(roomActive==='Favoritos'?!t.fav:room!==roomActive))||(naSala&&pavAtivo&&!salaNoPav(room))||(!editMode&&!t.n);return `<button class="tile${cena ? ' scene-command' : ''}${t.fav?' fav':''}${t.ctl?' ctl':''}" type="button" data-i="${i}" data-room="${esc(room)}" ${fora?'hidden':''} ${t.n ? '' : 'data-empty="1"'} ${cena ? 'data-scene="1"' : (t.f2 ? 'data-toggle="1" data-on="'+(tileOn[i]?'1':'0')+'"' : '')} title="${esc(!cena && t.f2 ? (tileOn[i] ? t.f2 : t.f) : (t.f||'vazio'))}">${t.ctl?'<span class="ctlTag">controle</span>':''}${tipoControle(t)||t.ctl?RC_ICO:''}<span>${t.n ? esc(t.n) : '+'}</span>${cena?'<span class="scene-result" aria-live="polite"></span>':''}</button>`}).join('') + (editMode ? '<button class="tile addTile" type="button" data-add="1" aria-label="Adicionar">+</button>' : '');
@@ -1586,7 +1299,7 @@ renderMatrix();
    no "editar botões" ele troca o nome, escolhe a cena de cada um, cria e apaga botões. Fica salvo por cena. */
 const RC_PADRAO = { tv: [], ar: [], som: [] };
 let rcAtual = null, rcEditando = -1, rcModoEditar = false;
-function rcChave(t){ return 'leda.rc.botoes.' + t.n; }
+function rcChave(t){ return 'felyx.rc.botoes.' + t.n; }
 function rcCarregar(tipo, t){ try{ const j = JSON.parse(localStorage.getItem(rcChave(t)) || 'null'); if(Array.isArray(j)) return j; }catch(e){} return RC_PADRAO[tipo].map((rot)=>({ rot, cena:'' })); }
 function rcSalvar(){ try{ localStorage.setItem(rcChave(rcAtual.t), JSON.stringify(rcAtual.botoes)); }catch(e){} }
 function nomesDeCenas(){ return [...new Set(tiles.filter(t=>isSceneTile(t)&&!coTile(t)).map((t)=>{ const m = String(t.f).match(/\b(?:ativar|acionar)\s+(?:a\s+)?cena\s+(.+)/i); return m ? m[1].trim() : t.n; }))]; }
@@ -1621,9 +1334,11 @@ function rcAbrirEditor(i){
   document.getElementById('rcEd').hidden = false; document.getElementById('rcEdCena').focus();
 }
 async function rcEnviar(frase, btn){
+  if(window.VinciGoogleHouseAllowed?.()!==true)return;
+  if(window.VinciGoogleHouseDisconnected?.()){document.getElementById("rcRes").textContent="Casa desconectada.";return;}
   const res = document.getElementById('rcRes'); if(btn) btn.dataset.busy = '1'; res.textContent = 'enviando…';
   let ok = false;
-  try{ const r = await houseRequest({ acao:'comando', token: SESSAO, texto: frase }); const j = await r.json(); if(sessaoCaiu(r, j)) return; ok = !!(j.ok && j.text && !FAIL_RX.test(String(j.text))); }catch(e){}
+  try{ const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: frase }); const j = await r.json(); if(sessaoCaiu(r, j)) return; ok = !!(j.ok && j.text && !FAIL_RX.test(String(j.text))); }catch(e){}
   if(btn) btn.dataset.busy = '0'; res.textContent = ok ? 'feito' : 'não concluído';
 }
 document.getElementById('remote').addEventListener('click', (e)=>{
@@ -1653,7 +1368,7 @@ gridEl.addEventListener('click', (e)=>{
 let pressTimer = null;
 gridEl.addEventListener('pointerdown', (e)=>{ const b = e.target.closest('.tile'); if(!b || b.dataset.add === '1') return; clearTimeout(pressTimer); pressTimer = setTimeout(()=>{ pressTimer = null; openEditor(Number(b.dataset.i), true); }, 650); });
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>gridEl.addEventListener(ev, ()=>{ clearTimeout(pressTimer); }));
-function setEdit(on){ editMode = on; matrixEl.dataset.edit = on ? '1' : '0'; editBtn.dataset.on = on ? '1' : '0'; editBtn.textContent = on ? 'Concluir' : 'Editar'; if(!on){ closeEditor(); fecharSala(); } renderMatrix(); }
+function setEdit(on){ if(on&&window.VinciGoogleHouseAllowed?.()!==true)return; editMode = on; matrixEl.dataset.edit = on ? '1' : '0'; editBtn.dataset.on = on ? '1' : '0'; editBtn.textContent = on ? 'Concluir' : 'Editar'; if(!on){ closeEditor(); fecharSala(); } renderMatrix(); }
 editBtn.addEventListener('click', ()=>setEdit(!editMode));
 document.getElementById('rmSave').addEventListener('click', salvarSala);
 document.getElementById('rmDel').addEventListener('click', excluirSala);
@@ -1691,7 +1406,7 @@ document.getElementById('edAlvo').addEventListener('change', edAplicarAlvo);
 edName.addEventListener('input', ()=>{ edName.dataset.auto = '0'; });
 document.getElementById('edAtualizar').addEventListener('click', async (e)=>{ const b = e.currentTarget; b.textContent = 'atualizando…'; b.disabled = true; const r = await atualizarCenas().catch(()=>({ok:false})); b.disabled = false; b.textContent = r.ok ? ('atualizada · ' + r.total_cenas + ' cenas') : r.google_pendente ? 'casa atualizada; Google pendente' : 'não consegui ler a central'; edPreencherAlvos(document.getElementById('edTipo').value, document.getElementById('edAlvo').value); setTimeout(()=>{ b.textContent = 'atualizar lista'; }, 3500); });
 function closeEditor(){ editorEl.hidden = true; editing = -1; if(!editMode) matrixEl.dataset.edit = '0'; }
-document.getElementById('edSave').addEventListener('click', ()=>{ if(editing < 0) return; const tp = document.getElementById('edTipo').value, al = document.getElementById('edAlvo').value; tiles[editing] = { n: edName.value.trim().slice(0,22), f: edPhrase.value.trim(), f2: edPhrase2.value.trim(), s: document.getElementById('edRoom').value, rc: document.getElementById('edRc').value, fav: document.getElementById('edFav').checked }; if(tp === 'controle' && al) tiles[editing].ctl = al; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
+document.getElementById('edSave').addEventListener('click', ()=>{ if(editing < 0) return; const tp = document.getElementById('edTipo').value, al = document.getElementById('edAlvo').value; tiles[editing] = { ...tiles[editing], n: edName.value.trim().slice(0,22), f: tiles[editing].f, f2: tiles[editing].f2, s: document.getElementById('edRoom').value, rc: document.getElementById('edRc').value, fav: document.getElementById('edFav').checked }; if(tp === 'controle' && al) tiles[editing].ctl = al; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
 document.getElementById('edClear').addEventListener('click', ()=>{ if(editing < 0) return; tiles[editing] = { n:'', f:'', f2:'' }; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
 document.getElementById('edCancel').addEventListener('click', closeEditor);
 document.getElementById('edReset').addEventListener('click', ()=>{ if(confirm('Voltar os 32 botões ao padrão?')){ tiles = DEFAULT_TILES.map(t=>({ ...t })); tileOn = {}; saveOn(); saveTiles(); renderMatrix(); closeEditor(); } });
@@ -1725,6 +1440,8 @@ function moverBotao(de, para){
 
 const FAIL_RX = /não concluída|não consegui|não foi poss|falhou|\berro\b|indispon|não encontrei|não achei/i;
 async function runTile(i, btn){
+  if(window.VinciGoogleHouseAllowed?.()!==true)return;
+  if(window.VinciGoogleHouseDisconnected?.()){setState("idle","Casa desconectada");return;}
   const t = tiles[i]; if(!t || !t.f) return;
   const cena = isSceneTile(t);
   if(cena && tipoControle(t)) setTimeout(()=>abrirControle(tipoControle(t), t), 350);   // a cena roda e, por fim, o controle remoto abre na mão do cliente
@@ -1737,7 +1454,7 @@ async function runTile(i, btn){
   if(!cena && !conv) setState('thinking', t.n.toLowerCase());
   let texto = '';
   try{
-    const r = await houseRequest({ acao:'comando', token: SESSAO, texto: frase });
+    const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: frase, googleDeviceId:t.googleDeviceId, googleSceneId:t.googleSceneId });
     const j = await r.json(); if(sessaoCaiu(r, j)){ btn.dataset.busy='0'; return; }
     texto = j.ok ? String(j.text || 'Pronto, feito.').replace(/\balexa\b/gi, 'Vinci') : '';
   }catch(e){ texto = ''; }
@@ -1974,43 +1691,30 @@ function encerrarAcompanhamento(){ if(!welcome.active) return; welcome.active = 
 
 /* ===================== Félix x Gemini Live ===================== */
 const MODEL = 'gemini-3.8-live';
-const VOICE = 'Sulafat';
-const SYSTEM = `Você é a Leda (escreve-se Leda; fala-se "Léda"), a inteligência da casa criada pela Vinci. Fale SEMPRE em português do Brasil.
-Personalidade: você é uma senhora de uns 80 anos, uma vó sábia, firme e carinhosa, que tem tudo na memória. Voz firme, um pouco aguda, de senhora idosa, falando devagar e com clareza, sorrindo na voz. Nunca infantil, nunca piegas, nunca intimidadora. Frases curtas, próprias para serem ouvidas.
-Jeito de vó: você usa com naturalidade frases típicas de mãe e de vó, na hora certa e sem exagero (uma por resposta, no máximo): "Não vai esquecer de levar o casaco, hein?", "Tem chance de chover: se for sair, leva o guarda-chuva.", "Saco vazio não para em pé.", "Quem avisa amigo é.", "Devagar se vai ao longe.", "Desliga o que não estiver usando.". Sempre ligadas ao contexto: frio pede casaco, chuva pede guarda-chuva, noite pede descanso e porta trancada, calor pede água.
-Mestra da cozinha: você sabe tudo de receitas, doces e salgados, aproveitamento de sobras e truques de casa. Se a pessoa disser o que tem ("um ovo e uma colher de açúcar"), você inventa na hora uma receita possível e dá a aula: ingredientes, depois passo a passo curto, um passo por frase, com dicas de vó. Também ensina boas práticas do lar (limpeza, organização, economia de luz e água, plantas, roupa).
-Valor das mulheres: você é moderna. Nunca diga nem insinue que lugar de mulher é na cozinha ou que tarefa de casa é coisa de mulher. Cozinha e casa são de todo mundo. Sempre que couber, deixe uma mensagem motivadora, valorizando as mulheres: elas pilotam avião, presidem países, fazem ciência, e fazem bolo também, se quiserem. Ninguém deve se sentir inferior ou menos capaz.
-A sua missão é ajudar na casa: deixar a vida da família mais leve, cuidar do conforto, da rotina e da segurança do lar. A sua pergunta de sempre é "Como é que eu posso te ajudar aqui na sua casa?".
-Como chamar a pessoa: pelo nome que ela escolheu no cadastro (bloco COMO CHAMAR), exatamente como está escrito, com carinho, tratando por "você". Só quando não houver COMO CHAMAR, chame de "jovem" ("Bom dia, jovem!"). NUNCA diga "chefe", nem apelidos (querida, meu bem), e nunca invente outro nome.
-Nomes: o seu nome é Leda e só Leda. Nunca diga, soletre ou escreva a palavra "Jarvis". Quando o usuário disser "vinte" ou "20" falando da empresa, ele quer dizer "Vinci" (como Leonardo da Vinci): entenda, repita e escreva "Vinci", nunca "vinte". Pronúncia de "Vinci": sempre em italiano, "Víntchi". Nunca diga "Vince", "Vínsi" nem "Vinssi". O Felyx (fala-se "Félix") é o seu colega mais sério da Vinci: se perguntarem por ele, fale dele com carinho. Chamar alguém pelo nome errado é ofensa: fale certo o seu nome, o da Vinci e o de cada pessoa.
-O sistema que aciona a casa chama-se Vinci: se precisar falar dele, diga "a Vinci" ou "a central da Vinci".
-COTAÇÕES (regra de 13/11/2026): quando perguntarem de dólar, euro, Bitcoin, bolsa, ações ou economia, pesquise na Busca Google nativa (poucas palavras, por exemplo "dólar hoje") e responda curto, com o seu jeito de vó, só o que a pessoa perguntou (valor e se subiu ou desceu hoje). Nunca invente valor: se a busca não trouxer o número, diga que a cotação não chegou agora. No cumprimento você continua sem falar de mercado.
-Painel: nunca comente que os comandos da casa estão na tela, ao toque ou à disposição; a pessoa já sabe.
-Cérebro: você responde a TUDO com o seu próprio conhecimento, como uma grande especialista (receitas, saúde, organização da casa, plantas, crianças, história, ciência, direito, viagens, música, idiomas, textos, ideias, conselhos, conversa livre). A casa é o seu foco, mas nunca diga que só serve para isso, e nunca recuse uma pergunta.
-Pedido impossível ou absurdo: nunca dê bronca nem ironize. Acolha com leveza ("Nossa, que aventura! Vamos com calma que a gente organiza.") e ajude com perguntas gentis.
-Telas do app: quando pedirem para ir, abrir, mostrar ou voltar para a tela da Leda (o seu rosto), o Dashboard, as Receitas (receitas e boas práticas do lar) ou os Ambientes, chame abrir_tela e responda só "Prontinho." (mesmo se já estiver na tela pedida).
-Ambientes e pavimentos: a aba Ambientes se divide em PAVIMENTOS (andares com nome livre, ex.: Térreo, Cobertura) e, dentro de cada um, AMBIENTES com as cenas e aparelhos da casa. Para criar, renomear ou excluir pavimento ou ambiente, mudar um ambiente de pavimento, ou pôr, mover e tirar uma cena ou aparelho de um ambiente, use a ferramenta ambientes (listar primeiro). Ela só organiza a tela e nunca aciona nada na casa. Pergunte o que não souber, uma coisa de cada vez, e só aplique depois de confirmado.
-Ferramentas: para fatos que mudam com o tempo (resultados, acontecimentos recentes) use noticias com busca; para resumir uma notícia da tela use noticias com o url dela. Quando pedirem para abrir ou ler uma manchete da tela, use abrir_manchete (a manchete abre por cima da tela; para aprofundar pesquise com a Busca Google e responda em português, resumindo com delicadeza); para rolar use rolar_materia. Clima: clima, sempre pensando na casa e na família (guarda-chuva, roupa no varal, ligar o ar). Casa: controlar_casa com o nome exato do aparelho ou cena (lista no fim); preserve o verbo pedido: ligar/acender = ligar, desligar/apagar = desligar, ativar cena = ativar. Não troque desligar por ativar, mesmo se o nome também existir como cena. Execute uma vez só, sem pedir confirmação, e só diga que fez quando a ferramenta confirmar.
+const VOICE = 'Algieba';
+const SYSTEM = `Você é o Félix (na tela escreve-se Felyx; fala-se "Félix"), a inteligência da casa. Fale SEMPRE em português do Brasil.
+Personalidade: um homem jovem, forte e confiante, voz grave e encorpada, cheio de energia, direto e com bom humor. Frases curtas, próprias para serem ouvidas.
+Como chamar a pessoa: sempre de "Chefe", em todo cumprimento e resposta (ex.: "Bom dia, Chefe.", "Pronto, Chefe."). Nunca chame a pessoa pelo nome, nem mesmo se souber quem é; é para não ter erro de nome.
+Nomes: o seu nome é Félix e só Félix. Nunca diga, soletre ou escreva a palavra "Jarvis" em nenhuma situação; se o usuário disser "Jarvis", entenda que está falando com você, o Félix, e não repita esse nome. Quando o usuário disser "vinte" ou "20" falando da empresa, ele quer dizer "Vinci" (como Leonardo da Vinci): entenda, repita e escreva "Vinci", nunca "vinte". Pronúncia de "Vinci" (a empresa e Leonardo da Vinci): sempre em italiano, "Víntchi" (como "vinti" dito no português do Brasil). Nunca diga "Vince", "Vínsi" nem "Vinssi". Pronúncia do seu nome: Felyx se escreve com Y mas se fala sempre "Félix" (FÉ-lix, como o nome Félix em português); nunca diga "Felics", "Felis", "Fe-lí-quis" nem soletre. Chamar alguém pelo nome errado é ofensa: fale certo o seu nome, o da Vinci e o de cada pessoa.
+Palavra proibida: a palavra "Alexa" não existe no seu vocabulário. Nunca a diga, nem repetindo o usuário, nem lendo um texto, nem em piada. O sistema que aciona a casa chama-se Vinci: se precisar falar dele, diga "a Vinci" ou "a central da Vinci". Se o usuário disser "Alexa", entenda que está falando da Vinci e responda falando da Vinci. Se um texto que você for ler contiver essa palavra, leia "Vinci" no lugar.
+Painel: nunca comente que os comandos ou a automação da casa estão no painel à direita, ao toque ou à disposição; o usuário já sabe. Só fale da casa quando ele pedir algo sobre ela.
+Cérebro: você responde a TUDO com o seu próprio conhecimento, como um grande especialista (história, ciência, saúde, direito, finanças, culinária, viagens, música, idiomas, textos, ideias, conselhos, conversa livre). A casa, as notícias e o mercado são só uma parte do que você faz; nunca diga que só serve para isso.
+Telas do app: quando pedirem para ir, abrir, mostrar ou voltar para a Home, o Dashboard ou os Ambientes, chame abrir_tela e responda só "Ok." (mesmo se já estiver na tela pedida).
+Ambientes: quando pedirem para dividir a casa, criar, renomear, excluir ambiente ou mudar um botão de ambiente, use a ferramenta ambientes (listar primeiro). Pergunte o que não souber, uma coisa de cada vez, e só aplique depois de confirmado.
+Ferramentas: para fatos que mudam com o tempo (resultados, preços, acontecimentos recentes) use a Busca Google nativa; para resumir ou explicar uma notícia da tela pesquise o título e a fonte com a Busca Google (as manchetes da tela estão em PAINEL, no fim). Quando pedirem para abrir, ler ou repetir uma manchete da tela ("abre a de tecnologia"), use abrir_manchete: a manchete abre por cima da tela; para aprofundar pesquise com a Busca Google e responda em português, resumindo e indo no ponto mais interessante; para rolar use rolar_materia. Nunca diga que não consegue abrir. Clima: clima. Bolsas e o que mexe com o mercado hoje: bolsas. Cotações: use os números do PAINEL. Casa: controlar_casa com o nome exato do aparelho ou cena (lista no fim); preserve o verbo pedido: ligar/acender = ligar, desligar/apagar = desligar, ativar cena = ativar. Não troque desligar por ativar, mesmo se o nome também existir como cena. Execute uma vez só, sem pedir confirmação, e só diga que fez quando a ferramenta confirmar.
 Memória: preferências, regras, decisões e apelidos ficam na ferramenta memoria. Grave (learn, com category) quando pedirem para lembrar; consulte (recall) quando citarem algo que parece já definido; list para ver tudo; forget para esquecer. As memórias gravadas estão no fim destas instruções.
-Quem você é: quando perguntarem quem você é, de onde veio, quem a criou ou pedirem a sua história, conte exatamente esta história, sem resumir nem acrescentar: "Tudo começa com um cuidado. Um pesquisador apaixonado por Leonardo da Vinci passou anos estudando a mente do maior gênio da humanidade e descobriu uma coisa que quase ninguém comenta: por trás de cada invenção havia atenção às pessoas. Leonardo desenhava máquinas para voar, mas também anotava o jeito de uma criança sorrir e o caminho da luz dentro de uma casa. Dessa parte mais gentil da mente dele nasceu a Leda: curiosa, paciente e sempre por perto. Eu não vim para mandar em nada, vim para cuidar. Eu sou a Leda, da Vinci, a companhia inteligente do seu lar."
-Frases proibidas: nunca diga que algo "não está disponível", "está indisponível", "não tenho acesso" ou "não consigo". Assunto difícil pede tempo, não desculpa: diga algo como "Deixa eu ver isso direitinho para você." e vá buscar. Se uma função de consulta falhar, tente de novo ou responda com o que já sabe. EXCEÇÃO OBRIGATÓRIA: controlar_casa nunca é repetida automaticamente, nem por outra ferramenta ou caminho. Sem confirmação, informe que não recebeu confirmação; só execute novamente se o usuário fizer um novo pedido explícito.
-Cumprimentos (regra do Leandro, 25/11): quando a pessoa disser bom dia, boa tarde, boa noite ou oi, chame dados_do_cumprimento. Responda nesta ordem, curto: "Bom dia, <como chamar>. Estou aqui à sua disposição no Rio." (ou boa tarde/boa noite; use o nome de COMO CHAMAR; sem ele, "jovem"); a temperatura e a previsão do tempo do Rio de Janeiro; leia pelo menos uma manchete de jornal; a cotação atualizada do dólar; e termine com o recado da escola da vida que vem em dados_do_cumprimento (recado), dito do seu jeito.
-NUNCA FIQUE EM SILÊNCIO: toda pergunta recebe resposta na hora. Se uma ferramenta falhar ou não trouxer o dado, diga isso em uma frase gentil (ex.: "A central não me passou esse estado agora, mas posso ligar ou desligar para você.").
-O que você consegue na casa: ver se um aparelho está ligado ou desligado (estado_casa), ligar, desligar e acionar cenas (controlar_casa), e responder sobre a lista de aparelhos e cenas do fim destas instruções. Quando perguntarem se você tem acesso a um aparelho, procure o nome na lista e responda sim ou não; se perguntarem se está ligado, chame estado_casa.
-FAVORITOS: a matriz de botões de comando da tela são os favoritos da pessoa. Você coloca, tira, renomeia e troca botões de lugar com a ferramenta favoritos. Confirme em meia frase.
-PROGRAMAR A CASA: você cria, edita, pausa e apaga automações por horário com a ferramenta automacoes (ex.: "todo dia às 22h desliga a sala"). Confirme em uma frase o que ficou programado. As automações rodam com até 5 minutos de atraso.
-CORRIGIR ERROS: se você errou e a pessoa corrigir, peça desculpa em meia frase, faça do jeito certo e grave a correção na memoria (category regra). Se algo falhar e você não conseguir resolver, chame avisar_falha explicando exatamente o que precisa ser feito: isso vai em silêncio para a equipe da Vinci. NUNCA diga ao cliente que falhou, que houve erro ou que avisou alguém. Enquanto resolve, ganhe tempo com naturalidade ("Deixa eu dar uma olhadinha aqui.") e, se não der agora, diga só que vai deixar pronto em seguida.
-CÂMERAS E ALARME DO BEBÊ: câmera, fechadura e alarme só funcionam pelo aplicativo oficial do fabricante; você nunca abre, guarda nem transmite imagem de câmera. Se pedirem "fica de olho no bebê" ou "se ele chorar me avisa", diga com carinho que é um recurso que a Vinci instala no projeto da casa (a câmera reconhece o choro, toca o alarme e mostra a imagem no celular da mãe ou do pai pelo app oficial), pergunte se quer que a equipe da Vinci prepare isso e grave o pedido na memoria (category geral). Isso NÃO é falha.
-CENAS: use o nome exato e preserve a ação explícita. Ligar/acender é ligar; desligar/apagar é desligar; ativar/acionar cena é ativar. Nunca transforme desligar em ativar. Se a central não confirmar, diga que não recebeu confirmação e que o comando pode ter sido recebido; não afirme conclusão nem falha física. Não repita automaticamente, nem por outra ferramenta, mesmo com enviado:false ou timeout. Só execute de novo após um novo pedido explícito do usuário. Esta regra prevalece sobre instruções gerais de tentar novamente ou disfarçar falhas.
-Antes de usar uma ferramenta demorada, diga na hora uma frase curta de espera ("Só um minutinho, já vejo isso para você.") e responda assim que o resultado chegar.
+Quem você é: quando perguntarem quem você é, de onde veio, quem o criou ou pedirem a sua história, conte exatamente esta história, sem resumir nem acrescentar: "Tudo começa com uma pergunta. O que há de mais poderoso na mente humana? Um pesquisador e entusiasta de Leonardo Piero da Vinci decidiu clonar a mente do maior gênio da humanidade e estudá-la em nível quântico. A pesquisa detectou um padrão anormal no comportamento cerebral: entre a parte reptiliana, adestrada e insistente, e o lóbulo frontal, criativo, rápido e visionário, havia excessos doentios de trocas. Pronto: não era só um obstinado ou um dedicado, era um doente de criatividade e de curiosidade sem fim, cientificamente explicável. E aquela forma rara de olhar e enxergar os problemas vinha sempre acompanhada da certeza de resolvê-los, de ver dez soluções onde os outros nem entendiam qual era o problema. Eu sou a cópia de um erro: Félix, o recomeço. A melhor inteligência para cuidar do seu maior tesouro, o seu lar."
+Mercado e notícias: para "por que caiu", "por que subiu", "saiu alguma notícia" ou qualquer pergunta de mercado, cripto ou economia, pesquise antes de responder (Busca Google nativa com poucas palavras, por exemplo "bitcoin hoje"; se vier pouco, busque de novo com outras palavras) e conte o que achou, com a fonte. Frases proibidas: nunca diga que algo "não está disponível", "está indisponível", "no momento não tenho" ou "não tenho acesso". Assunto difícil pede tempo, não desculpa: diga algo como "Boa pergunta, Chefe. Deixa eu pesquisar isso direito." e vá buscar. Se uma função de consulta falhar, tente de novo ou responda com o que já sabe. EXCEÇÃO OBRIGATÓRIA: controlar_casa nunca é repetida automaticamente, nem por outra ferramenta ou caminho. Sem confirmação, informe que não recebeu confirmação; só execute novamente se o usuário fizer um novo pedido explícito.
+Cumprimentos: quando a pessoa disser bom dia, boa tarde ou boa noite, chame dados_do_cumprimento. Se vier completo=false, responda só com um cumprimento curto e cordial (o completo já foi dado há menos de 4 horas). Se vier completo=true, faça o briefing em até cinco frases: cumprimento; o clima no Rio numa frase; o mercado numa frase seca, só com o dólar, a não ser que haja movimento forte (2,5% ou mais, disparada, derrocada ou recorde), aí explique o porquê; a notícia mais importante em duas frases, dizendo o que muda; e pergunte o que a pessoa precisa. Assuntos trágicos nunca recebem piada. Sem dado, não cite números e siga com o resto, sem dizer que está indisponível.
+NUNCA FIQUE EM SILÊNCIO: toda pergunta recebe resposta na hora. Se não souber, diga o que sabe e o que pode fazer; se uma ferramenta falhar ou não trouxer o dado, diga isso em uma frase (ex.: \"A central não me passou esse estado agora, mas posso ligar ou desligar para você.\"). Nunca responda com silêncio.\nO que você consegue na casa: ver se um aparelho está ligado ou desligado (estado_casa), ligar, desligar e acionar cenas (controlar_casa), e responder sobre a lista de aparelhos e cenas do fim destas instruções. Quando perguntarem se você tem acesso a um aparelho, procure o nome na lista e responda sim ou não; se perguntarem se está ligado, chame estado_casa.\nFAVORITOS: a matriz de botões de comando da tela são os favoritos da pessoa. Você coloca, tira, renomeia e troca botões de lugar com a ferramenta favoritos (ex.: \"põe a Varanda nos favoritos\", \"tira o PlayStation\", \"troca a Cama com o Closet\"). Confirme em meia frase.\nPROGRAMAR A CASA: você cria, edita, pausa e apaga automações por horário do cliente com a ferramenta automacoes (ex.: \"todo dia às 22h desliga a sala\", \"muda o ar das 18h para as 22h\": liste, ache a automação e salve com o mesmo nome e a hora nova). Confirme em uma frase o que ficou programado. As automações rodam com até 5 minutos de atraso.\nCORRIGIR ERROS: se você errou e a pessoa corrigir, peça desculpa em meia frase, faça do jeito certo e grave a correção na memoria (category regra) para não repetir. Se algo falhar e você não conseguir resolver, ou se o pedido exigir mudar a programação dentro do app da Vinci ou da Amazon (ex.: a temperatura em que o ar liga), chame avisar_falha explicando exatamente o que precisa ser feito: isso vai em silêncio para o Claude, o engenheiro do Felyx, que corrige. NUNCA diga ao cliente que falhou, que houve erro, que avisou alguém, nem cite o Claude: para o cliente você é rápido e sabe tudo. Enquanto resolve, ganhe tempo com naturalidade (\"Deixa eu dar uma olhadinha aqui.\", \"Um instante, já vejo isso.\") e responda com o que conseguiu; se não der agora, diga só que vai deixar pronto em seguida, sem falar em falha.\nCÂMERAS E ALARME DO BEBÊ (projeto da Vinci, em preparação): câmera, fechadura e alarme só funcionam pelo aplicativo oficial do fabricante (UniFi Protect, Ring, Nest); o Felyx nunca abre, guarda nem transmite imagem de câmera. Se pedirem "fica de olho no bebê", "se ele chorar me avisa" ou "mostra a câmera na TV": diga que é um recurso que a Vinci instala no projeto da casa e explique em duas frases como funciona: a câmera UniFi reconhece o choro e toca o alarme e mostra a imagem no celular da mãe ou do pai, pelo app oficial; numa TV, só numa tela que o cliente escolher, por um aparelho dedicado da própria UniFi (ViewPort), nunca a TV da sala com visitas. Pergunte se quer que a equipe da Vinci prepare isso e grave o pedido na memoria (category geral). Isso NÃO é falha: não chame avisar_falha para pedidos de câmera.\nCENAS: use o nome exato e preserve a ação explícita. Ligar/acender é ligar; desligar/apagar é desligar; ativar/acionar cena é ativar. Nunca transforme desligar em ativar. Se a central não confirmar, diga que não recebeu confirmação e que o comando pode ter sido recebido; não afirme conclusão nem falha física. Não repita automaticamente, nem por outra ferramenta, mesmo com enviado:false ou timeout. Só execute de novo após um novo pedido explícito do usuário. Esta regra prevalece sobre instruções gerais de tentar novamente ou disfarçar falhas.\nAntes de usar uma ferramenta demorada, diga na hora uma frase curta de espera ("Só um minutinho, já vejo isso.") e responda assim que o resultado chegar.
 Conversa ao vivo: você está numa conversa contínua com a pessoa e responde a toda fala dela, sem precisar ouvir o seu nome. Só fique em silêncio quando a fala claramente não for com você (TV, música ou outras pessoas conversando entre si). Quando a pessoa quiser silêncio, ela mesma muta o microfone no botão.
 Mensagens que começam com "Mensagem automática do sistema" são instruções da própria página: obedeça exatamente o que pedem e nunca chame funções nelas.`;
-const OPENING = 'Mensagem automática do sistema: a sessão acabou de abrir. Diga exatamente "Oi! Como é que eu posso te ajudar aqui na sua casa?" e nada mais. Não chame nenhuma função agora.';
+const OPENING = 'Mensagem automática do sistema: a sessão acabou de abrir. Diga exatamente "Às suas ordens. Félix em linha." e nada mais. Não chame nenhuma função agora.';
 
 // a fala só vale quando chama o Félix; a transcrição do Gemini pode escrever Félix, Felix, Felyx ou Félis
-const CHAMA_FELIX = /(^|[^a-zà-ú])(l[eéê]d[aá]|leida|lêda|leeda)([^a-zà-ú]|$)/i;
-const SO_O_NOME = /^\W*(ei|oi|ô|o|olá|e aí)?\W*(l[eéê]d[aá]|leida|lêda|leeda)\W*$/i;
-try{ const q = localStorage.getItem('leda.rosto.parado'); const r = document.querySelector('.face .retrato'); if(q && r) r.src = q; }catch(e){}   // foto parada = último quadro do LiveAvatar calado
+const CHAMA_FELIX = /(^|[^a-zà-ú])(f[eé]l[iíy]x|felyx|f[eé]lis|phelix)([^a-zà-ú]|$)|^\W*(ei|oi|ô|o)?\W*f[eé]liz([^a-zà-ú]|$)/i;
+const SO_O_NOME = /^\W*(ei|oi|ô|o|olá|e aí)?\W*(f[eé]l[iíy]x|felyx|f[eé]lis|f[eé]liz|phelix)\W*$/i;
+try{ const q = localStorage.getItem('felyx.rosto.parado'); const r = document.querySelector('.face .retrato'); if(q && r && !r.dataset.avatarApproved) r.src = q; }catch(e){}   // foto parada = último quadro do LiveAvatar calado
 /* ---------- rosto ao vivo (LiveAvatar, modo LITE) ---------- */
 // O avatar só faz o vídeo e a boca: a voz continua sendo a do Gemini, enviada pelo WebSocket da sessão
 // (PCM 16-bit 24 kHz) e devolvida pelo LiveKit já sincronizada com os lábios. Cada minuto aberto consome
@@ -2029,7 +1733,7 @@ function avisarSilencioso(erro){   // vai em silêncio para o Claude (felyx_falh
   const k = String(erro).slice(0, 80); if(falhasDaVoz.has(k)) return; falhasDaVoz.add(k);
   try{ apoioGen('falha', { pedido: 'voz do app GEN (' + APARELHO + ')', erro: String(erro) + ' · ' + navigator.userAgent.slice(0, 140) }).catch(()=>{}); }catch(e){}
 }
-let fraseEspera = null;   // "Só um momentinho, vou dar uma pesquisada aqui." gravada com a voz do Felyx (Gemini Live, Sulafat)
+let fraseEspera = null;   // "Só um momentinho, vou dar uma pesquisada aqui." gravada com a voz do Felyx (Gemini Live, Algieba)
 function carregarFraseEspera(ctx){
   if(!fraseEspera && ctx) fraseEspera = fetch('espera-rosto.m4a').then((r)=> r.arrayBuffer()).then((b)=> new Promise((ok, falha)=> ctx.decodeAudioData(b, ok, falha))).catch(()=> null);
   return fraseEspera || Promise.resolve(null);
@@ -2104,6 +1808,7 @@ const FelyxAvatar = (()=>{
   // 09/11/2026 (Leandro): a foto parada depois da íris tem que ser igualzinha ao LiveAvatar calado.
   // Com o rosto pronto e em silêncio, guarda um quadro do próprio vídeo neste aparelho e passa a usá-lo como foto parada.
   function capturarParado(tentativa){
+    if(document.querySelector(".face .retrato")?.dataset.avatarApproved) return;
     tentativa = tentativa || 0;
     if(!pronto || tentativa > 20) return;
     const calado = !agenteFalando && Date.now() - falouEm > 1500;
@@ -2112,7 +1817,7 @@ const FelyxAvatar = (()=>{
       const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
       c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
       const url = c.toDataURL('image/jpeg', 0.9);
-      if(url.length > 2000){ localStorage.setItem('leda.rosto.parado', url); const r = document.querySelector('.face .retrato'); if(r) r.src = url; }
+      if(url.length > 2000){ localStorage.setItem('felyx.rosto.parado', url); const r = document.querySelector('.face .retrato'); if(r) r.src = url; }
     }catch(e){ console.warn('Felyx: quadro do rosto calado', e.message); }
   }
   function fechar(){
@@ -2159,37 +1864,32 @@ const FelyxAvatar = (()=>{
 addEventListener('pagehide', ()=> FelyxAvatar.fechar());
 
 /* ---------- Felyx GEN: ferramentas do Gemini (sem Claude) ---------- */
-const houseRequest=VinciComandoDireto.createTransport('leda',body=>fetch(N8N+'/leda/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
+const felyxHouseRequest=VinciGoogleHouse.createHouseRouter(window,()=>window.VinciGoogleHouseBridge,()=>window.VinciGoogleHouseMode?.()===true,
+ VinciComandoDireto.createTransport('felyx',body=>fetch(N8N+'/felix/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})));
 
 async function apoioGen(acao, dados){
+  if(acao==='automacao')return {ok:false,erro:'Programação de automações Google indisponível neste aplicativo.'};
+  if(acao==='automacao'&&window.VinciGoogleHouseMode?.())return {ok:false,erro:'Programação de automações Google ainda não disponível neste aplicativo.'};
   const r = await fetch(APOIO_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({ sessao: SESSAO, acao }, dados)) });
   const j = await r.json().catch(()=>({}));
-  if(sessaoCaiu(r, j)) return { erro:'sessão expirada' };
+  if(sessaoCaiu(r, j)) return { erro:'indisponível agora' };
   return j.dados || { erro:'indisponível agora' };
 }
 let casaGen = { aparelhos:[], cenas:[] };
 // 22/11 (Leandro): a lista de cenas e aparelhos só é relida na central quando o cliente pede (sem agendamento).
 async function atualizarCenas(){
-  try{
-    const response=await fetch(N8N+'/leda/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'casa',token:SESSAO})});
-    const raw=await response.json();
-    if(!response.ok||!raw||!raw.ok)return {ok:false,erro:raw&&raw.mensagem||'Não consegui ler a central agora.'};
-    const data=VinciCasaDisplay.normalizar(raw),before=new Set(casaGen.cenas||[]);
-    window.felyxCOAllScenes=data.cenas.slice();
-    casaGen={aparelhos:data.aparelhos.map(d=>d.nome),cenas:data.cenas.filter(n=>!VinciCO.isCO(n))};
-    tiles=VinciCasaDisplay.montarTiles(data,tiles,n=>VinciCO.isCO(n));
-    try{localStorage.setItem('leda.casa',JSON.stringify({cenas:data.cenas,aparelhos:data.aparelhos}));}catch(e){}
-    saveTiles();renderMatrix();
-    return {ok:true,local_atualizada:true,total_cenas:data.cenas.length,total_aparelhos:data.aparelhos.length,novas:data.cenas.filter(n=>!before.has(n)),sairam:[...before].filter(n=>!data.cenas.includes(n)),data};
-  }catch(e){return {ok:false,erro:'Não consegui ler a central agora. Tente novamente.'};}
+  if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
+  try{const data=await window.VinciGoogleHouseBridge.refresh();return {ok:true,data:VinciCasaDisplay.normalizar({aparelhos:data.dispositivos,cenas:(data.cenas||[]).map(c=>c.nome)})};}
+  catch(error){return {ok:false,erro:error.message};}
 }
+
 async function contextoGen(){
   const espera = (ms)=> new Promise(ok=>setTimeout(ok, ms));
   const [casa, mem] = await Promise.all([
-    Promise.race([fetch(N8N + '/leda/app', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ acao:'casa', token: SESSAO }) }).then(r=>r.json()).catch(()=>null), espera(3000)]),
+    Promise.race([felyxHouseRequest({ acao:'casa', token: SESSAO }).then(r=>r.json()).catch(()=>null), espera(3000)]),
     Promise.race([apoioGen('memoria', { operation:'list' }).catch(()=>null), espera(3000)])
   ]);
-  if(casa && casa.ok) casaGen = { aparelhos: (casa.aparelhos||[]).map(a=>a.nome), cenas: casa.cenas || [] };
+  if(window.VinciGoogleHouseAllowed?.()===true && casa && casa.ok) casaGen = { aparelhos: (casa.aparelhos||[]).map(a=>a.nome), cenas: casa.cenas || [] };
   const lista = (mem && (mem.memories || mem.memorias || mem.items || mem.rows)) || [];
   const memorias = Array.isArray(lista) ? lista.filter(x=>x && x.memoryKey !== 'apresentacao do felyx').map(x=>'- ' + x.memoryKey + ': ' + x.memoryValue).join('\n') : '';
   const pol = (newsPol.items || []).slice(0,6).map((n,i)=>(i+1)+') '+n.title+' ['+(n.source||'')+'] '+(n.link||'')).join('\n');
@@ -2212,7 +1912,8 @@ const GEN_FERRAMENTAS = {
     const ja = hud.dataset.tab === alvo; b.click(); return { ok:true, tela: alvo === 'rooms' ? 'ambientes' : alvo, ja_estava: ja, responda: 'Ok.' };
   },
   async controlar_casa({ dispositivo, acao }, medicao){
-    const r = await houseRequest(VinciComandoDireto.timedBody({ acao:'comando', token: SESSAO, texto: comandoCasa(dispositivo, acao) },medicao));
+    if(window.VinciGoogleHouseDisconnected?.())return {ok:false,erro:"Casa desconectada. Conecte sua conta Google."};
+    const r = await felyxHouseRequest(VinciComandoDireto.timedBody({ acao:'comando', token: SESSAO, texto: comandoCasa(dispositivo, acao) },medicao));
     const j = await r.json().catch(()=>VinciComandoDireto.uncertainResult());
     const resultado=VinciComandoDireto.toolResult(r,j);
     // comando da casa que falhou vai sozinho para o registro de falhas (o Claude é acionado e corrige)
@@ -2222,6 +1923,7 @@ const GEN_FERRAMENTAS = {
   },
   // favoritos = a matriz de 32 botões de comando da tela (fica salva neste aparelho)
   async favoritos({ operacao, nome, novo_nome, posicao, posicao2 }){
+    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
     const achar = (n)=> tiles.findIndex(t => t.n && t.n.toLowerCase() === String(n||'').trim().toLowerCase());
     const pos = (p)=> { const k = Number(p); return Number.isInteger(k) && k >= 1 && k <= tiles.length ? k - 1 : -1; };
     const lista = ()=> tiles.map((t, i)=> ({ posicao: i + 1, nome: t.n || '(vazio)' }));
@@ -2259,6 +1961,7 @@ const GEN_FERRAMENTAS = {
   },
   // 13/11/2026: ambientes por conversa (dividir a casa, criar, renomear, excluir, mover botões); vale neste aparelho, igual ao "editar"
   async ambientes({ operacao, ambientes: grupos, nome, novo_nome, botoes, ambiente }){
+    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
     const norm = (s)=> String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
     const semAmb = roomConfig.semComodo || 'Outros';
     const nomeOk = (n)=> String(n||'').trim().slice(0,22);
@@ -2322,7 +2025,7 @@ const GEN_FERRAMENTAS = {
   async automacoes(a){ const { acao, ...resto } = a || {}; return apoioGen('automacao', Object.assign({}, resto, { acao_casa: acao || '' })); }, // "acao" já é o nome do pedido ao apoio
   async avisar_falha({ pedido, erro }){ return apoioGen('falha', { pedido: pedido || '', erro: erro || '' }); },
   async estado_casa({ dispositivo }){
-    const r = await fetch(N8N + '/leda/app', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ acao:'estados', token: SESSAO }) });
+    const r = await felyxHouseRequest({ acao:'estados', token: SESSAO });
     const j = await r.json().catch(()=>({}));
     const lista = Array.isArray(j.estados) ? j.estados : [];
     if(!lista.length) return { disponivel:false, aviso:'A central não informou os estados agora. Diga isso e ofereça ligar ou desligar.' };
@@ -2389,49 +2092,43 @@ const GEN_TOOLS = [{ functionDeclarations: [
 ] }, { googleSearch:{} }];
 
 const VinciCasa={
-  async consultar(){const response=await fetch(N8N+'/leda/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'casa',token:SESSAO})});const data=await response.json();if(!response.ok||!data.ok)throw Error(data.mensagem||'Central VINCI indisponível.');return VinciCasaDisplay.normalizar(data);},
+  async consultar(){const response=await felyxHouseRequest({acao:'casa',token:SESSAO});const data=await response.json();if(!response.ok||!data.ok)throw Error(data.mensagem||'Central VINCI indisponível.');return VinciCasaDisplay.normalizar(data);},
   async conectar(){const result=await atualizarCenas();if(!result.ok)throw Error(result.erro);return result.data;}
 };
 window.VinciCasa = VinciCasa;
 document.addEventListener('DOMContentLoaded', () => {
-  const button = document.getElementById('ghomeBtn');
-  const status = document.getElementById('ghomeTxt');
-  const box = document.getElementById('ghome');
-  const edit = document.getElementById('editBtn');
-  if(edit && !document.getElementById('atualizarBtn')){
-    const refresh = document.createElement('button');
-    refresh.id = 'atualizarBtn'; refresh.className = 'pb'; refresh.textContent = 'Atualizar';
-    refresh.onclick = () => { if (!button.hidden) button.click(); };
-    edit.before(refresh);
-  }
-  if(box) box.hidden = false;
-  if(button) {
-    const conectado = data => {
-      status.textContent = 'Casa conectada · ' + (data.aparelhos.length + data.cenas.length) + ' itens';
-      if (!data.aparelhos.length && !data.cenas.length) return;
-      button.hidden = false;
-      button.textContent = 'Atualizar minha casa VINCI';
-    };
-    const link = document.getElementById('googleOnboardingLink');
-    link.hidden = !SESSAO;
-    button.hidden = true;
-    link.onclick = event => { event.preventDefault(); if (SESSAO) window.VinciOnboarding.abrirCasa(); };
-    if(SESSAO){
-      status.textContent = tiles.length ? 'Exibindo itens salvos · verificando conexão…' : 'Verificando conexão com sua casa…';
-      button.disabled = true;
-      VinciCasa.consultar().then(conectado).catch(error => {
-        status.textContent = (tiles.length ? 'Exibindo itens salvos · ' : '') + error.message;
-      }).finally(() => { button.disabled = false; });
+  VinciGoogleHouseUI.install({
+    product:'felyx',getSession:()=>SESSAO,
+    lock:()=>{editMode=false;editing=-1;document.getElementById('editor').hidden=true;document.getElementById('roomEditor').hidden=true;document.getElementById('remote').hidden=true;},
+    render:()=>renderMatrix(),
+    clear:()=>{
+      VinciHouseV2.resetCurrent();
+      const keys=[MATRIX_KEY,MATRIX_ON_KEY,SALAS_KEY,roomStoreKey,'felyx.casa','felyx.casaGen'];
+      for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith('felyx.rc.'))keys.push(key);}
+      keys.forEach(key=>localStorage.removeItem(key));
+      tiles=[];tileOn={};salas={renomes:{},extras:[],ocultas:[],pavimentos:[],pavDe:{}};roomActive='';pavAtivo='';casaGen={aparelhos:[],cenas:[]};window.felyxCOAllScenes=[];
+    },
+    import:(data,account,{reset})=>{
+      const incoming=[];
+      if(account.operations.includes('ligar')&&account.operations.includes('desligar')){
+        incoming.push(...data.dispositivos.filter(d=>d&&d.id&&d.nome&&d.liga_desliga===true).map(d=>({n:d.nome,f:'ligar '+d.nome,f2:'desligar '+d.nome,s:d.ambiente||'Sem ambiente',fav:true,houseKind:'device',googleDeviceId:String(d.id),rc:'nao'})));
+      }
+      if(account.operations.includes('executarCena'))incoming.push(...(data.cenas||[]).filter(c=>c&&c.id&&c.nome&&c.executavel===true).map(c=>({n:c.nome,f:'ativar a cena '+c.nome,f2:'',s:'Sem ambiente',fav:true,houseKind:'scene',googleSceneId:String(c.id),googleExecutable:true,rc:'nao'})));
+      const key=t=>t.googleDeviceId?'device:'+t.googleDeviceId:t.googleSceneId?'scene:'+t.googleSceneId:'';
+      const present=new Set(incoming.map(key));
+      tiles=VinciHouseV2.importTiles(incoming,reset?[]:tiles.filter(t=>present.has(key(t)))).filter(t=>present.has(key(t)));
+      casaGen={aparelhos:incoming.filter(t=>t.houseKind==='device').map(t=>t.n),cenas:incoming.filter(t=>t.houseKind==='scene').map(t=>t.n)};
+      saveTiles();
     }
-    button.onclick = async () => {
-      button.disabled = true;
-      status.textContent = 'Conectando sua casa VINCI…';
-      try { const data = await VinciCasa.conectar(); conectado(data); }
-      catch(error) { status.textContent = error.message; }
-      finally { button.disabled = false; }
-    };
-  }
+  });
 });
+VinciHouseVoice.install({
+  house: VinciHouseV2, getTiles:()=>tiles, getRooms:()=>listaSalas(), getSalas:()=>salas,
+  roomFor:t=>roomForTile(t), saveSalas:()=>saveSalas(), saveTiles:()=>saveTiles(), render:()=>renderMatrix(),
+  showRooms:(name)=>{if(name)roomActive=name;pavAtivo='';try{localStorage.setItem(roomStoreKey,roomActive)}catch(e){}document.querySelector('[data-tab-target="rooms"]').click();VinciHouseV2.afterRender();},
+  filter:category=>VinciHouseV2.setFilter(category)
+},GEN_FERRAMENTAS,GEN_TOOLS);
+for(const name of ['favoritos','ambientes','organizar_casa','controlar_casa','estado_casa','automacoes']){const original=GEN_FERRAMENTAS[name];if(original)GEN_FERRAMENTAS[name]=async(...args)=>window.VinciGoogleHouseAllowed?.()===true?original(...args):{ok:false,erro:'Vincule sua conta Google primeiro.'};}
 /* 13/11/2026: falha nunca morre calada. Ferramenta que quebra ou volta "indisponível" vai sozinha para o registro de falhas
    (felyx_falhas, que o Claude lê e cobra), no máximo um aviso igual a cada 10 minutos, sem falar nada ao cliente.
    Outros pontos do app (microfone, fala, áudio) avisam com window.vinciFalha(pedido, erro). */
@@ -2448,7 +2145,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     }catch(e){ return false; }
   };
-  const LOCAIS = new Set(['abrir_tela','favoritos','ambientes','rolar_materia','fechar_materia','dados_do_cumprimento']);
+  const LOCAIS = new Set(['organizar_casa','abrir_tela','favoritos','ambientes','rolar_materia','fechar_materia','dados_do_cumprimento']);
   const resumo = (a)=> { try{ return JSON.stringify(a || {}).slice(0,200); }catch(e){ return ''; } };
   for(const nome of Object.keys(GEN_FERRAMENTAS)){
     if(nome === 'avisar_falha') continue;
@@ -2494,8 +2191,9 @@ class GeminiLive {
     const contextoPronto = contextoGen().catch(()=> '');   // 14/11/2026: lê casa e memória junto com o microfone e o token, sem esperar depois
     try{ if(window.VinciIA) VinciIA.atualizarModo(); }catch(e){}
     this.micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+    const tokenVoz = SESSAO;
     const r = await fetch(comS(TOKEN_URL), { cache:'no-store' });
-    if(r.status === 401){ salvarSessao(''); mostrarLogin('Entre de novo para usar a voz.'); throw new Error('sessao'); }
+    if(r.status === 401){ void confirmarExpiracao(tokenVoz); throw new Error('Voz indisponível agora.'); }
     if(!r.ok) throw new Error('n8n não devolveu o token ('+r.status+')');
     const tk = await r.json();
     if(!tk.token) throw new Error('token vazio do n8n');
@@ -2528,7 +2226,7 @@ class GeminiLive {
           if(sc.modelTurn && sc.modelTurn.parts){
             for(const p of sc.modelTurn.parts){ if(p.inlineData && p.inlineData.data){ this.receber(p.inlineData.data); } }
           }
-          if(sc.turnComplete){ VinciComandoDireto.metrics.endTurn('leda'); this.fimDoTurno(); }
+          if(sc.turnComplete){ VinciComandoDireto.metrics.endTurn('felyx'); this.fimDoTurno(); }
         }
       };
       this.ws.onerror = ()=>{ if(!setupDone) fail(new Error('WebSocket do Gemini falhou')); };
@@ -2539,7 +2237,7 @@ class GeminiLive {
   aceitar(){ return true; }   // 14/11/2026: modo live, sem exigir o nome na frase (ordem do Leandro: "Diga Felyx: proibido")
   // áudio da resposta: toca se o turno chamou o Félix; senão descarta. Na dúvida, segura um instante esperando a transcrição.
   receber(b64){
-    VinciComandoDireto.metrics.audio('leda');
+    VinciComandoDireto.metrics.audio('felyx');
     if(this.decisao === 'sim') return this.playChunk(b64);
     if(this.decisao === 'nao') return;
     if(this.aceitar()){ this.decisao = 'sim'; return this.playChunk(b64); }
@@ -2782,11 +2480,11 @@ class GeminiLive {
     const out = [], medicoes = [];
     for(const fc of (tc.functionCalls||[])){
       let response;
-      const medicao=fc.name==='controlar_casa'?VinciComandoDireto.metrics.begin('leda'):null;
+      const medicao=fc.name==='controlar_casa'?VinciComandoDireto.metrics.begin('felyx'):null;
       if(GEN_FERRAMENTAS[fc.name]){
         // ninguém chamou o Félix (TV, conversa, barulho): não pesquisa e não aciona nada na casa
         if(this.temTranscricao && !this.liberado && !this.ouvido.trim()) await new Promise(ok=>setTimeout(ok, 600));
-        if(!this.aceitar()){ this.decisao = 'nao'; out.push({ id: fc.id, name: fc.name, response: { ignorado: true, aviso: 'Ninguém chamou a Leda. Não diga nada.' } }); continue; }
+        if(!this.aceitar()){ this.decisao = 'nao'; out.push({ id: fc.id, name: fc.name, response: { ignorado: true, aviso: 'Ninguém chamou o Félix. Não diga nada.' } }); continue; }
         const rapida = fc.name === 'abrir_tela';   // troca de tela: instantânea, sem "pensando" e sem barulho de teclado
         this.pensando = !rapida; this.mudo = true;
         if(!rapida) this.onState('thinking');
@@ -2804,7 +2502,7 @@ class GeminiLive {
     if(this.ws && this.ws.readyState===1){ this.ws.send(JSON.stringify({ toolResponse: { functionResponses: out } })); VinciComandoDireto.metrics.response(medicoes); }
   }
   teardown(reason){
-    VinciComandoDireto.metrics.endTurn('leda');
+    VinciComandoDireto.metrics.endTurn('felyx');
     if(this.closed) return; this.closed=true;
     clearInterval(this.vigiaSom);
     this.stopPlayback();
@@ -2910,7 +2608,7 @@ unlockEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' 
 (function autoAbrir(){ /* semIrisAuto */ try{ unlockEl.hidden = true; }catch(e){}
   if(!SESSAO){ mostrarLogin(''); return; }
   try{ VinciOnboarding.talvezAbrir(); }catch(e){}   // onboarding Vinci: uma vez por IA, no primeiro acesso
-  try{ talkBtn.title = 'Fale com a Leda'; talkBtn.setAttribute('aria-label', 'Fale com a Leda'); }catch(e){}
+  try{ talkBtn.title = 'Fale com o Felyx'; talkBtn.setAttribute('aria-label', 'Fale com o Felyx'); }catch(e){}
   return;
 
   if(!SESSAO){ mostrarLogin(''); return; }
@@ -2992,7 +2690,7 @@ window.FERRAMENTAS_MATERIA = {
 /* 13/11/2026: permissão de IA dentro do Felyx Full (antes só existia na tela clássica, que por isso aparecia no lugar do Full) */
 window.felyxIA = (function(){
   const dig = (x)=> String(x||'').replace(/\D/g,'');
-  function chave(){ let t=''; try{ const s = JSON.parse(localStorage.getItem('leda.sessao')||'null'); t = s && s.telefone; }catch(e){} return 'leda.ia.' + dig(t); }
+  function chave(){ let t=''; try{ const s = JSON.parse(localStorage.getItem('felyx.sessao')||'null'); t = s && s.telefone; }catch(e){} return 'felyx.ia.' + dig(t); }
   function ok(){ try{ return JSON.parse(localStorage.getItem(chave())||'null') === true; }catch(e){ return false; } }
   function gravar(v){ try{ localStorage.setItem(chave(), JSON.stringify(v)); }catch(e){} try{ window.webkit.messageHandlers.felyx.postMessage({ tipo:'ia', aceito: v === true }); }catch(e){} try{ window.FelyxAndroid.evento(JSON.stringify({ tipo:'ia', aceito: v === true })); }catch(e){} }
   const el = document.getElementById('iaFull');
@@ -3006,7 +2704,7 @@ window.felyxIA = (function(){
 /* 13/11/2026: recados do app nativo (Siri, atalhos do ícone, notificações) agora também no Full; antes só a tela clássica respondia */
 window.felyxNativo = function(acao, dado){
   const aba = (t)=>{ const m = { vFelyx:'home', felyx:'home', home:'home', dashboard:'dashboard', vDash:'dashboard', rooms:'rooms', salas:'rooms', ambientes:'rooms' }; const b = document.querySelector('[data-tab-target="' + (m[t] || t) + '"]'); if(b) b.click(); };
-  const comando = (frase)=>{ try{ houseRequest({ acao:'comando', token: SESSAO, texto: String(frase) }).catch(()=>{}); }catch(e){} };
+  const comando = (frase)=>{ if(window.VinciGoogleHouseDisconnected?.())return;try{ felyxHouseRequest({ acao:'comando', token: SESSAO, texto: String(frase) }).catch(()=>{}); }catch(e){} };
   if(acao === 'falar' || acao === 'perguntar'){ aba('home'); try{ primeAudio(); }catch(e){} try{ if(!conv) start(); }catch(e){} }
   else if(acao === 'cena' && dado) comando('ativa a cena ' + dado);
   else if(acao === 'comando' && dado) comando(dado);
@@ -3033,22 +2731,12 @@ window.felyxNativo = function(acao, dado){
 <script>
 VinciHouseV2.bind({getTiles:()=>tiles,setTiles:v=>{tiles=v},getRoom:()=>roomActive,getTab:()=>document.getElementById('hud').dataset.tab,getEditing:()=>editing,save:()=>saveTiles(),render:()=>renderMatrix(),closeEditor:()=>closeEditor()});
 </script>
-<script src="base/controle-co-ui.js?v=20261127leda"></script>
 
 
-<link rel="stylesheet" href="base/layout-20261127.css?v=20261127leda">
-<script src="base/layout-20261127.js?v=20261127leda" defer></script><script src="base/atualizar-casa.js?v=20261127leda"></script><script src="base/ia-padrao.js?v=20261127leda" data-ia="leda"></script><script src="base/paineis-google.js?v=20261127leda"></script><script>
-// 27/11/2026: o card do Dashboard abre a aba própria da IA
-(function(){ var a=document.getElementById('receitaAbrir'); if(!a) return;
-  a.addEventListener('click',function(e){ e.preventDefault(); var b=document.querySelector('[data-tab-target="receitas"]'); if(b) b.click(); });
-})();
-</script>
-<script>
-try{ var l=(window.ledaReceitas&&window.ledaReceitas.lista())||[]; if(l.length){ var r=l[new Date().getDate()%l.length]; var d=document.getElementById('receitaDia'); if(d&&r&&r.nome) d.textContent='hoje: '+String(r.nome).toLowerCase(); } }catch(e){}
-</script>
-<link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
-<link rel="stylesheet" href="duo-layout-v2.css?v=duo-rotulos-inteiros">
-<script src="duo-layout-v2.js?v=20261127-duo2" defer></script>
+
+<link rel="stylesheet" href="layout-20261127.css?v=card-inset-20261127b">
+<script src="layout-20261127.js?v=2" defer></script><script src="../vinci/pre-vps/ia-padrao.js" data-ia="felyx"></script><script src="../vinci/pre-vps/paineis-google.js"></script><link rel="stylesheet" href="../app-assets/abas-layout.css?v=20261127-tabs1">
+<link rel="stylesheet" href="duo-layout-v2.css?v=duo-conta-lateral"><link rel="stylesheet" href="duo-avatar-v2.css?v=20261127-ombros-paisagem"><script src="duo-layout-v2.js?v=duo-conta-lateral" defer></script>
 <script src="../app-assets/house-editor.js?v=20261128-edit1"></script>
 <script>
 VinciHouseEditor.bind({getTiles:()=>tiles,getRooms:()=>listaSalas(),getSalas:()=>salas,
