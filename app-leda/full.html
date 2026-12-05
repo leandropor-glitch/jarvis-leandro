@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-google-house="unlinked">
 <head>
 <script>/* 05/12/2026: o update não desloga — sessão antiga da Leda vira a sessão desta página */(function(){try{if(!localStorage.getItem('felyx.sessao')&&!localStorage.getItem('felyx_sessao')){var reg=null;try{reg=JSON.parse(localStorage.getItem('leda.sessao')||'null');}catch(e){}if(!reg||!reg.token){var t=localStorage.getItem('leda_sessao');reg=t?{token:t}:null;}if(localStorage.getItem('leda.signed-out'))reg=null;if(reg&&reg.token){localStorage.setItem('felyx.sessao',JSON.stringify(reg));localStorage.setItem('felyx_sessao',reg.token);}}}catch(e){}})();window.vinciLimparSessaoAntiga=function(){try{localStorage.removeItem('leda.sessao');localStorage.removeItem('leda_sessao');localStorage.setItem('leda.signed-out','1');}catch(e){}};</script>
-<meta name="vinci-build" content="ar-1803h">
+<meta name="vinci-build" content="ar-1803i">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -993,7 +993,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=ar-1803e"></script><script src="cenas-casas.js?v=ar-1803e"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803h"></script><script src="duo-google-house.js?v=ar-1803h"></script><script src="google-house-ui.js?v=ar-1803e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=ar-1803e"></script><script src="cenas-casas.js?v=ar-1803e"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="duo-google-house.js?v=ar-1803i"></script><script src="google-house-ui.js?v=ar-1803e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1620,7 +1620,7 @@ async function rcEnviarGoogle(alvo, btn){
     if(cmd){
       if(!rcOps().includes(cmd[0])) throw Error('Este aplicativo ainda não tem esse comando. Atualize o aplicativo.');
       const quem = window.VinciGoogleHouse?.identity?.(window.VinciGoogleHouseBridge.getState()); if(!quem) throw Error('Casa Google não vinculada. Toque em Atualizar.');
-      const r = await window.VinciGoogleHouseBridge.request(cmd[0], Object.assign({}, quem, cmd[0] === 'ar' ? Object.assign({ dispositivo: t.googleDeviceId, acao: 'passo', graus: cmd[1] }, (()=>{ try{ const v = JSON.parse(localStorage.getItem('felyx.ar.' + t.googleDeviceId) || 'null'); return v && typeof v.t === 'number' ? { alvo: Math.min(30, Math.max(16, v.t + cmd[1])) } : {}; }catch(e){ return {}; } })()) : { dispositivo: t.googleDeviceId }));
+      const r = await window.VinciGoogleHouseBridge.request(cmd[0], Object.assign({}, quem, cmd[0] === 'ar' ? { dispositivo: t.googleDeviceId, acao: 'passo', graus: cmd[1] } : { dispositivo: t.googleDeviceId }));
       ok = !!(r && r.ok === true); msg = r && (r.resultado || r.erro) || '';
       if(ok && cmd[0] === 'ar'){ try{ const k = 'felyx.ar.' + t.googleDeviceId, v = JSON.parse(localStorage.getItem(k) || 'null'); if(v && typeof v.t === 'number') localStorage.setItem(k, JSON.stringify({ t: Math.min(30, Math.max(16, v.t + cmd[1])), em: Date.now() })); }catch(e){} }
     } else {

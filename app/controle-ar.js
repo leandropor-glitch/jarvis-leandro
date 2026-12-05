@@ -98,10 +98,12 @@ async function passo(delta){
  const novo=Math.min(MAX,Math.max(MIN,v.t+delta));if(novo===v.t)return;
  const alvo=atual;alvo.ocupado=true;gravar(alvo.id,novo);dica('Enviando ao Google…');desenhar();
  try{
-  const r=await enviar('ar',{dispositivo:alvo.id,acao:'passo',graus:delta,alvo:novo});   // alvo: temperatura exata (build 33 em diante)
-  if(r&&r.ok===true){dica(String(r.resultado||'Enviado ao Google.'));}
-  else{gravar(alvo.id,v.t);dica('O Google não aceitou: '+String(r&&(r.resultado||r.erro)||'sem resposta'));}
- }catch(e){gravar(alvo.id,v.t);dica(String(e&&e.message||e));}
+  // 05/12 (Leandro): provado no Ar da Suíte (Way210) que o passo de 1 °C chega ao ar (bipe). O Google recusa a
+  // temperatura exata nesse tipo de ar e a leitura dele não é confiável: o mostrador segue o último valor enviado.
+  const r=await enviar('ar',{dispositivo:alvo.id,acao:'passo',graus:delta});
+  if(r&&r.ok===true){dica('Enviado ao ar: '+(delta>0?'+':'−')+Math.abs(delta)+' °C');}
+  else{gravar(alvo.id,v.t);dica('O ar não recebeu o comando. Tente de novo.');}
+ }catch(e){gravar(alvo.id,v.t);dica(/vinculad/i.test(String(e&&e.message))?String(e.message):'O ar não recebeu o comando. Tente de novo.');}
  finally{alvo.ocupado=false;if(atual===alvo)desenhar();}
 }
 async function ligaDesliga(){
