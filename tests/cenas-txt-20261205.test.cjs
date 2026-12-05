@@ -39,6 +39,6 @@ host.VinciGoogleHouseAllowed=()=>true;
  [j,c]=await run('Cozinha');assert.deepEqual(c.map(x=>x[0]+x[1]),['ligar3'],'Cozinha inverte');
  [j,c]=await run('Apple TV');assert.equal(j.ok,false);assert.equal(c.length,0,'nada enviado');console.log('Apple TV:',j.text);
  [j,c]=await run('Master OFF');assert(!c.some(x=>x[1]==='19'),'câmera fora');assert(c.some(x=>x[1]==='16')&&c.some(x=>x[1]==='17')&&c.some(x=>x[1]==='18'));console.log('Master OFF',j.ok,c.length,'ops |',j.text);
- [j,c]=await run('Boa Noite');assert(!c.some(x=>x[1]==='16'||x[1]==='17'),'quartos fora na Boa Noite');console.log('Boa Noite',j.ok,c.length,'ops |',j.text);
+ [j,c]=await run('Boa Noite');assert(c.some(x=>x[1]==='16')&&c.some(x=>x[1]==='17'),'quartos na Boa Noite');console.log('Boa Noite',j.ok,c.length,'ops |',j.text);
  console.log('TODOS OS TESTES PASSARAM');process.exit(0);
 })().catch(e=>{console.error('FALHOU',e);process.exit(1);});
