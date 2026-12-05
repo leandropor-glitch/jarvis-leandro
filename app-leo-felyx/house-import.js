@@ -86,7 +86,20 @@ function merge(amazon,google){
   const cena={nome:r.nome,acoes,faltam};
   if(acoes.length)cenas.push(cena);else cenasIncompletas.push(cena);
  }
- return {operaveis,duplicados,soAmazon,cenas,cenasIncompletas};
+ return {operaveis,duplicados,soAmazon,cenas,cenasIncompletas,comodos:suggestRooms(google,amazon,duplicados)};
 }
-root.VinciHouseImport={fold,similar,parseScreen,parseScreens,merge,bestGoogle};
+/* Cômodos sugeridos (04/12, Leandro: "sugere os cômodos"). Ordem: cômodo do Google; se o aparelho não tem cômodo
+ * no Google, o cômodo em que ele aparecia na Amazon. Só sugestão: nada é gravado no Google. */
+function suggestRooms(google,amazon,duplicados){
+ const byGoogleId=new Map();
+ for(const d of duplicados||[]){const a=((amazon&&amazon.aparelhos)||[]).find(x=>fold(x.nome)===fold(d.amazon));if(a&&a.comodo)byGoogleId.set(d.id,a.comodo);}
+ const rooms=new Map();
+ for(const g of google||[]){
+  const nome=clean(g.ambiente)||byGoogleId.get(g.id)||'';const key=fold(nome)||'~';
+  if(!rooms.has(key))rooms.set(key,{nome:nome||'Sem cômodo',origem:clean(g.ambiente)?'google':(nome?'amazon':''),aparelhos:[]});
+  rooms.get(key).aparelhos.push(g.nome);
+ }
+ return [...rooms.values()].sort((a,b)=>(a.nome==='Sem cômodo')-(b.nome==='Sem cômodo')||a.nome.localeCompare(b.nome,'pt'));
+}
+root.VinciHouseImport={fold,similar,parseScreen,parseScreens,merge,bestGoogle,suggestRooms};
 })(typeof window==='object'?window:globalThis);
