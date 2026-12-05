@@ -100,7 +100,7 @@ function start(done,opts){
   kids.push(save);screen('Sua casa',...kids);
  }
  dialog.showModal?dialog.showModal():dialog.setAttribute('open','');
- if(fromOnboarding&&!canReadPrints())stepGoogle();else stepAmazon(opts.amazonVinculada===true);
+ stepGoogle();  // 05/12/2026 (Leandro): sem etapa Amazon — a casa vai direto pelo vínculo que já rodava liso.
  open={close:finish};return open;
 }
 root.VinciHouseImportUI={start,canReadPrints};
