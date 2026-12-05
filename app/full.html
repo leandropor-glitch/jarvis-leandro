@@ -674,7 +674,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #casa4dP{order:7!important;grid
     <aside class="col right">
       <section class="panel matrix" id="matrix" aria-label="Comandos da casa">
         <div class="ph"><span class="k"><i></i><b class="lbDash">favoritos</b><b class="lbSala">ambientes</b></span><button class="pb" id="editBtn" type="button" data-on="0">edit</button></div>
-        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua conta Google</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular Google</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação Google…</p><p id="houseTileNotice" role="status" aria-live="polite" hidden style="margin:.5rem 0;line-height:1.4;overflow-wrap:anywhere"></p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
+        <nav class="pavBar" id="pavBar" aria-label="Pavimentos" hidden></nav><nav class="roombar" id="roomBar" role="tablist" aria-label="Cômodos"></nav><div class="editor" id="roomEditor" hidden><label>nome do ambiente<input id="rmName" maxlength="22" autocomplete="off"></label><label>pavimento<select id="rmPav"></select></label><div class="eb"><button class="pb" id="rmSave" type="button">salvar</button><button class="pb" id="rmDel" type="button">excluir ambiente</button><button class="pb" id="rmCancel" type="button">cancelar</button></div><div class="hint">toque na sala selecionada para renomear. as cenas escolhem a sala no editor da cena.</div></div><div class="dicaOrdem" id="dicaOrdem">arraste um botão para mudar a posição · toque para editar</div><div class="ghome" id="ghome" hidden><a class="pb" id="googleOnboardingLink" href="#vonb" hidden>Vincule sua casa</a><button class="pb" type="button" id="ghomeBtn" hidden>Vincular casa</button></div><p id="googleHouseNotice" role="status">Verificando disponibilidade da vinculação da casa…</p><p id="houseTileNotice" role="status" aria-live="polite" hidden style="margin:.5rem 0;line-height:1.4;overflow-wrap:anywhere"></p><div class="grid" id="grid"></div><span class="aviso-cena" id="avisoCena" role="status" aria-live="polite"></span>
         <div class="editor" id="editor" hidden>
           <div class="edTipoLinha"><label>tipo<select id="edTipo"><option value="cena">cena</option><option value="aparelho">aparelho</option><option value="controle">controle remoto</option><option value="frase">frase livre</option></select></label><label>qual<select id="edAlvo"></select></label><button class="pb" id="edAtualizar" type="button">atualizar lista</button></div>
           <label>nome no botão<input id="edName" maxlength="22" autocomplete="off"></label>
@@ -720,7 +720,7 @@ html body #hud#hud#hud#hud[data-tab="dashboard"] #casa4dP{order:7!important;grid
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=sem-botao-web-20261204"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=erros-google-20261204"></script><script src="duo-google-house.js?v=amazon-google-20261204"></script><script src="google-house-ui.js?v=amazon-google-20261204"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=google-amazon-20261204d"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205a"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=erros-google-20261204"></script><script src="duo-google-house.js?v=casa-20261205a"></script><script src="google-house-ui.js?v=casa-20261205a"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205a"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1279,7 +1279,7 @@ document.querySelectorAll('#addSheet .tabs button').forEach(b=> b.addEventListen
 document.getElementById('addBusca').addEventListener('input', renderAdicionar);
 document.getElementById('addFechar').addEventListener('click', fecharAdicionar);
 document.getElementById('addSheet').addEventListener('click', (e)=>{ if(e.target.id === 'addSheet') fecharAdicionar(); });
-document.getElementById('addAtualizar').addEventListener('click', async (e)=>{ const b = e.currentTarget; b.textContent = 'Atualizando…'; b.disabled = true; const r = await atualizarCenas().catch(()=>({ ok:false })); b.disabled = false; b.textContent = r.ok ? 'Atualizado' : r.google_pendente ? 'Casa atualizada; Google pendente' : 'Não consegui ler a central'; renderAdicionar(); setTimeout(()=>{ b.textContent = 'Atualizar dispositivos e cenas'; }, 3000); });
+document.getElementById('addAtualizar').addEventListener('click', async (e)=>{ const b = e.currentTarget; b.textContent = 'Atualizando…'; b.disabled = true; const r = await atualizarCenas().catch(()=>({ ok:false })); b.disabled = false; b.textContent = r.ok ? 'Atualizado' : r.google_pendente ? 'Casa atualizada; sincronização pendente' : 'Não consegui ler a central'; renderAdicionar(); setTimeout(()=>{ b.textContent = 'Atualizar dispositivos e cenas'; }, 3000); });
 
 /* Pavimentos (Ambientes > editar): agrupam os ambientes. Sem pavimento cadastrado, a barra não aparece. */
 let pavAtivo = '';
@@ -1426,7 +1426,7 @@ function alvoDoTile(t, tipo){ const f = String(t.f||''); if(tipo === 'controle')
 document.getElementById('edTipo').addEventListener('change', (e)=>{ edPreencherAlvos(e.target.value, ''); });
 document.getElementById('edAlvo').addEventListener('change', edAplicarAlvo);
 edName.addEventListener('input', ()=>{ edName.dataset.auto = '0'; });
-document.getElementById('edAtualizar').addEventListener('click', async (e)=>{ const b = e.currentTarget; b.textContent = 'atualizando…'; b.disabled = true; const r = await atualizarCenas().catch(()=>({ok:false})); b.disabled = false; b.textContent = r.ok ? ('atualizada · ' + r.total_cenas + ' cenas') : r.google_pendente ? 'casa atualizada; Google pendente' : 'não consegui ler a central'; edPreencherAlvos(document.getElementById('edTipo').value, document.getElementById('edAlvo').value); setTimeout(()=>{ b.textContent = 'atualizar lista'; }, 3500); });
+document.getElementById('edAtualizar').addEventListener('click', async (e)=>{ const b = e.currentTarget; b.textContent = 'atualizando…'; b.disabled = true; const r = await atualizarCenas().catch(()=>({ok:false})); b.disabled = false; b.textContent = r.ok ? ('atualizada · ' + r.total_cenas + ' cenas') : r.google_pendente ? 'casa atualizada; sincronização pendente' : 'não consegui ler a central'; edPreencherAlvos(document.getElementById('edTipo').value, document.getElementById('edAlvo').value); setTimeout(()=>{ b.textContent = 'atualizar lista'; }, 3500); });
 function closeEditor(){ editorEl.hidden = true; editing = -1; if(!editMode) matrixEl.dataset.edit = '0'; }
 document.getElementById('edSave').addEventListener('click', ()=>{ if(editing < 0) return; const tp = document.getElementById('edTipo').value, al = document.getElementById('edAlvo').value; tiles[editing] = { ...tiles[editing], n: edName.value.trim().slice(0,22), f: tiles[editing].f, f2: tiles[editing].f2, s: document.getElementById('edRoom').value, rc: document.getElementById('edRc').value, fav: document.getElementById('edFav').checked }; if(tp === 'controle' && al) tiles[editing].ctl = al; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
 document.getElementById('edClear').addEventListener('click', ()=>{ if(editing < 0) return; tiles[editing] = { n:'', f:'', f2:'' }; delete tileOn[editing]; saveOn(); saveTiles(); renderMatrix(); closeEditor(); });
@@ -1486,9 +1486,9 @@ async function runTile(i, btn){
     const j=await r.json();
     if(SESSAO!==session||sessaoCaiu(r,j))return;
     ok=j.ok===true;
-    texto=String(j.text||j.mensagem||j.erro||(ok?'Comando confirmado pela casa Google.':'O Google não confirmou o comando.'));
+    texto=String(j.text||j.mensagem||j.erro||(ok?'Comando confirmado pela casa.':'A casa não confirmou o comando.'));
     observed=j.ligado;
-  }catch(e){texto=String(e?.message||'O Google não respondeu ao comando.');}
+  }catch(e){texto=String(e?.message||'A casa não respondeu ao comando.');}
   finally{pendingHouseTiles.delete(key);}
   if(SESSAO!==session||!window.VinciGoogleHouseAllowed?.()||!window.VinciGoogleHouse.sameIdentity(binding,bridge.getState()))return;
   const currentIndex=tiles.findIndex(tile=>cena?tile.googleSceneId===id:tile.googleDeviceId===id);
@@ -1917,7 +1917,7 @@ const felyxHouseRequest=VinciGoogleHouse.createHouseRouter(window,()=>window.Vin
  body=>fetch(N8N+'/felix/app',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
 
 async function apoioGen(acao, dados){
-  if(acao==='automacao')return {ok:false,erro:'Programação de automações Google indisponível neste aplicativo.'};
+  if(acao==='automacao')return {ok:false,erro:'Programação de automações indisponível neste aplicativo.'};
   if(acao==='automacao'&&window.VinciGoogleHouseMode?.())return {ok:false,erro:'Programação de automações Google ainda não disponível neste aplicativo.'};
   const r = await fetch(APOIO_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({ sessao: SESSAO, acao }, dados)) });
   const j = await r.json().catch(()=>({}));
@@ -1927,7 +1927,7 @@ async function apoioGen(acao, dados){
 let casaGen = { aparelhos:[], cenas:[] };
 // 22/11 (Leandro): a lista de cenas e aparelhos só é relida na central quando o cliente pede (sem agendamento).
 async function atualizarCenas(){
-  if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
+  if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua casa primeiro.'};
   try{const data=await window.VinciGoogleHouseBridge.refresh();return {ok:true,data:VinciCasaDisplay.normalizar({aparelhos:data.dispositivos,cenas:(data.cenas||[]).map(c=>c.nome)})};}
   catch(error){return {ok:false,erro:error.message};}
 }
@@ -1964,7 +1964,7 @@ const GEN_FERRAMENTAS = {
     const ja = hud.dataset.tab === alvo; b.click(); return { ok:true, tela: alvo === 'rooms' ? 'ambientes' : alvo, ja_estava: ja, responda: 'Ok.' };
   },
   async controlar_casa({ dispositivo, acao }){
-    if(window.VinciGoogleHouseDisconnected?.())return {ok:false,erro:"Casa desconectada. Conecte sua conta Google."};
+    if(window.VinciGoogleHouseDisconnected?.())return {ok:false,erro:"Casa desconectada. Conecte sua casa."};
     const r = await felyxHouseRequest({ acao:'comando', token: SESSAO, texto: comandoCasa(dispositivo, acao) });
     const j = await r.json();
     // comando da casa que falhou vai sozinho para o registro de falhas (o Claude é acionado e corrige)
@@ -1974,7 +1974,7 @@ const GEN_FERRAMENTAS = {
   },
   // favoritos = a matriz de 32 botões de comando da tela (fica salva neste aparelho)
   async favoritos({ operacao, nome, novo_nome, posicao, posicao2 }){
-    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
+    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua casa primeiro.'};
     const achar = (n)=> tiles.findIndex(t => t.n && t.n.toLowerCase() === String(n||'').trim().toLowerCase());
     const pos = (p)=> { const k = Number(p); return Number.isInteger(k) && k >= 1 && k <= tiles.length ? k - 1 : -1; };
     const lista = ()=> tiles.map((t, i)=> ({ posicao: i + 1, nome: t.n || '(vazio)' }));
@@ -2012,7 +2012,7 @@ const GEN_FERRAMENTAS = {
   },
   // 13/11/2026: ambientes por conversa (dividir a casa, criar, renomear, excluir, mover botões); vale neste aparelho, igual ao "editar"
   async ambientes({ operacao, ambientes: grupos, nome, novo_nome, botoes, ambiente }){
-    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua conta Google primeiro.'};
+    if(window.VinciGoogleHouseAllowed?.()!==true)return {ok:false,erro:'Vincule sua casa primeiro.'};
     const norm = (s)=> String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
     const semAmb = roomConfig.semComodo || 'Outros';
     const nomeOk = (n)=> String(n||'').trim().slice(0,22);
@@ -2183,7 +2183,7 @@ VinciHouseVoice.install({
   showRooms:(name)=>{if(name)roomActive=name;pavAtivo='';try{localStorage.setItem(roomStoreKey,roomActive)}catch(e){}document.querySelector('[data-tab-target="rooms"]').click();VinciHouseV2.afterRender();},
   filter:category=>VinciHouseV2.setFilter(category)
 },GEN_FERRAMENTAS,GEN_TOOLS);
-for(const name of ['favoritos','ambientes','organizar_casa','controlar_casa','estado_casa','automacoes']){const original=GEN_FERRAMENTAS[name];if(original)GEN_FERRAMENTAS[name]=async(...args)=>window.VinciGoogleHouseAllowed?.()===true?original(...args):{ok:false,erro:'Vincule sua conta Google primeiro.'};}
+for(const name of ['favoritos','ambientes','organizar_casa','controlar_casa','estado_casa','automacoes']){const original=GEN_FERRAMENTAS[name];if(original)GEN_FERRAMENTAS[name]=async(...args)=>window.VinciGoogleHouseAllowed?.()===true?original(...args):{ok:false,erro:'Vincule sua casa primeiro.'};}
 /* 13/11/2026: falha nunca morre calada. Ferramenta que quebra ou volta "indisponível" vai sozinha para o registro de falhas
    (felyx_falhas, que o Claude lê e cobra), no máximo um aviso igual a cada 10 minutos, sem falar nada ao cliente.
    Outros pontos do app (microfone, fala, áudio) avisam com window.vinciFalha(pedido, erro). */
@@ -2657,7 +2657,12 @@ unlockEl.addEventListener('pointerdown', liberarEComecar);
 unlockEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') liberarEComecar(); });
 (function autoAbrir(){ /* semIrisAuto */ try{ unlockEl.hidden = true; }catch(e){}
   if(!SESSAO){ mostrarLogin(''); return; }
-  try{ VinciOnboarding.talvezAbrir(); }catch(e){}   // onboarding Vinci: uma vez por IA, no primeiro acesso
+  try{
+    // Link de onboarding: ?onboarding=casa (ou #vonb) abre direto "Vincular sua casa"; ao concluir, entra no app.
+    const _onb = (new URLSearchParams(location.search).get('onboarding') || '').trim() || (location.hash === '#vonb' ? 'casa' : '');
+    if(_onb){ VinciOnboarding.abrirCasa(); }
+    else { VinciOnboarding.talvezAbrir(); }   // onboarding Vinci: uma vez por IA, no primeiro acesso
+  }catch(e){}
   try{ talkBtn.title = 'Fale com o Felyx'; talkBtn.setAttribute('aria-label', 'Fale com o Felyx'); }catch(e){}
   return;
 
