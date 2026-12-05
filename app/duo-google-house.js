@@ -56,7 +56,10 @@ function txtDefinitions(r,houseName){
  const casa=defs&&Array.isArray(defs.casas)?defs.casas.find(c=>norm(c.casa)&&norm(c.casa)===norm(houseName)):null;
  try{
   if(casa){const v=JSON.stringify({versao:defs.versao,casa:casa.casa,apto:casa.apto,cenas:casa.cenas});if(localStorage.getItem(k)!==v)localStorage.setItem(k,v);}
-  const saved=JSON.parse(localStorage.getItem(k)||'null');return saved&&Array.isArray(saved.cenas)?saved.cenas:[];
+  const saved=JSON.parse(localStorage.getItem(k)||'null');
+  // Cópia no servidor, por conta: o arquivo da casa manda a cópia local para a conta; sem arquivo, a conta devolve as cenas.
+  try{root?.VinciCenasConta?.sincronizar({estrutura:identity(r).structureId,local:saved,fonte:casa?'arquivo':'conta',aplicar:d=>{try{localStorage.setItem(k,JSON.stringify(d));}catch(e){}}});}catch(e){}
+  return saved&&Array.isArray(saved.cenas)?saved.cenas:[];
  }catch(e){return [];}
 }
 function resolveTxtScene(def,house,all){
