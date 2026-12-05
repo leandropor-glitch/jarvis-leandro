@@ -97,8 +97,8 @@ async function passo(delta){
  const novo=Math.min(MAX,Math.max(MIN,v.t+delta));if(novo===v.t)return;
  const alvo=atual;alvo.ocupado=true;gravar(alvo.id,novo);dica('Enviando ao Google…');desenhar();
  try{
-  const r=await enviar('ar',{dispositivo:alvo.id,acao:'passo',graus:delta});
-  if(r&&r.ok===true){dica('');}
+  const r=await enviar('ar',{dispositivo:alvo.id,acao:'passo',graus:delta,alvo:novo});   // alvo: temperatura exata (build 33 em diante)
+  if(r&&r.ok===true){dica(String(r.resultado||'Enviado ao Google.'));}
   else{gravar(alvo.id,v.t);dica('O Google não aceitou: '+String(r&&(r.resultado||r.erro)||'sem resposta'));}
  }catch(e){gravar(alvo.id,v.t);dica(String(e&&e.message||e));}
  finally{alvo.ocupado=false;if(atual===alvo)desenhar();}
@@ -109,7 +109,7 @@ async function ligaDesliga(){
  try{
   const r=await enviar(quer?'ligar':'desligar',{dispositivo:alvo.id});
   if(r&&typeof r.ligado==='boolean')alvo.ligado=r.ligado;
-  dica(r&&r.ok===true?'':(r&&r.confirmado===false?'Comando enviado; o Google ainda não confirmou.':'O Google não aceitou o comando.'));
+  dica(r&&r.ok===true?(quer?'Ligado pelo Google.':'Desligado pelo Google.'):(r&&r.confirmado===false?'Comando enviado; o Google ainda não confirmou.':'O Google não aceitou o comando.'));
   try{alvo.aoMudar&&alvo.aoMudar(alvo.ligado);}catch(e){}
  }catch(e){dica(String(e&&e.message||e));}
  finally{alvo.ocupado=false;if(atual===alvo)desenhar();}
