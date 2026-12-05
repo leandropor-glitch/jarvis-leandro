@@ -160,6 +160,9 @@ def gerar(ia):
     leda = LEDA_FONTE.read_text(encoding='utf-8')
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='ia-')) / c['dir']
     shutil.copytree(FELYX, tmp)
+    # 05/12 (Claude): as cenas do Felyx (casa Way210) não vão para outro app; cada app tem as suas, na conta dele.
+    (tmp / 'cenas-casas.js').write_text("/* Cenas deste app ficam na conta (servidor). */\n(function(r){var d={versao:'',casas:[]};if(typeof module==='object'&&module.exports)module.exports=d;if(r)r.VinciCenasCasas=d;})(typeof window==='object'?window:null);\n")
+    (tmp / 'cenas-conta.js').unlink(missing_ok=True)
     for velho in ['felyx-avatar-aprovado-20261127.png', 'felyx-avatar-ombros-20261127.png', 'felyx-retrato.jpg', 'felyx-retrato-16x9.jpg']:
         (tmp / velho).unlink(missing_ok=True)
     for nome in c['proprios']:
