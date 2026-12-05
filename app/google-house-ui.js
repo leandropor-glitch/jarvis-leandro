@@ -136,7 +136,7 @@ function install(options){
  root.VinciGoogleHouseBridge=bridge;
  root.VinciGoogleHousePermittedTile=tile=>{
   if(!allowed())return false;const house=bridge.getInventory();if(!root.VinciGoogleHouse.sameIdentity(current,house))return false;
-  return tile.googleDeviceId?current.operations.includes('ligar')&&current.operations.includes('desligar')&&house.dispositivos.some(d=>String(d.id)===String(tile.googleDeviceId)&&d.liga_desliga===true):tile.googleSceneId?current.operations.includes('executarCena')&&(house.cenas||[]).some(c=>String(c.id)===String(tile.googleSceneId)&&(c.executavel===true||c.txt===true)):false;
+  return tile.googleDeviceId?current.operations.includes('ligar')&&current.operations.includes('desligar')&&house.dispositivos.some(d=>String(d.id)===String(tile.googleDeviceId)&&d.liga_desliga===true):tile.googleSceneId?(house.cenas||[]).some(c=>String(c.id)===String(tile.googleSceneId)&&(c.txt===true||(current.operations.includes('executarCena')&&c.executavel===true))):false;
  };
  // Native imports allow presentation edits, not arbitrary commands without a Google ID.
  for(const id of ['edPhrase','edPhrase2','edTipo','edAlvo','edRc']){const field=doc.getElementById(id);if(field){field.disabled=true;const label=field.closest?.('label');if(label)label.hidden=true;}}
@@ -174,7 +174,11 @@ function install(options){
  }
  // 04/12/2026 (Leandro): desvinculou o Google, volta o onboarding todo, do começo.
  function restartOnboarding(){try{const o=root.VinciOnboarding;if(o&&typeof o.abrir==='function'){if(typeof o.limpar==='function')o.limpar();o.abrir();}else if(root.VinciHouseImportUI)root.VinciHouseImportUI.start();}catch(e){}}
- button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)restartOnboarding();return r;});refresh.onclick=()=>run(()=>bridge.refresh());
+ button.onclick=()=>run(async()=>{if(!allowed())return connectAndLoad();const r=await bridge.disconnect();if(r&&!r.cancelled)restartOnboarding();return r;});refresh.onclick=async()=>{
+  // 05/12/2026 (Leandro): "Atualizar" também traz a versão nova da página publicada; o app aberto não recarrega sozinho.
+  try{if(root.fetch&&root.location&&/^https:/.test(root.location.href)){const r=await root.fetch(root.location.href.split('#')[0],{cache:'no-store'});const t=r.ok?await r.text():'';const m=/<meta name="vinci-build" content="([^"]+)"/.exec(t),cur=doc.querySelector?.('meta[name="vinci-build"]')?.content;if(m&&cur&&m[1]!==cur){root.location.reload();return;}}}catch(e){}
+  return run(()=>bridge.refresh());
+ };
  const start=()=>{if(owner()==='signed-out'||!bridge.available()){draw(bridge.getState());return;}
   if(busy)return;
   backgroundCheck=run(async()=>{const state=await bridge.status();if(state.connected)await bridge.refresh();});

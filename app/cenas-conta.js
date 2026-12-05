@@ -14,8 +14,11 @@ async function chamar(corpo){
 async function sincronizar({estrutura,local,fonte,aplicar}){
  const chave=token()+'|'+estrutura+'|'+(local&&local.versao||'');if(!estrutura||feito.has(chave))return;feito.add(chave);
  const lido=await chamar({acao:'ler',estrutura});if(!lido||lido.ok!==true)return;
+ // 05/12/2026 (Leandro): mesmo login = mesmas cenas em qualquer aparelho; a conta no servidor guarda a cena valendo.
+ // Casa com pasta de cenas: o cena.txt é a fonte e sobe para a conta quando muda. Sem pasta: a conta manda.
+ // A cópia do aparelho só vale sem internet.
  if(fonte==='arquivo'){if(local&&Array.isArray(local.cenas)&&lido.versao!==local.versao)await chamar({acao:'salvar',estrutura,dados:local});return;}
- if(lido.dados&&Array.isArray(lido.dados.cenas)&&(!local||local.versao!==lido.versao)){aplicar({...lido.dados,versao:lido.versao});try{w.VinciGoogleHouseBridge?.refresh?.();}catch(e){}}
+ if(lido.dados&&Array.isArray(lido.dados.cenas)&&(!local||local.versao!==lido.versao)){aplicar({...lido.dados,versao:lido.versao});try{if(w.VinciGoogleHouseBridge?.getState?.().verified)w.VinciGoogleHouseBridge.refresh().then(()=>w.VinciGoogleHouseRedraw?.()).catch(()=>{});}catch(e){}}
 }
 w.VinciCenasConta={sincronizar};
 })(window);
