@@ -104,10 +104,10 @@ function install(options){
   if(!account&&typeof box.prepend==='function'){account=doc.createElement('span');account.id='ghomeConta';account.className='ghome-conta';box.prepend(account);}
   if(account){account.hidden=!verified;account.textContent=verified?['Casa vinculada',state.email,state.house].filter(Boolean).join(' · '):'';}
   refresh.hidden=!verified;refresh.disabled=busy;edit.hidden=!verified;
-  // 04/12/2026: importar cenas da Amazon (só aparece se o app lê prints; botão que não funciona não existe).
-  let imp=doc.getElementById('ghomeAmazon');
-  if(!imp&&typeof box.append==='function'&&typeof doc.createElement==='function'){imp=doc.createElement('button');imp.type='button';imp.id='ghomeAmazon';imp.className='pb';imp.textContent='Importar da Amazon';imp.onclick=()=>{try{root.VinciHouseImportUI&&root.VinciHouseImportUI.start();}catch(e){}};box.append(imp);}
-  if(imp){imp.hidden=!(verified&&(state.operations||[]).includes('lerPrints')&&root.VinciHouseImportUI);imp.disabled=busy;}
+  // 05/12/2026 (Leandro): "Importar cenas" abre a tela PRINT DAS CENAS (prints ou vídeo). Aparece com a casa vinculada.
+  let imp=doc.getElementById('ghomeCenas');
+  if(!imp&&typeof box.append==='function'&&typeof doc.createElement==='function'){imp=doc.createElement('button');imp.type='button';imp.id='ghomeCenas';imp.className='pb';imp.textContent='Importar cenas';imp.onclick=()=>{try{root.VinciOnboarding&&root.VinciOnboarding.abrirCenas();}catch(e){}};box.append(imp);}
+  if(imp){imp.hidden=!(verified&&root.VinciOnboarding);imp.disabled=busy;}
   if(!verified)options.lock();
   options.render();
   if(!busy){

@@ -162,7 +162,7 @@
   }
 
   /* ---------- tela ---------- */
-  let el = null, passo = 0, rascunho = null;
+  let el = null, passo = 0, rascunho = null, soCenas = false;
   function css(){
     if(document.getElementById('vonbCss')) return;
     const st = document.createElement('style'); st.id = 'vonbCss';
@@ -226,6 +226,7 @@
 
   function abrir(cb, etapaInicial){
     if(!sincronizarSessao()) return;
+    if(etapaInicial !== 'cenas') soCenas = false;
     if(typeof cb === 'function') aoTerminar.add(cb);
     if(el) return;
     geracao++; // leituras iniciadas antes da edição não podem substituí-la
@@ -240,7 +241,7 @@
       whatsapp: base.whatsapp || '',
       contaCasa: base.contaCasa || ''
     };
-    passo = etapaInicial === 'casa' ? PASSOS.indexOf('casa') : 0;
+    passo = (etapaInicial && PASSOS.indexOf(etapaInicial) > 0) ? PASSOS.indexOf(etapaInicial) : 0;
     el = document.createElement('div'); el.id = 'vonb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Primeiros passos');
     document.body.appendChild(el);
     desenhar();
@@ -313,6 +314,7 @@
         <p>O seu serviço é ativado em até 24 horas. A confirmação chega no e-mail ${esc(rascunho.email.trim())}.</p>`;
       rotulo = 'Começar a conversar';
     }
+    if(id === 'cenas' && soCenas){ rotulo = 'Concluir'; voltar = false; }
     el.innerHTML = `<div class="cx"><div class="ia">${esc(nome)} · Vinci</div>${id !== 'fim' ? `<div class="pt" aria-label="Passo ${passo + 1} de ${PASSOS.length - 1}">${pontos}</div>` : ''}
       <div class="tela">${corpo}</div><div class="er" id="vonbErro" aria-live="polite"></div>
       <div class="bt"><button type="button" class="pri" id="vonbSeguir" ${podeSeguir ? '' : 'disabled'}>${rotulo}</button>
@@ -446,6 +448,7 @@
     seguir.onclick = async ()=>{
       if(!vigente()) return;
       if(id === 'casa' && !casaConfirmada()){ seguir.disabled = true; return; }
+      if(id === 'cenas' && soCenas){ fechar(true); return; }
       if(id === 'termos'){ seguir.disabled = true; seguir.textContent = 'Salvando…'; await concluir(); return; }
       if(id === 'fim'){ fechar(true); return; }
       passo++; desenhar();
@@ -470,6 +473,7 @@
   }
 
   function fechar(terminou){
+    soCenas = false;
     sincronizarSessao();
     geracao++;
     el?.remove(); el = null; rascunho = null;
@@ -502,6 +506,18 @@
     }
     abrir(null, 'casa');
     document.getElementById('vonbVoltar').onclick = () => fechar(false);
+  }
+
+  // 05/12/2026 (Leandro): botão "Importar cenas" (Ambientes e Dashboard) abre direto a tela PRINT DAS CENAS (prints ou vídeo).
+  function abrirCenas() {
+    if(!sincronizarSessao()) return;
+    soCenas = true;
+    if(el){
+      if(PASSOS[passo] !== 'cenas'){ passo = PASSOS.indexOf('cenas'); desenhar(); }
+      return;
+    }
+    abrir(null, 'cenas');
+    const v = document.getElementById('vonbVoltar'); if(v) v.onclick = () => fechar(false);
   }
 
   async function talvezAbrir(cb){
@@ -537,6 +553,7 @@
 
   window.VinciOnboarding = {
     abrirCasa,
+    abrirCenas,
     CONFIG,
     iniciar(o){ opt = Object.assign(opt, o || {}); sincronizarSessao(); perfil = normalizar(lerLocal()); setTimeout(aplicarInteresses, 0); },
     aplicarInteresses,
