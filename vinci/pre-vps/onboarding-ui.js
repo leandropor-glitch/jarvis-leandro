@@ -33,17 +33,18 @@
       ],
       // 24/11/2026 (Leandro): rosto em vídeo e WhatsApp são só do Felyx.
       felyx: [ { id:'liveavatar', rotulo:'Rosto em vídeo (Live Avatar)' }, { id:'whatsapp', rotulo:'WhatsApp' } ],
-      leda: [ { id:'receitas', rotulo:'Receitas' } ]
+      leda: [ { id:'receitas', rotulo:'Receitas' } ],
+      paola: [ { id:'receitas', rotulo:'Receitas' } ]
     },
     ambientesPadrao: ['Sala', 'Cozinha', 'Suíte', 'Quarto', 'Escritório', 'Varanda', 'Área de serviço'],
     textoPlano: 'Os valores seguem a sua proposta. Recursos extras podem ser ligados depois.'
   };
 
-  const NOMES = { felyx:'Felyx', leda:'Leda', leo:'Leo', barbara:'Barbara' };
-  const COM_ARTIGO = { felyx:'o Felyx', leda:'a Leda', leo:'o Leo', barbara:'a Barbara' };
+  const NOMES = { felyx:'Felyx', leda:'Leda', leo:'Leo', barbara:'Barbara', paola:'Paola' };
+  const COM_ARTIGO = { felyx:'o Felyx', leda:'a Leda', leo:'o Leo', barbara:'a Barbara', paola:'a Paola' };
   // 04/12/2026: a Barbara segue o fluxo do Felyx (casa pelo Google nativo), com o próprio nome.
   // 05/12/2026 (Leandro): onboarding igual nos 5 apps — "Conectar CASA" (sem Amazon) + "PRINT DAS CENAS".
-  const modeloFelyx = ()=> opt.ia === 'felyx' || opt.ia === 'barbara' || opt.ia === 'leo';
+  const modeloFelyx = ()=> ['felyx','barbara','leo','leda','paola'].includes(opt.ia);   // todos iguais ao Felyx
   let opt = { ia:'felyx', sessao: ()=>'' , salas: null };
   let perfil = null;          // perfil salvo (ou em edição)
   let parcial = null;         // perfil ainda não concluído vindo do servidor (ex.: como chamar já registrado)
