@@ -23,8 +23,10 @@ function acaoDe(texto) {
   return null;
 }
 
-function lerCena(arquivo) {
-  const linhas = fs.readFileSync(arquivo, 'utf8').split(/\r?\n/);
+function lerCena(arquivo) { const c = lerTexto(fs.readFileSync(arquivo, 'utf8')); if (!c.nome) throw new Error('Sem "CENA:" em ' + arquivo); return c; }
+// Lê o texto de UM cena.txt (também usado pelo leitor automático do servidor).
+function lerTexto(texto) {
+  const linhas = String(texto || '').split(/\r?\n/);
   const cena = { nome: '', passos: [], notas: [], naoEntendi: [] };
   for (const bruta of linhas) {
     const linha = bruta.trim();
@@ -59,7 +61,6 @@ function lerCena(arquivo) {
     }
     cena.passos.push({ ...acao, alvo, desc });
   }
-  if (!cena.nome) throw new Error('Sem "CENA:" em ' + arquivo);
   // Cena de um passo só que executa algo pelo nome: o próprio nome da cena também serve para achar a cena do Google.
   if (cena.passos.length === 1 && cena.passos[0].t === 'cena' && !cena.passos[0].nomes.includes(cena.nome)) cena.passos[0].nomes.push(cena.nome);
   return cena;
@@ -92,4 +93,4 @@ if (require.main === module) {
   console.log('gravado ' + saida + ' versão ' + versao);
   console.log('Agora grave na conta: node felyx-local/cenas-gravar.js app/cenas-casas.js <final do telefone> <casa>');
 }
-module.exports = { lerCena, lerPasta };
+module.exports = { lerCena, lerTexto, lerPasta };
