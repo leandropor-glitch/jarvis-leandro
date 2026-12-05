@@ -265,5 +265,5 @@ function createHouseRouter(host,getBridge,getMode,legacy){
   }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
 }
-const api={createBridge,createHouseRouter,sameIdentity,importedScenes,saveImportedScenes,clearImportedScenes,resolveTxtScene,txtScenes};if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciGoogleHouse=api;
+const api={identity,createBridge,createHouseRouter,sameIdentity,importedScenes,saveImportedScenes,clearImportedScenes,resolveTxtScene,txtScenes};if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciGoogleHouse=api;
 })(typeof window==='object'?window:null);

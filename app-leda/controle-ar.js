@@ -90,7 +90,8 @@ function desenhar(){
  if(!passos&&!atual.ocupado&&!el.querySelector('#arDica').dataset.msg)dica('Subir e descer a temperatura chega com a atualização do aplicativo.');
 }
 function enviar(op,args){
- const job=fila.then(()=>bridge().request(op,args));fila=job.catch(()=>{});return job;
+ // 05/12: a ponte nativa exige a identidade da casa (conta + casa Google) em todo comando.
+ const job=fila.then(()=>{const quem=w.VinciGoogleHouse?.identity?.(bridge().getState());if(!quem)throw Error('Casa Google não vinculada. Toque em Atualizar.');return bridge().request(op,{...quem,...args});});fila=job.catch(()=>{});return job;
 }
 async function passo(delta){
  const v=ler(atual.id);if(!v||atual.ocupado)return;
