@@ -1,8 +1,8 @@
 /* Duo house presentation/preferences. Never sends a home command. */
 (function(root){
 'use strict';
-const LEGACY=['leda.matrix.v2','leda.matrix.on.v2','leda.salas.v1','leda.room.active','leda.casaGen','vinci.casaGoogle','leda.casa'];
-const OWNER='leda.house.owner.v2', PREFIX='leda.house.preferences.v2:';
+const LEGACY=['felyx.matrix.v2','felyx.matrix.on.v2','felyx.salas.v1','felyx.room.active','leda.casaGen','vinci.casaGoogle','felyx.casa'];
+const OWNER='felyx.house.owner.v2', PREFIX='felyx.house.preferences.v2:';
 const empty=()=>({version:2,edits:{},removed:{},order:[],roomOrder:[]});
 const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
 function category(t){
@@ -22,13 +22,13 @@ function key(t){
 function hash(v){let h=2166136261;for(const c of String(v||''))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(16);}
 function parse(s,fallback){try{return JSON.parse(s)||fallback;}catch(e){return fallback;}}
 function account(session,storage){
- const profile=parse(storage.getItem('leda.sessao'),{});
+ const profile=parse(storage.getItem('felyx.sessao'),{});
  const phone=profile.token===session?String(profile.telefone||'').replace(/\D/g,''):'';
  return phone?'phone-'+phone:session?'session-'+hash(session):'signed-out';
 }
 function syncOwner(session,storage){
  const next=account(session,storage),previous=storage.getItem(OWNER);
- const legacy=storage.getItem('leda.matrix.owner.v1')||'';
+ const legacy=storage.getItem('felyx.matrix.owner.v1')||'';
  const legacyPhone=legacy.split('|').pop();
  const sameLegacy=legacy===String(session||'')+'|'+legacyPhone && next==='session-'+hash(session) || next==='phone-'+legacyPhone;
  if(previous&&previous!==next){
@@ -78,11 +78,11 @@ function setRoomOrder(names){ensure();prefs.roomOrder=[...new Set(names)];persis
 function renameRoom(oldName,newName){ensure();prefs.roomOrder=(prefs.roomOrder||[]).map(n=>n===oldName?newName:n);persist();}
 function importTiles(incoming,previous){ensure();return mergeImport(incoming,previous,prefs);}
 function resetCurrent(){
- ensure();
- storage.removeItem(PREFIX+scope);
- storage.removeItem(PREFIX+scope+':snapshot');
- prefs=empty();
- filter='Tudo';
+ ensure();storage.removeItem(PREFIX+scope);storage.removeItem(PREFIX+scope+':snapshot');prefs=empty();filter='Tudo';return true;
+}
+function setFilter(category){
+ if(!['Tudo','Cenas','Dispositivos','Controles'].includes(category))return false;
+ filter=category;afterRender();return true;
 }
 function acceptImport(incoming){
  if(!bound)return false;bound.setTiles(importTiles(incoming,bound.getTiles()));bound.save();bound.render();return true;
@@ -113,7 +113,10 @@ function afterRender(){
  let bar=root.document.getElementById('catBar');
  if(!bar){bar=root.document.createElement('nav');bar.id='catBar';bar.className='catbar';bar.setAttribute('aria-label','Categorias');const rb=root.document.getElementById('roomBar');if(rb)rb.insertAdjacentElement('afterend',bar);}
  bar.hidden=!rooms;
- const html=['Tudo','Cenas','Dispositivos','Controles'].map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
+ // 04/12/2026: categoria sem nenhum item não ganha botão (o Google não entrega as rotinas do app Google; Cenas fica vazia).
+ const present=new Set(list.filter(t=>t&&!t.houseRemoved).map(category));
+ if(filter!=='Tudo'&&!present.has(filter))filter='Tudo';
+ const html=['Tudo','Cenas','Dispositivos','Controles'].filter(c=>c==='Tudo'||present.has(c)).map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
  if(bar.innerHTML!==html)bar.innerHTML=html;
 }
 function schedule(){if(queued)return;queued=true;root.requestAnimationFrame(()=>{queued=false;afterRender();});}
@@ -134,6 +137,6 @@ function bind(options){
  const hud=root.document.getElementById('hud');if(hud)new root.MutationObserver(schedule).observe(hud,{attributes:true,attributeFilter:['data-tab']});
  bound.render();afterRender();
 }
-const api={orderedRooms,setRoomOrder,renameRoom,category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,resetCurrent,bind,afterRender,remove,restore};
+const api={orderedRooms,setRoomOrder,renameRoom,category,key,account,syncOwner,loadTiles,mergeImport,prepareSave,importTiles,acceptImport,resetCurrent,setFilter,bind,afterRender,remove,restore};
 if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VinciHouseV2=api;
 })(typeof window==='object'?window:null);

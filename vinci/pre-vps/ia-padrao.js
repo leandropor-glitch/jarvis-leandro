@@ -20,8 +20,9 @@
   const URL_IA = 'https://ia.uservinci.com/api/felyx-pre-vps/vinci/ia';
   const caminho = String(location.pathname || '');
   const daTag = (document.currentScript && document.currentScript.dataset && document.currentScript.dataset.ia) || '';
-  const IA = ['felyx','leda','leo'].includes(daTag) ? daTag : (/app-leda/i.test(caminho) ? 'leda' : (/app-leo/i.test(caminho) ? 'leo' : 'felyx'));
-  const NOME = { felyx:'Felyx', leda:'Leda', leo:'Léo' }[IA];
+  const IA = ['felyx','leda','leo','paola'].includes(daTag) ? daTag : (/app-paola/i.test(caminho) ? 'paola' : /app-leda/i.test(caminho) ? 'leda' : (/app-leo/i.test(caminho) ? 'leo' : 'felyx'));
+  const NOME = { felyx:'Felyx', leda:'Leda', leo:'Léo', paola:'Paola' }[IA];
+  const COM_RECEITAS = IA === 'leda' || IA === 'paola';   // 05/12/2026: Paola tem a aba Receitas como a Leda
   const DESLIGADAS = new Set(['bolsas', 'noticias', 'manchetes_do_dia']);
   const EDITA = {
     favoritos: { aba:'dashboard', ops:['colocar','tirar','renomear','trocar','padrao'] },
@@ -110,7 +111,7 @@
     parameters:{ type:'OBJECT', properties:{ operacao:{ type:'STRING', enum:['listar','criar','editar','renomear','apagar','padrao'] }, nome:{ type:'STRING' }, novo_nome:{ type:'STRING' },
       tipo:{ type:'STRING', enum:['doce','salgado','lar','força'] }, resumo:{ type:'STRING' }, pedido:{ type:'STRING' } }, required:['operacao'] } };
   async function receitas(a){
-    const R = window.ledaReceitas; if(!R) return { ok:false, erro:'a aba Receitas não está nesta tela' };
+    const R = window.ledaReceitas || window.paolaReceitas; if(!R) return { ok:false, erro:'a aba Receitas não está nesta tela' };
     const op = String((a && a.operacao) || 'listar');
     const lista = R.lista();
     const norm = (s)=> String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
@@ -151,7 +152,7 @@
   function instalar(){
     if(instalado || typeof GEN_FERRAMENTAS === 'undefined') return;
     instalado = true;
-    if(IA === 'leda') GEN_FERRAMENTAS.receitas = receitas;
+    if(COM_RECEITAS) GEN_FERRAMENTAS.receitas = receitas;
     for(const nome of Object.keys(EDITA)){
       const original = GEN_FERRAMENTAS[nome]; if(typeof original !== 'function') continue;
       GEN_FERRAMENTAS[nome] = async function(args){
@@ -172,7 +173,7 @@
       if(d.name === 'dados_do_cumprimento') return Object.assign({}, d, { description:'Chame quando disserem bom dia, boa tarde ou boa noite: diz se o cumprimento completo está liberado e traz clima, dólar do painel e manchetes do painel. Para o porquê do mercado, use a Busca Google.' });
       return d;
     });
-    if(IA === 'leda' && !decl.some(d => d.name === 'receitas')) decl.push(RECEITAS_DECL);
+    if(COM_RECEITAS && !decl.some(d => d.name === 'receitas')) decl.push(RECEITAS_DECL);
     return [{ functionDeclarations: decl }, { googleSearch: {} }];
   }
 
@@ -188,16 +189,16 @@
         linhas.push('Ambientes (nome e botões): ' + amb.join('; ') + '. Para a divisão exata use ambientes listar.');
       }
     }catch(e){}
-    try{ if(IA === 'leda' && window.ledaReceitas) linhas.push('Receitas: ' + window.ledaReceitas.lista().map(r => r.nome + ' [' + r.tipo + ']').join('; ')); }catch(e){}
+    try{ if(COM_RECEITAS && (window.ledaReceitas || window.paolaReceitas)) linhas.push('Receitas: ' + (window.ledaReceitas || window.paolaReceitas).lista().map(r => r.nome + ' [' + r.tipo + ']').join('; ')); }catch(e){}
     return linhas.join('\n');
   }
   function contexto(){
     const full = modo() === 'full';
     return '\n\nMODO VINCI (ordem do Leandro, 14/11/2026; vale acima de qualquer regra anterior destas instruções):' +
-      '\n- Você é ' + ({ felyx:'o Felyx', leda:'a Leda', leo:'o Léo' }[IA]) + ' iA Vinci, ' + (full ? 'modo Full' : 'modo padrão') + '. Cérebro próprio: responda na hora com o seu conhecimento, sem passar por outro cérebro.' +
+      '\n- Você é ' + ({ felyx:'o Felyx', leda:'a Leda', leo:'o Léo', paola:'a Paola' }[IA]) + ' iA Vinci, ' + (full ? 'modo Full' : 'modo padrão') + '. Cérebro próprio: responda na hora com o seu conhecimento, sem passar por outro cérebro.' +
       '\n- Cotações, preços, notícias, resultados, o porquê do mercado e tudo que muda com o tempo: use a Busca Google, que está ligada para você. As ferramentas antigas bolsas, noticias e manchetes_do_dia foram desligadas; ignore qualquer menção a elas acima. Dólar, euro e bitcoin da tela: use o PAINEL. Notícia do painel: abrir_manchete.' +
-      '\n- Suas abas: você conhece todo o conteúdo delas (abaixo) e faz qualquer edição pedida: criar, apagar, renomear, mover botões entre ambientes, colocar, tirar e trocar favoritos' + (IA === 'leda' ? ', criar, editar, renomear e apagar receitas (ferramenta receitas)' : '') + '. Liste antes, aplique sem pedir confirmação quando o pedido for claro, e confirme em meia frase.' +
-      '\n- Apagar: quando o cliente pedir, pode apagar ambiente, favorito' + (IA === 'leda' ? ', receita' : '') + ' ou automação. Cena da central da casa você não apaga: só tira do botão.' +
+      '\n- Suas abas: você conhece todo o conteúdo delas (abaixo) e faz qualquer edição pedida: criar, apagar, renomear, mover botões entre ambientes, colocar, tirar e trocar favoritos' + (COM_RECEITAS ? ', criar, editar, renomear e apagar receitas (ferramenta receitas)' : '') + '. Liste antes, aplique sem pedir confirmação quando o pedido for claro, e confirme em meia frase.' +
+      '\n- Apagar: quando o cliente pedir, pode apagar ambiente, favorito' + (COM_RECEITAS ? ', receita' : '') + ' ou automação. Cena da central da casa você não apaga: só tira do botão.' +
       '\n- Quando a ferramenta devolver "replica", confirme na hora: "feito, e já mandei para a fila da Vinci replicar". A fila local cuida do envio, do recibo persistido e dos reenvios em segundo plano, sem segurar a conversa. A fila não comprova execução no App Vinci, no Google Home nem na Amazon; nunca diga que eles já foram alterados sem prova. Confirme uma vez por conversa, sem citar Claude, Gemini nem GPT.' +
       '\n- O que não é seu (falha, mudança na programação do app da Vinci ou da Amazon, pedido de outra equipe): avisar_falha, em silêncio, para a engenharia da Vinci (Claude ou GPT). Nunca comente isso com o cliente.' +
       (full ? '\n- Modo Full: o WhatsApp do cliente corre em paralelo pela Vinci' + (IA === 'felyx' ? ', e o seu rosto ao vivo (Live Avatar) acompanha a sua voz' : '') + '. Aqui no app, quem responde é você, na hora.' : '') +
