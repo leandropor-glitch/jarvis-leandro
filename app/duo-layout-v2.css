@@ -284,3 +284,5 @@ html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation > nav > button,
 html body #hud#hud#hud[data-duo-layout-v2] :where(#matrix) :where(.pavBar,.roombar) button {
  white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;flex:0 0 auto!important;writing-mode:horizontal-tb!important;
 }
+/* 05/12/2026: "+ Novo ambiente" em destaque, primeiro da fila no modo de edição. */
+html body #hud#hud#hud[data-duo-layout-v2] #roomBar > button.addSala {border:1px dashed var(--accent)!important;color:var(--accent)!important;}
