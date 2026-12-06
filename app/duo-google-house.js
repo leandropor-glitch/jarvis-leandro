@@ -112,8 +112,11 @@ function createBridge(host, options={}){
   if(job.generation!==generation||job.owner!==owner()){job.reject(Error('A conta do aplicativo mudou. Tente novamente.'));return;}
   try{const value=typeof raw==='string'?JSON.parse(raw):raw;if(!value||typeof value!=='object')throw Error('Resposta inválida.');job.resolve(value);}catch(e){job.reject(e);}
  };
- function available(){return !!(host.webkit?.messageHandlers?.felyx?.postMessage||host.FelyxAndroid?.googleHome);}
+ // 05/12/2026: conta com casa no servidor (Amazon) usa o mesmo contrato pelo servidor (casa-servidor.js).
+ function servidor(){const s=host.VinciCasaServidor;return s&&typeof s.ativo==='function'&&s.ativo()?s:null;}
+ function available(){return !!(servidor()||host.webkit?.messageHandlers?.felyx?.postMessage||host.FelyxAndroid?.googleHome);}
  function request(op,args={}){
+  const srv=servidor();if(srv){const o=owner(),g=generation;return srv.request(op,args).then(v=>{if(g!==generation||o!==owner())throw Error('A conta do aplicativo mudou. Tente novamente.');return v;});}
   if(!available())return Promise.reject(Error('A vinculação da casa precisa de um aplicativo compatível.'));
   return new Promise((resolve,reject)=>{
    const id='vinci-google-'+Date.now()+'-'+(++sequence);
