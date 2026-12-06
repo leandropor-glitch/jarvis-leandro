@@ -5,7 +5,7 @@
    Fala com duo-google-house.js pelo mesmo contrato do aplicativo nativo (status, conectar, listar, ligar, desligar, executarCena). */
 (function(root){
 'use strict';
-const URL_APP='https://ia.uservinci.com/api/felyx-pre-vps/felix/app';
+const URL_APP=(root&&root.VINCI_CASA_URL)||'https://ia.uservinci.com/api/felyx-pre-vps/felix/app';   // Barbara: barbara/casa
 const CACHE='felyx.casaServidor.v1';
 const OPS=['status','conectar','desconectar','listar','ligar','desligar','executarCena'];
 let ativo=false,dados=null,tokenAtivo='';
