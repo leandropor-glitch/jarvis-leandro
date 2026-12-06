@@ -78,7 +78,35 @@ async function talvezConectar(){
  finally{conectando=false;}
 }
 function vigiar(){const t=token();if(t&&t!==ultimoToken){ultimoToken=t;root.setTimeout(talvezConectar,600);}else if(!t){ultimoToken='';}}
-root.VinciCasaServidor={ativo:()=>ativo&&!!dados&&token()===tokenAtivo,request,checar,talvezConectar};
+// 05/12/2026 (Leandro): "Qual seu e-mail Vinci? 1407@... Você puxa tudo." Uma pergunta só para ligar a casa.
+async function vincularEmail(email){
+ let resp;try{resp=await post({acao:'vincular_email',email:String(email||'').trim()});}catch(e){throw Error('Não consegui falar com a casa agora. Tente de novo.');}
+ const j=resp.j||{};if(j.ok!==true||j.vinculada!==true)throw Error(String(j.mensagem||j.text||'Não consegui ligar a casa agora.'));
+ try{root.localStorage.removeItem('felyx.google.house.v2:'+(root.localStorage.getItem('felyx.house.owner.v2')||'signed-out'));}catch(e){}
+ await checar();if(!ativo)throw Error('Não consegui ligar a casa agora.');
+ await root.VinciGoogleHouseConnect();return true;
+}
+function perguntarEmail(){
+ const doc=root.document;if(doc.getElementById('vinciEmailCasa'))return;
+ const d=doc.createElement('dialog');d.id='vinciEmailCasa';
+ d.style.cssText='color:var(--ink,#f3f3f3);background:var(--panel,#17191d);border:1px solid var(--accent,#d6ff1a);border-radius:18px;padding:24px;width:min(90vw,420px);box-sizing:border-box;font:inherit';
+ d.innerHTML='<h3 style="margin:0 0 12px">Qual seu e-mail Vinci?</h3><input id="vinciEmailCampo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="casa@uservinci.com" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid var(--accent,#d6ff1a);background:transparent;color:inherit;font:inherit;font-size:16px"><p id="vinciEmailErro" style="min-height:1.2em;color:#ff8a80;margin:10px 0"></p><button type="button" class="pb" id="vinciEmailOk" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Entrar na casa</button><button type="button" class="pb" id="vinciEmailGoogle" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Ligar pelo Google</button><button type="button" class="pb" id="vinciEmailSair" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Cancelar</button>';
+ doc.body.appendChild(d);
+ const fim=()=>{if(d.open)d.close();d.remove();};
+ const campo=d.querySelector('#vinciEmailCampo'),erro=d.querySelector('#vinciEmailErro'),ok=d.querySelector('#vinciEmailOk');
+ ok.onclick=async()=>{ok.disabled=true;erro.textContent='Ligando a casa…';try{await vincularEmail(campo.value);fim();}catch(e){erro.textContent=e.message;}finally{ok.disabled=false;}};
+ campo.addEventListener('keydown',e=>{if(e.key==='Enter')ok.click();});
+ d.querySelector('#vinciEmailGoogle').onclick=()=>{fim();try{root.VinciGoogleHouseConnect().catch(()=>{});}catch(e){}};
+ d.querySelector('#vinciEmailSair').onclick=fim;d.addEventListener('cancel',e=>{e.preventDefault();fim();});
+ if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');campo.focus();
+}
+if(root.document)root.document.addEventListener('click',ev=>{
+ const alvo=ev.target&&ev.target.closest?ev.target.closest('#ghomeBtn,#googleOnboardingLink,#vonbImportar'):null;
+ if(!alvo||!token()||root.VinciGoogleHouseAllowed?.()===true)return;
+ if(alvo.id==='googleOnboardingLink'&&root.VinciOnboarding)return;  // abre o passo da casa; a pergunta vem no botão dele
+ ev.preventDefault();ev.stopImmediatePropagation();perguntarEmail();
+},true);
+root.VinciCasaServidor={ativo:()=>ativo&&!!dados&&token()===tokenAtivo,request,checar,talvezConectar,vincularEmail,perguntarEmail};
 if(root.document){
  root.document.addEventListener('DOMContentLoaded',()=>{root.setTimeout(talvezConectar,1500);root.setInterval(vigiar,2000);});
  root.document.addEventListener('visibilitychange',()=>{if(root.document.visibilityState==='visible')root.setTimeout(talvezConectar,1200);});
