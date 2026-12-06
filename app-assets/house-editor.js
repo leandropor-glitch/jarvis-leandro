@@ -40,7 +40,7 @@ function bind(b){
  const status=doc.createElement('span');status.id='houseEditStatus';status.setAttribute('role','status');status.textContent='Organize do seu jeito';
  const done=doc.createElement('button');done.type='button';done.textContent='Concluir';done.id='houseEditDone';
  actions.append(status,done);matrix.querySelector('.ph').insertAdjacentElement('afterend',actions);
- const hint=doc.getElementById('dicaOrdem');if(hint)hint.textContent='Arraste para ordenar. Leve um botão ao ambiente, ou um ambiente ao pavimento. Toque para editar. Depois, Concluir.';
+ const hint=doc.getElementById('dicaOrdem');if(hint)hint.textContent=window.VINCI_DICA_ORDEM||'Arraste para ordenar. Leve um botão ao ambiente, ou um ambiente ao pavimento. Toque para editar. Depois, Concluir.';
  done.onclick=()=>{
   // Explicitly save any open field editor before leaving edit mode.
   const tileEditor=doc.getElementById('editor'),roomEditor=doc.getElementById('roomEditor');

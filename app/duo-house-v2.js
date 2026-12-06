@@ -116,7 +116,7 @@ function afterRender(){
  // 04/12/2026: categoria sem nenhum item não ganha botão (o Google não entrega as rotinas do app Google; Cenas fica vazia).
  const present=new Set(list.filter(t=>t&&!t.houseRemoved).map(category));
  if(filter!=='Tudo'&&!present.has(filter))filter='Tudo';
- const html=['Tudo','Cenas','Dispositivos','Controles'].filter(c=>c==='Tudo'||present.has(c)).map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
+ const html=['Tudo','Cenas','Dispositivos','Controles'].filter(c=>c==='Tudo'||c==='Controles'||present.has(c)).map(c=>'<button type="button" data-cat="'+c+'" aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
  if(bar.innerHTML!==html)bar.innerHTML=html;
 }
 function schedule(){if(queued)return;queued=true;root.requestAnimationFrame(()=>{queued=false;afterRender();});}
