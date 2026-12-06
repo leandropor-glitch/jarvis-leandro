@@ -267,3 +267,20 @@ html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .stage > .cente
 html body #hud#hud#hud[data-duo-layout-v2][data-tab="dashboard"] .face > :is(img.retrato,video#avatarVideo) {
   object-fit:cover!important; object-position:50% 28%!important;
 }
+
+/* 05/12/2026 (Leandro): Ambientes sem letras em pé. A conta da casa fica numa linha própria abaixo dos ambientes;
+   os nomes dos ambientes nunca quebram letra por letra (rolam para o lado se faltar espaço). */
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top {
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-areas:"rooms" "account" "unassigned"!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-top > #ghome {justify-self:stretch!important;justify-content:flex-end!important;}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation {width:100%!important;}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation > nav {
+ flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%!important;
+}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation > nav::-webkit-scrollbar {display:none;}
+html body #hud#hud#hud[data-duo-layout-v2] .duo-house-navigation > nav > button,
+html body #hud#hud#hud[data-duo-layout-v2] :where(#matrix) :where(.pavBar,.roombar) button {
+ white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;flex:0 0 auto!important;writing-mode:horizontal-tb!important;
+}
