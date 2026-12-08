@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#291b16; --ink:#e9eae6; --muted:#8a8d86; --line:rgba(255,255,255,.08);
@@ -851,7 +852,7 @@ function montarReceitas(){
     + '<div class="rcLista"></div>';
   const lista = sec.querySelector('.rcLista');
   const desenhar = (k)=>{
-    lista.innerHTML = RECEITAS_LEDA.filter((r)=> k === 'todas' || r.tipo === k).map((r)=> '<article class="rcCard"><small>' + ({doce:'doce',salgado:'salgado',lar:'boas práticas',força:'força'}[r.tipo] || 'receita') + '</small><h3>' + _escR(r.nome) + '</h3><p>' + _escR(r.resumo) + '</p><button type="button" data-p="' + _escR(r.pedido || ('me ensina ' + r.nome)) + '">Ensina, Leda</button></article>').join('');
+    lista.innerHTML = RECEITAS_LEDA.filter((r)=> k === 'todas' || r.tipo === k).map((r)=> '<article class="rcCard" data-tipo="' + _escR(r.tipo||'') + '"><small>' + ({doce:'doce',salgado:'salgado',lar:'boas práticas',força:'força'}[r.tipo] || 'receita') + '</small><h3>' + _escR(r.nome) + '</h3><p>' + _escR(r.resumo) + '</p><button type="button" data-p="' + _escR(r.pedido || ('me ensina ' + r.nome)) + '">Ensina, Leda</button></article>').join('');
   };
   desenhar('todas');
   window.redesenharReceitas = ()=>{ const f = sec.querySelector('.rcFiltro button[aria-pressed="true"]'); desenhar(f ? f.dataset.k : 'todas'); };
@@ -883,6 +884,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
 </script>
 <style id="iaCards">html body #hud[data-tab] .face img.retrato,html body #hud.com-rosto[data-tab] .face img.retrato{display:none!important}</style>
+<link rel="stylesheet" href="leda-2027.css?v=20261208b">
+<script src="leda-2027.js?v=20261208a" defer></script>
 </head>
 <body>
 <div class="unlock" id="unlock" hidden role="button" tabindex="0" aria-label="Toque para ler a sua íris">
@@ -931,8 +934,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
     <section class="center">
       <section class="orbWrap" aria-label="Leda">
         <canvas id="rings" aria-hidden="true"></canvas>
-        <div class="face"><img class="ledaBusto" src="leda-busto.jpg?v=20261205" decoding="sync" alt="Leda" draggable="false"><img class="ledaRosto" src="leda-rosto.jpg?v=20261205" alt="" draggable="false">
-          <img class="retrato" src="leda-rosto.jpg" data-avatar-approved="leda" alt="" aria-hidden="true"><canvas id="cv" width="1000" height="1000" aria-hidden="true"></canvas>
+        <div class="face"><img class="ledaBusto" src="leda-busto.jpg?v=20261208" decoding="sync" alt="Leda" draggable="false"><img class="ledaRosto" src="leda-rosto.jpg?v=20261208" alt="" draggable="false">
+          <img class="retrato" src="leda-rosto.jpg?v=20261208" data-avatar-approved="leda" alt="" aria-hidden="true"><canvas id="cv" width="1000" height="1000" aria-hidden="true"></canvas>
           <video id="avatarVideo" autoplay playsinline webkit-playsinline disablepictureinpicture muted aria-hidden="true"></video>
           <audio id="avatarAudio" autoplay></audio>
           <div class="scan" id="scan" data-on="0" aria-hidden="true"><div class="line"></div><div class="ret l"></div><div class="ret r"></div></div>
@@ -976,7 +979,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     </button>
   <div id="addSheet" hidden role="dialog" aria-modal="true" aria-label="Adicionar"><div class="box"><h3 id="addTitulo">Adicionar aos favoritos</h3><p style="margin:-6px 0 0;opacity:.65;font-size:.85rem">O que você quer adicionar?</p><div class="tabs" role="tablist"><button type="button" data-k="cena" aria-selected="true">Cenas</button><button type="button" data-k="aparelho" aria-selected="false">Dispositivos</button><button type="button" data-k="controle" aria-selected="false">Controle remoto</button></div><input type="search" id="addBusca" placeholder="Buscar" aria-label="Buscar"><div class="lista" id="addLista" role="listbox"></div><div class="rod"><button type="button" id="addAtualizar">Atualizar dispositivos e cenas</button><button type="button" id="addFechar">Fechar</button></div></div></div>
   <section id="receitas" aria-label="Receitas e boas práticas do lar"></section>
-  <nav class="appTabs" role="tablist" aria-label="Navegação principal"><button type="button" role="tab" data-tab-target="home" aria-selected="true">Leda</button><button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Dashboard</button><button type="button" role="tab" data-tab-target="receitas" aria-selected="false">Receitas</button><button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Ambientes</button></nav>
+  <nav class="appTabs" role="tablist" aria-label="Navegação principal"><button type="button" role="tab" data-tab-target="home" aria-selected="true">Leda</button><button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Casa</button><button type="button" role="tab" data-tab-target="receitas" aria-selected="false">Receitas</button><button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Hoje</button></nav>
 </div>
 
 <script>

@@ -1,0 +1,86 @@
+/* Leda 2027 — layout aprovado pelo Gemini (08/12/2026): marrom espresso, bolinhas laranja 3D, azul no ar e na voz.
+   Camada só visual por cima do app real: não mexe na lógica, sessão, íris, limites nem #roomChips. */
+:root{
+  --bg:#140C07;--fundo:#140C07;--ink950:#140C07;--ink900:#1A110B;--ink800:#21140C;--ink700:#2B1B11;--linha:rgba(236,193,156,.15);
+  --mist:#B8A494;--texto:#FAF5F0;--ink:#FAF5F0;--muted:#B8A494;--line:rgba(236,193,156,.15);
+  --accent:#F97316;--accent-rgb:249,115,22;--leda:#F97316;--ledaRGB:249,115,22;--led:#38BDF8;
+  --cobre:linear-gradient(135deg,#FDBA74 0%,#F97316 45%,#C2410C 100%);
+  --l27-surface:rgba(29,19,13,.76);--l27-hair:rgba(236,193,156,.15);--l27-blue:#38BDF8;--l27-sand:#F5DEC9;
+  --l27-serif:"Cormorant Garamond","Iowan Old Style","Palatino",Georgia,serif;
+}
+html,body{background:#0A0603!important}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(249,115,22,.22),transparent 42%),
+    radial-gradient(circle at 92% 40%,rgba(138,92,58,.28),transparent 46%),
+    radial-gradient(circle at 50% 104%,rgba(56,189,248,.14),transparent 48%),
+    linear-gradient(168deg,#21140C 0%,#140C07 48%,#0A0603 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--l27-dots,.9);
+  background-image:radial-gradient(rgba(251,146,60,.42) 1.1px,transparent 1.6px),radial-gradient(rgba(251,146,60,.22) 1.1px,transparent 1.6px);
+  background-size:26px 26px,52px 52px;background-position:0 0,13px 13px}
+#ledaOrbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#ledaOrbs i{position:absolute;border-radius:50%;opacity:var(--l27-orbs,.85);
+  background:radial-gradient(circle at 30% 28%,#FDBA74 0%,#F97316 45%,#7C2D12 85%,transparent 100%);
+  box-shadow:inset -3px -4px 8px rgba(0,0,0,.45),0 6px 18px rgba(249,115,22,.18);animation:l27orb var(--d,16s) ease-in-out infinite alternate}
+#ledaOrbs i.az{background:radial-gradient(circle at 30% 28%,#BAE6FD 0%,#38BDF8 45%,#0C4A6E 85%,transparent 100%);box-shadow:inset -3px -4px 8px rgba(0,0,0,.45),0 6px 18px rgba(56,189,248,.18)}
+@keyframes l27orb{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(14px,-22px,0)}100%{transform:translate3d(-12px,16px,0)}}
+@media (prefers-reduced-motion:reduce){#ledaOrbs i{animation:none}}
+html body #hud,html body #hud[data-tab]{background:transparent!important;position:relative;z-index:1}
+#receitas{z-index:2}
+
+/* cartões: vidro espresso */
+html body #hud .panel,#receitas .rcCard,#receitas .rcForca{
+  background:var(--l27-surface)!important;border:1px solid var(--l27-hair)!important;border-radius:24px!important;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 12px 32px rgba(0,0,0,.32)!important}
+html body #hud .panel .ph .k,html body #hud .panel .k{color:#FB923C!important;letter-spacing:.14em}
+html body #hud #climaP{border-color:rgba(56,189,248,.35)!important;background:linear-gradient(160deg,rgba(110,75,50,.30),rgba(29,19,13,.78))!important}
+html body #hud #climaP .k{color:var(--l27-blue)!important}
+
+/* Leda sem Casa 4D e sem WhatsApp */
+#casa4dP,html body #hud #casa4dP,.c4dBtn,[href*="casa4d"],[href*="wa.me"],[href*="whatsapp"]{display:none!important}
+
+/* doca de 4 abas flutuante */
+html body #hud>.appTabs{left:12px!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;top:auto!important;
+  border:1px solid var(--l27-hair)!important;border-radius:26px!important;background:rgba(26,17,11,.82)!important;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 14px 34px rgba(0,0,0,.45)!important;padding:6px!important;gap:6px!important}
+html body #hud>.appTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:20px!important;
+  color:#B8A494!important;text-transform:none!important;letter-spacing:.01em!important;font-size:.74rem!important;font-weight:500;min-height:54px!important}
+html body #hud>.appTabs button::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html body #hud>.appTabs button[aria-selected="true"]{color:var(--l27-sand)!important;background:linear-gradient(160deg,rgba(249,115,22,.30),rgba(110,75,50,.32))!important;box-shadow:inset 0 0 0 1px rgba(249,115,22,.55)}
+html body #hud>.appTabs button[data-tab-target="home"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z'/%3E%3C/svg%3E")}
+html body #hud>.appTabs button[data-tab-target="rooms"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
+html body #hud>.appTabs button[data-tab-target="receitas"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M7 12v9M17 3c-1.7 1.2-3 3.5-3 6v3h3v9'/%3E%3C/svg%3E")}
+html body #hud>.appTabs button[data-tab-target="dashboard"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5z'/%3E%3C/svg%3E")}
+html body #hud:not([data-tab="home"]){padding-bottom:calc(env(safe-area-inset-bottom) + 92px)!important}
+
+/* avatar: retrato novo, moldura cobre e respiração */
+html body #hud .face .ledaBusto,html body #hud .face .ledaRosto{object-fit:cover!important;object-position:50% 24%!important}
+html body #hud:not([data-tab="home"]) .orbWrap{box-shadow:0 0 0 2px rgba(249,115,22,.6),0 0 30px rgba(249,115,22,.22),0 0 0 6px rgba(56,189,248,.10)!important;background:#140C07!important}
+html body #hud[data-state="listening"]:not([data-tab="home"]) .orbWrap{box-shadow:0 0 0 3px rgba(56,189,248,.9),0 0 34px rgba(56,189,248,.35)!important}
+#ledaSaturno{position:absolute;left:50%;bottom:12%;width:44px;height:44px;margin-left:-22px;z-index:6;pointer-events:none;filter:drop-shadow(0 0 6px rgba(249,115,22,.55));animation:l27resp 5.5s ease-in-out infinite}
+#ledaSaturno .anel{transform-origin:50% 50%;animation:l27anel 6.5s ease-in-out infinite}
+#ledaSaturno .lua{transform-origin:24px 24px;animation:l27lua 8s linear infinite}
+#hud[data-state="speaking"] #ledaSaturno{filter:drop-shadow(0 0 8px rgba(56,189,248,.8)) drop-shadow(0 0 10px rgba(249,115,22,.7))}
+#hud:not([data-tab="home"]) #ledaSaturno{display:none}
+@keyframes l27resp{0%,100%{transform:scale(1) rotate(-6deg);opacity:.9}50%{transform:scale(1.07) rotate(-6deg);opacity:1}}
+@keyframes l27anel{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes l27lua{to{transform:rotate(360deg)}}
+
+/* títulos editoriais */
+#receitas h2,#receitas .rcCard h3,html body #hud .panel h2{font-family:var(--l27-serif)!important;font-weight:600;letter-spacing:.01em}
+#receitas h2{font-size:2rem!important;color:var(--texto)}
+#receitas .rcK{color:#FB923C!important}
+#receitas .rcFiltro button{border-radius:999px!important;border:1px solid var(--l27-hair)!important;background:rgba(29,19,13,.7)!important;color:var(--l27-sand)!important}
+#receitas .rcFiltro button[aria-pressed="true"]{background:linear-gradient(135deg,#FB923C,#F97316)!important;color:#1A110B!important;border-color:transparent!important}
+#receitas .rcCard{overflow:hidden;padding-top:0!important}
+#receitas .rcCard::before{content:"";display:block;height:150px;margin:0 -14px 10px;background:var(--foto) center/cover no-repeat;
+  -webkit-mask:linear-gradient(180deg,#000 70%,transparent);mask:linear-gradient(180deg,#000 70%,transparent)}
+#receitas .rcCard[data-tipo="doce"]{--foto:url("receita-doce.jpg")}
+#receitas .rcCard[data-tipo="salgado"]{--foto:url("receita-salgado.jpg")}
+#receitas .rcCard[data-tipo="salgado"]:nth-child(even){--foto:url("receita-salgado-2.jpg")}
+#receitas .rcCard[data-tipo="lar"],#receitas .rcCard[data-tipo="força"]{--foto:url("leda-rosto.jpg?v=20261208")}
+#receitas .rcCard button{border-radius:999px!important;background:linear-gradient(135deg,#FB923C,#F97316)!important;color:#1A110B!important;border:0!important;font-weight:600}
+#receitas{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)!important;bottom:0!important}
+html body #hud>.appTabs button::before{flex:none;width:22px!important;height:22px!important;min-width:22px}
+html body #hud[data-tab="home"] .face{background:transparent!important}
+html body #receitas,#hud[data-tab="receitas"] #receitas{background:transparent!important}
