@@ -36,8 +36,8 @@ html body #hud .panel .ph .k,html body #hud .panel .k{color:#FB923C!important;le
 html body #hud #climaP{border-color:rgba(56,189,248,.35)!important;background:linear-gradient(160deg,rgba(110,75,50,.30),rgba(29,19,13,.78))!important}
 html body #hud #climaP .k{color:var(--l27-blue)!important}
 
-/* Leda sem Casa 4D e sem WhatsApp */
-#casa4dP,html body #hud #casa4dP,.c4dBtn,[href*="casa4d"],[href*="wa.me"],[href*="whatsapp"]{display:none!important}
+/* Leda sem WhatsApp (Casa 4D fica) */
+[href*="wa.me"],[href*="whatsapp"]{display:none!important}
 
 /* doca de 4 abas flutuante */
 html body #hud>.appTabs{left:12px!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;top:auto!important;
