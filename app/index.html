@@ -1574,5 +1574,15 @@ if (sessao && sessao.token) abrirApp(); else { $('#login').hidden = false; mostr
 // o app nativo espera este aviso; sem ele (rede ruim, script que não rodou) mostra a tela de "tentar de novo"
 avisarNativo('pronto', {});
 </script>
+<script>/* 09/12/2026 (Leandro): ao digitar no login, o campo e o teclado ficam visíveis e o fundo continua inteiro. */
+(function(){var vv=window.visualViewport;if(!vv)return;var t=0;
+function aj(){var b=document.getElementById('login');if(!b||b.hidden)return;
+var kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
+b.style.paddingBottom=kb>40?'calc('+kb+'px + 28px)':'';
+var el=document.activeElement;if(kb<=40||!el||!b.contains(el)||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
+var r=el.getBoundingClientRect(),lim=vv.offsetTop+vv.height-24;if(r.bottom>lim)b.scrollTop+=r.bottom-lim;else if(r.top<vv.offsetTop+16)b.scrollTop-=vv.offsetTop+16-r.top;}
+function depois(){clearTimeout(t);t=setTimeout(aj,60);setTimeout(aj,350);}
+vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
+</script>
 </body>
 </html>
