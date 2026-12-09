@@ -258,7 +258,7 @@ function createHouseRouter(host,getBridge,getMode,legacy){
     const device=matches[0];
     // 09/12/2026 (Leandro, Lua pela Tuya): o Google às vezes guarda o estado antigo (mostra "ligado" com a luz apagada).
     // O toque alterna a partir do último comando enviado deste aparelho, quando houver; senão, do estado lido.
-    const ultimo=root.__vinciUltimoComando||(root.__vinciUltimoComando={});
+    const ultimo=host.__vinciUltimoComando||(host.__vinciUltimoComando={});
     const base=typeof ultimo[device.id]==='boolean'?ultimo[device.id]:device.ligado;
     requestedState=body.googleToggle===true&&body.googleDeviceId&&typeof base==='boolean'
      ? !base : !/^(deslig|apag)/i.test(match[1]);
