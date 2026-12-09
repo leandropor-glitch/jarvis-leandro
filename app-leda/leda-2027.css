@@ -9,13 +9,13 @@
   --l27-serif:"Cormorant Garamond","Iowan Old Style","Palatino",Georgia,serif;
 }
 html,body{background:#0A0603!important}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+body::before{content:"";position:fixed;inset:0 0 -100vh 0;z-index:0;pointer-events:none;
   background:
     radial-gradient(circle at 12% 8%,rgba(249,115,22,.22),transparent 42%),
     radial-gradient(circle at 92% 40%,rgba(138,92,58,.28),transparent 46%),
     radial-gradient(circle at 50% 104%,rgba(56,189,248,.14),transparent 48%),
     linear-gradient(168deg,#21140C 0%,#140C07 48%,#0A0603 100%)}
-body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--l27-dots,.9);
+body::after{content:"";position:fixed;inset:0 0 -100vh 0;z-index:0;pointer-events:none;opacity:var(--l27-dots,.9);
   background-image:radial-gradient(rgba(251,146,60,.42) 1.1px,transparent 1.6px),radial-gradient(rgba(251,146,60,.22) 1.1px,transparent 1.6px);
   background-size:26px 26px,52px 52px;background-position:0 0,13px 13px}
 #ledaOrbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -84,3 +84,6 @@ html body #hud[data-state="listening"]:not([data-tab="home"]) .orbWrap{box-shado
 html body #hud>.appTabs button::before{flex:none;width:22px!important;height:22px!important;min-width:22px}
 html body #hud[data-tab="home"] .face{background:transparent!important}
 html body #receitas,#hud[data-tab="receitas"] #receitas{background:transparent!important}
+
+/* 09/12/2026: com o teclado aberto o app rola a página para cima e sobrava uma faixa preta
+   entre o conteúdo e o teclado. O fundo (cor, brilhos e bolinhas) passa a se estender abaixo da tela. */
