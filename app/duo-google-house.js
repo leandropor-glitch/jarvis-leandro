@@ -264,7 +264,7 @@ function createHouseRouter(host,getBridge,getMode,legacy){
     check();result=await bridge.request(op,{...args,dispositivo:String(device.id)});
     // 09/12/2026 (Leandro, Lua pela Tuya): aparelho de nuvem pode levar mais de 6 s para o Google refletir o estado. Se o comando foi enviado e não confirmou, relê o estado por até ~15 s.
     if(result&&result.enviado===true&&result.confirmado!==true&&state.operations.includes('estado')){
-     for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,2500));check();
+     for(let i=0;i<3;i++){await new Promise(r=>setTimeout(r,2500));check();
       try{const e=await bridge.request('estado',{...args,dispositivo:String(device.id)});if(e&&typeof e.ligado==='boolean'&&e.ligado===requestedState){result={...result,ok:true,confirmado:true,ligado:e.ligado};break;}}catch(_){}}
     }
    }
