@@ -114,3 +114,9 @@ html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #newsPol,html body #hud#hud
 
 /* nenhum texto sobre o microfone em nenhuma tela ("Fale com ..." embaixo do microfone da aba principal) */
 html body #hud#hud[data-tab]>.mic::after{content:none!important;display:none!important}
+
+/* Duo fechado e telas com coluna de sistema numa lateral (09/12, Leandro): margens iguais dos dois lados,
+   para Hoje/Dashboard e Ambientes ficarem centralizados e não encostados num canto. */
+html body #hud#hud#hud#hud#hud:is([data-tab="dashboard"],[data-tab="rooms"])>.stage{
+  --ladoIgual:max(10px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  left:var(--ladoIgual)!important;right:var(--ladoIgual)!important}
