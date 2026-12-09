@@ -252,8 +252,13 @@ function createHouseRouter(host,getBridge,getMode,legacy){
     const name=match[2].trim().toLocaleLowerCase(),matches=devices.filter(d=>body.googleDeviceId?String(d.id)===String(body.googleDeviceId):String(d.nome||'').trim().toLocaleLowerCase()===name);
     if(matches.length!==1||matches[0].liga_desliga!==true)throw Error('Dispositivo não disponível nesta conta.');
     const device=matches[0];
-    requestedState=body.googleToggle===true&&body.googleDeviceId&&typeof device.ligado==='boolean'
-     ? !device.ligado : !/^(deslig|apag)/i.test(match[1]);
+    // 09/12/2026 (Leandro, Lua pela Tuya): o Google às vezes guarda o estado antigo (mostra "ligado" com a luz apagada).
+    // O toque alterna a partir do último comando enviado deste aparelho, quando houver; senão, do estado lido.
+    const ultimo=root.__vinciUltimoComando||(root.__vinciUltimoComando={});
+    const base=typeof ultimo[device.id]==='boolean'?ultimo[device.id]:device.ligado;
+    requestedState=body.googleToggle===true&&body.googleDeviceId&&typeof base==='boolean'
+     ? !base : !/^(deslig|apag)/i.test(match[1]);
+    ultimo[device.id]=requestedState;
     const op=requestedState?'ligar':'desligar';
     if(!state.operations.includes(op))throw Error('Dispositivo não disponível nesta conta.');
     check();result=await bridge.request(op,{...args,dispositivo:String(device.id)});
@@ -267,8 +272,11 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    if(state.contractVersion===4&&result.ok===true&&!sameIdentity(state,result))throw Error('A casa não confirmou o comando para esta conta.');
    const disagrees=typeof requestedState==='boolean'&&typeof result.ligado==='boolean'&&result.ligado!==requestedState;
    const confirmed=result.ok===true&&result.confirmado===true&&!disagrees;
-   const applied=confirmed&&typeof requestedState==='boolean'?{ligado:requestedState}:{};
+   // 09/12/2026: comando aceito pelo Google sem o estado confirmar (nuvem atrasada) conta como enviado; o card mostra o pedido.
+   const enviadoSemEco=!confirmed&&result.enviado===true&&typeof requestedState==='boolean'&&!result.erro;
+   const applied=(confirmed||enviadoSemEco)&&typeof requestedState==='boolean'?{ligado:requestedState}:{};
    if(result.textoCena)return reply({...result,ok:confirmed,text:result.textoCena});
+   if(enviadoSemEco)return reply({...result,...applied,ok:true,confirmado:false,text:'Comando enviado pelo Google.'});
    return reply({...result,...applied,ok:confirmed,text:confirmed?'Comando confirmado pela casa.':message(result.aviso||result.erro||'Solicitação não confirmada pela casa.')});
   }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
