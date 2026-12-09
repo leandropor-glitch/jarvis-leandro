@@ -21,10 +21,18 @@ const bridge=G.createBridge(root,{
 });
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
 function ligado(){return !!binding()&&nativo();}
+let resumo='';
 async function listar(){
- if(!ligado())return null;
- const s=await bridge.status();if(!s.connected)return null;
- return await bridge.list();
+ if(!ligado()){resumo='';return null;}
+ try{
+  const s=await bridge.status();
+  if(!s.connected){resumo='Google desconectado: toque em Conectar Google de novo.';return null;}
+  const r=await bridge.list();
+  const n=(r&&r.dispositivos||[]).length;
+  resumo=n?n+' aparelhos do Google':'O Google não mandou aparelhos desta casa.';
+  return r;
+ }catch(e){resumo='Google: '+String(e&&e.message||'não consegui listar os aparelhos.');try{root.vinciFalha?.('Google (listar)',resumo);}catch(_){}throw e;}
+ finally{try{desenhar();}catch(_){}}
 }
 function juntar(base,g){
  const gd=(g.dispositivos||[]).filter(d=>d&&d.id&&d.nome).map(d=>({...d,id:PFX+d.id,origem:'google'}));
@@ -88,7 +96,7 @@ function desenhar(){
  if(!mostrar){info.hidden=true;return;}
  const b=binding();
  btn.textContent=b?'Desconectar Google':'Conectar Google';
- if(!ocupado){const t=b?['Google',b.email,b.house].filter(Boolean).join(' · '):aviso;info.hidden=!t;info.textContent=t;}
+ if(!ocupado){const t=b?['Google',b.email,b.house,resumo].filter(Boolean).join(' · '):aviso;info.hidden=!t;info.textContent=t;}
 }
 root.VinciGoogleExtra={ligado,listar,juntar,ehGoogle,comando,esquecer,conectar,desenhar};
 const iniciar=()=>{desenhar();root.setInterval(desenhar,1500);};
