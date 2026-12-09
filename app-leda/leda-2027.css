@@ -121,3 +121,21 @@ html body #hud .news .slides{color:#FAF5F0!important}
 /* 09/12/2026: a regra antiga "nada do Felyx aparece no rosto" (.face canvas{display:none}) escondia também o rosto ao vivo
    Simli da Leda; com o rosto no ar a foto some e o círculo ficava vazio. O canvas do Simli volta a aparecer (Hoje e Leda). */
 html body #hud#hud#hud#hud[data-tab] .face canvas#rostoSimli{display:block!important}
+/* 09/12/2026 (Leandro, ao ver a Casa da Way210): "faz o bege translúcido em todos". Os botões da casa (cenas, aparelhos,
+   favoritos, controles) e as abas de ambiente seguem o mesmo bege dos cards, com texto escuro. Indisponível continua mais apagado. */
+html body #hud#hud#hud#hud .tile,html body #hud#hud#hud#hud[data-duo-layout-v2] #grid>.tile{
+  background:rgba(255,248,240,.72)!important;border:1px solid rgba(43,27,17,.14)!important;color:var(--l27-tinta)!important;
+  border-radius:16px!important;box-shadow:0 4px 12px rgba(43,27,17,.10)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body #hud#hud#hud#hud .tile span,html body #hud#hud#hud#hud[data-duo-layout-v2] #grid>.tile>span{color:var(--l27-tinta)!important;font-weight:600}
+html body #hud#hud#hud#hud .tile.scene-command{border-color:rgba(194,65,12,.45)!important}
+html body #hud#hud#hud#hud .tile.fav::before,html body #hud#hud#hud#hud .tile .rcIco{color:var(--l27-laranja-esc)!important;stroke:var(--l27-laranja-esc)!important}
+html body #hud#hud#hud#hud .tile[data-toggle="1"][data-on="1"]{background:rgba(249,115,22,.22)!important;border-color:rgba(194,65,12,.8)!important}
+html body #hud#hud#hud#hud .tile[data-res="ok"]{background:#F97316!important;border-color:#F97316!important}
+html body #hud#hud#hud#hud .tile[data-res="ok"] span{color:#1A110B!important}
+html body #hud#hud#hud#hud .tile[data-empty="1"],html body #hud#hud#hud#hud .tile.addTile{background:rgba(255,248,240,.35)!important;border-style:dashed!important}
+html body #hud .tile[data-indisp="1"]{opacity:.5}
+html body #hud#hud#hud#hud #roomBar button,html body #hud#hud#hud#hud #pavBar button,html body #hud#hud#hud#hud #matrix nav button{
+  background:rgba(255,248,240,.45)!important;border:1px solid rgba(43,27,17,.14)!important;color:var(--l27-tinta2)!important;border-radius:14px!important}
+html body #hud#hud#hud#hud #roomBar button[aria-selected="true"],html body #hud#hud#hud#hud #pavBar button[aria-selected="true"],
+html body #hud#hud#hud#hud #matrix nav button[aria-selected="true"],html body #hud#hud#hud#hud #matrix nav button[aria-pressed="true"]{
+  background:linear-gradient(135deg,#FB923C,#F97316)!important;border-color:transparent!important;color:#1A110B!important}
