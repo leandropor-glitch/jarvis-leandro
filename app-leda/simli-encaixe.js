@@ -11,7 +11,7 @@
     return { x: r.left + (w - cw) * frac(pos[0]), y: r.top + (h - ch) * frac(pos[1] || '50%'), w: cw, h: ch };
   }
   function encaixar(){
-    var hud = document.getElementById('hud'), cv = document.getElementById('rostoSimli'), img = document.querySelector('#hud .face .ledaBusto');
+    var hud = document.getElementById('hud'), cv = document.getElementById('rostoSimli'), img = document.querySelector('#hud .face .ledaBusto') || document.querySelector('#hud .face img.retrato');
     if(!hud || !cv || !img) return;
     if(hud.dataset.tab !== 'home'){ ['position','inset','left','top','width','height','overflow','z-index','max-width','aspect-ratio','border-radius','translate'].forEach(function(k){ img.parentElement.style.removeProperty(k); }); (window.__ledaCad || []).forEach(function(e){ e.style.removeProperty('overflow'); }); ['position','inset','top','left','width','height','max-width','max-height','translate','object-fit'].forEach(function(k){ img.style.removeProperty(k); }); cv.style.removeProperty('left'); cv.style.removeProperty('top'); cv.style.removeProperty('width'); cv.style.removeProperty('height'); cv.style.removeProperty('inset'); return; }
     // 09/12 18h45 (Leandro): o busto ia só até o meio; agora vai do alto da tela até a barra de abas, em qualquer aparelho.
@@ -27,10 +27,15 @@
     var fundo = navEmbaixo ? nr.top : innerHeight;
     var topo = Math.max(fr.top, (nr && !navEmbaixo) ? nr.bottom : 0) + Math.max(10, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
     var alt = Math.max(200, fundo - topo);
-    [['position','absolute'],['inset','auto'],['top',(fundo - alt - fr.top) + 'px'],['left','50%'],['width',alt + 'px'],['height',alt + 'px'],['max-width','none'],['max-height','none'],['translate','-50% 0'],['object-fit','fill']].forEach(function(kv){ img.style.setProperty(kv[0], kv[1], 'important'); });
+    [['position','absolute'],['inset','auto'],['top',(fundo - alt - fr.top) + 'px'],['left','50%'],['width',(alt * ((img.naturalWidth || 1) / (img.naturalHeight || 1))) + 'px'],['height',alt + 'px'],['max-width','none'],['max-height','none'],['translate','-50% 0'],['object-fit','fill']].forEach(function(kv){ img.style.setProperty(kv[0], kv[1], 'important'); });
     var vis = getComputedStyle(img).display !== 'none' && img.getBoundingClientRect().width > 0;
     if(!vis || !img.naturalWidth) return;
-    var b = caixa(img), pai = (cv.offsetParent || cv.parentElement).getBoundingClientRect();
+    // o quadro do Simli é quadrado: ocupa a altura toda do retrato, centrado (na Leda o retrato já é quadrado)
+    var b = caixa(img);
+    // Felyx: retrato largo (1672x941). Medido pelos olhos e pela marca da testa no quadro real do Simli (540x540):
+    // o quadrado do Simli tem 1,005 vez a altura da foto, começa 6,1% acima dela e está 0,7% à direita do centro.
+    if(b.w > b.h * 1.2){ var lado = b.h * 1.005; b = { x: b.x + b.w * 0.5072 - lado / 2, y: b.y - b.h * 0.0606, w: lado, h: lado }; }
+    var pai = (cv.offsetParent || cv.parentElement).getBoundingClientRect();
     cv.style.setProperty('inset', 'auto', 'important');
     cv.style.setProperty('left', (b.x - pai.left) + 'px', 'important');
     cv.style.setProperty('top', (b.y - pai.top) + 'px', 'important');
