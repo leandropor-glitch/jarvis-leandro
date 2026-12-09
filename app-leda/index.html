@@ -37,7 +37,7 @@ a{color:var(--acc)}
 
 /* ---------- login ---------- */
 #login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(var(--safe-t) + 28px) 22px calc(var(--safe-b) + 28px)}
-#login .face{width:min(520px,100%);height:300px;object-fit:contain;object-position:50% 100%}
+#login .face{width:min(520px,100%);height:clamp(110px,calc(100dvh - 440px),300px);flex:none;object-fit:contain;object-position:50% 100%}
 #login .box{width:min(380px,100%);display:flex;flex-direction:column;gap:14px;margin-top:4px}
 #login h1{margin:0;font-size:28px;font-weight:500}
 #login p{margin:0;color:var(--soft);font-size:15px;line-height:21px}
@@ -282,7 +282,7 @@ body.vision .tile,body.vision .chip{border-radius:28px}
 </script>
 <script src="../vinci/senha-campos.js?v=4" defer></script><script src="session-expiry.js?v=1"></script>
 <style>:root{--bg:#291b16;--accent:#FF7A1A;--accent-rgb:255,122,26;--accent-ink:#2a1b15}html,body{background:#291b16!important}</style>
-<style>/* 09/12 (Leandro): botão de entrada no laranja de dentro do app; neon só no microfone, destaques e widgets */#bEntrar{background:#c98a4b!important;border-color:#c98a4b!important;color:#291b16!important;box-shadow:none!important}</style>
+<style>/* 09/12 (Leandro): botão de entrada no laranja de dentro do app; neon só no microfone, destaques e widgets */#bEntrar{background:#c98a4b!important;border-color:#c98a4b!important;color:#291b16!important;box-shadow:none!important}#bPrimeiro{color:#c98a4b!important}</style>
 <link rel="stylesheet" href="leda-2027.css?v=20261209a">
 <style>/* 09/12/2026 (Leandro): avatar recortado, sem quadrado; o fundo do app aparece atrás. */.stage{background:transparent!important}.stage img{-webkit-mask-image:none!important;mask-image:none!important}</style>
 <script src="../app/rosto-simli-adaptador.js?v=20261209d"></script>
