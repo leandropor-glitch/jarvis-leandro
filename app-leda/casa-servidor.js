@@ -81,10 +81,15 @@ async function talvezConectar(){
 function vigiar(){const t=token();if(t&&t!==ultimoToken){ultimoToken=t;root.setTimeout(talvezConectar,600);}else if(!t){ultimoToken='';}}
 // 05/12/2026 (Leandro): "Qual seu e-mail Vinci? 1407@... Você puxa tudo." Uma pergunta só para ligar a casa.
 async function vincularEmail(email){
- let resp;try{resp=await post({acao:'vincular_email',email:String(email||'').trim()});}catch(e){throw Error('Não consegui falar com a casa agora. Tente de novo.');}
- const j=resp.j||{};if(j.ok!==true||j.vinculada!==true)throw Error(String(j.mensagem||j.text||'Não consegui ligar a casa agora.'));
+ // 09/12/2026 tarde (Leandro): mensagens calmas, que dizem o que fazer; nunca parecem erro de outra empresa.
+ const e0=String(email||'').trim().toLowerCase();
+ if(!/^[^@\s]+@uservinci\.com$/.test(e0))throw Error('Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.');
+ const CALMA={email_invalido:'Confira o e-mail: ele termina em @uservinci.com, por exemplo suacasa@uservinci.com.',email_desconhecido:'Não achei esse e-mail. Confira se está igual ao que a Vinci te passou.',confirmacao_necessaria:'Esta casa ainda precisa ser liberada para a sua conta. A Vinci faz isso para você; depois é só tocar em Entrar na casa.',casa_nao_pronta:'A Vinci ainda está preparando esta casa. Quando ficar pronta, ela aparece aqui.',central_indisponivel:'A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.'};
+ const DEPOIS='A casa não respondeu agora. Espere um minuto e toque em Entrar na casa de novo.';
+ let resp;try{resp=await post({acao:'vincular_email',email:e0});}catch(e){throw Error('Sem internet neste momento. Confira a conexão e toque em Entrar na casa de novo.');}
+ const j=resp.j||{};if(j.ok!==true||j.vinculada!==true)throw Error(CALMA[j.erro]||DEPOIS);
  try{root.localStorage.removeItem('felyx.google.house.v2:'+(root.localStorage.getItem('felyx.house.owner.v2')||'signed-out'));}catch(e){}
- await checar();if(!ativo)throw Error('Não consegui ligar a casa agora.');
+ await checar();if(!ativo)throw Error(DEPOIS);
  await root.VinciGoogleHouseConnect();return true;
 }
 function perguntarEmail(){
