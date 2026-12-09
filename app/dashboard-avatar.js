@@ -10,7 +10,7 @@
     var box = document.createElement('div'); box.className = 'dashFala';
     // 12h (Leandro): sem nome e sem frase; só o microfone no peito. Neon: laranja na Leda, amarelo no Felyx.
     box.style.setProperty('--micNeon', nome === 'Leda' ? '#FF6A13' : '#E1FE06');
-    box.style.setProperty('--micBaixo', nome === 'Leda' ? '6%' : '2.5%');
+    box.style.setProperty('--micBaixo', nome === 'Leda' ? '3%' : '2.5%');
     box.innerHTML = '<button type="button" class="dfMic" aria-label="Fale com ' + (nome === 'Leda' ? 'a Leda' : 'o Felyx') + '">' + MIC + '</button>';
     var orb = centro.querySelector('.orbWrap');
     if(orb) orb.insertAdjacentElement('afterend', box); else centro.appendChild(box);
