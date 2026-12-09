@@ -35,6 +35,7 @@
         + '.com-simli .face img,.com-simli .stage img{opacity:0!important;transition:opacity .25s}';
       document.head.appendChild(st);
     }
+    if(ligado) carregarModulo();   // já carrega, para o primeiro toque destravar o som no iPhone
     let rosto = null, abrindo = null, pronto = false, escondido = false, falando = false;
     let falouEm = 0, aceitouEm = 0, bloqueadoAte = 0, perdeu = false, ultimo = 0, eventos = [];
     const marcar = (e)=>{ eventos.push(e); if(eventos.length > 6) eventos.shift(); };
@@ -71,7 +72,7 @@
       esconder(sim){ escondido = !!sim; mostrar(); },
       tocando: ()=> !perdeu && pronto,
       desistir(){ bloqueadoAte = Date.now() + 5 * 60000; fechar(); },
-      liberarSom(){},
+      liberarSom(){ try{ window.SimliAvatar && window.SimliAvatar.liberarSom && window.SimliAvatar.liberarSom(); }catch(e){} },
       abrir, fechar,
       usar(){ ultimo = Date.now(); if(!rosto) abrir(); },
       falar(b64){
