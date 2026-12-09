@@ -30,7 +30,7 @@ async function checar(){
  if(resp.status===401){ativo=false;dados=null;tokenAtivo='';guardar();return false;}
  if(!j||j.ok!==true)return t===tokenAtivo&&ativo;
  ativo=j.vinculada===true&&j.vinculo_servidor===true&&j.executor==='amazon'&&typeof j.vinculo_id==='string'&&!!j.vinculo_id;
- dados=ativo?j:null;tokenAtivo=ativo?t:'';guardar();return ativo;
+ dados=ativo?j:null;tokenAtivo=ativo?t:'';guardar();root.__vinciCasaLida=Date.now();return ativo;
 }
 function conta(){return {email:String(dados.email||('casa '+(dados.casa_nome||dados.casa_id))),structureId:String(dados.vinculo_id),casa:String(dados.casa_nome||dados.casa_id)};}
 const AR=/^(ar|ac)\b|ar[- ]condicionado/i;
@@ -45,7 +45,8 @@ function cenas(){return (dados.cenas||[]).filter(c=>c&&c.id&&c.nome).map(c=>({id
 async function request(op,args){
  args=args||{};
  if(op==='status'||op==='conectar'){
-  const ok=await checar();
+  // 09/12/2026 (Leandro, atraso Amazon): no toque não relê a casa no servidor se leu há menos de 1 min.
+  const ok=(op==='status'&&ativo&&dados&&Date.now()-(root.__vinciCasaLida||0)<60000)?true:await checar();
   if(!ok&&!dados)return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};
   return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:true,...conta()};
  }
@@ -58,7 +59,9 @@ async function request(op,args){
   let resp;try{resp=await post(corpo);}catch(e){return {ok:false,erro:'A casa não respondeu agora. Tente de novo.'};}
   const j=resp.j||{};const ok=j.ok===true&&j.confirmado===true;
   const r={ok,confirmado:ok,...conta(),executor:'amazon'};
-  if(!ok)r.erro=String(j.text||j.mensagem||'A casa não confirmou o comando.');
+  // 09/12/2026 (Leandro): a Amazon confirma em ~50 s; comando aceito pela central volta como enviado (a tecla já mudou no toque).
+  if(!ok&&j.enviado===true&&j.erro==null)r.enviado=true;
+  else if(!ok)r.erro=String(j.text||j.mensagem||'A casa não confirmou o comando.');
   if(ok&&op!=='executarCena')r.ligado=op==='ligar';
   return r;
  }
