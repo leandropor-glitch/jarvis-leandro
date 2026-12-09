@@ -107,6 +107,13 @@ function perguntarEmail(){
  ok.onclick=async()=>{ok.disabled=true;erro.textContent='Ligando a casa…';try{await vincularEmail(campo.value);fim();}catch(e){erro.textContent=e.message;}finally{ok.disabled=false;}};
  campo.addEventListener('keydown',e=>{if(e.key==='Enter')ok.click();});
  // 09/12/2026 (Leandro): importação só pela Amazon; o Google entra depois, só para aparelhos.
+ // 09/12/2026 15h30 (Leandro): sem casa pela Amazon, a casa também entra direto pelo Google (aplicativo instalado).
+ if(root.webkit?.messageHandlers?.felyx||root.FelyxAndroid?.googleHome){
+  const g=doc.createElement('button');g.type='button';g.id='vinciEmailGoogle';g.textContent='Entrar com Google';
+  g.style.cssText='width:100%;margin-top:12px;padding:14px;border-radius:12px;border:1px solid var(--accent,#d6ff1a);background:transparent;color:inherit;font:inherit';
+  ok.parentNode.insertBefore(g,ok.nextSibling);
+  g.onclick=async()=>{fim();try{await root.VinciGoogleHouseConnect?.();}catch(e){}};
+ }
  d.querySelector('#vinciEmailSair').onclick=fim;d.addEventListener('cancel',e=>{e.preventDefault();fim();});
  if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');campo.focus();
 }
