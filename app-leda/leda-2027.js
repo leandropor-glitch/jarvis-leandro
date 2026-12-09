@@ -20,3 +20,25 @@
   function iniciar(){ orbs(); saturno(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
+
+/* 09/12/2026 (Leandro): cada card de Receitas com a foto do próprio assunto (antes eram 4 fotos repetidas e o rosto da Leda).
+   Fotos livres do Wikimedia Commons, créditos em receitas/creditos.html. Receita criada por voz sem foto fica sem imagem. */
+(function(){
+  var FOTOS={'brigadeiro de panela':'brigadeiro','bolo de caneca':'bolo-caneca','bolo de cenoura com cobertura':'bolo-cenoura','pudim de leite':'pudim',
+    'arroz soltinho':'arroz','feijao temperado':'feijao','escondidinho de carne seca':'escondidinho','omelete de geladeira':'omelete','sopa de legumes':'sopa',
+    'pao de queijo':'pao-de-queijo','mancha de gordura na roupa':'mancha','geladeira sem cheiro':'geladeira','conta de luz mais leve':'luz','plantas felizes':'plantas',
+    'casa em ordem em 15 minutos':'casa-em-ordem','antes de viajar':'viagem','mulher que voa':'mulher-que-voa','um conselho para hoje':'conselho'};
+  function norm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
+  function pintar(){
+    document.querySelectorAll('#receitas .rcCard').forEach(function(c){
+      var h=c.querySelector('h3'), k=FOTOS[norm(h&&h.textContent)];
+      if(k){ c.style.setProperty('--foto','url("receitas/'+k+'.jpg?v=20261209")'); c.dataset.foto='1'; }
+      else { c.style.removeProperty('--foto'); c.dataset.foto='0'; }
+    });
+  }
+  function ligar(){
+    var sec=document.getElementById('receitas'); if(!sec) return;
+    pintar(); new MutationObserver(pintar).observe(sec,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+})();
