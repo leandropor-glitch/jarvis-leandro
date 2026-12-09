@@ -96,7 +96,7 @@ function desenhar(){
  if(!mostrar){info.hidden=true;return;}
  const b=binding();
  btn.textContent=b?'Desconectar Google':'Conectar Google';
- if(!ocupado){const t=b?['Google',b.email,b.house,resumo].filter(Boolean).join(' · '):aviso;info.hidden=!t;info.textContent=t;}
+ if(!ocupado){const t=b?['Google',b.email,b.house].filter(Boolean).join(' · '):aviso;info.hidden=!t;info.textContent=t;}
 }
 root.VinciGoogleExtra={ligado,listar,juntar,ehGoogle,comando,esquecer,conectar,desenhar};
 const iniciar=()=>{desenhar();root.setInterval(desenhar,1500);};
