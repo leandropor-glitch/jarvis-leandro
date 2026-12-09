@@ -1001,7 +1001,7 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=ar-1803e"></script><script src="cenas-casas.js?v=ar-1803e"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=msg-calma-20261209"></script><script src="duo-google-house.js?v=leda-way210a"></script><script src="google-house-ui.js?v=ar-1803e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=ar-1803e"></script><script src="cenas-casas.js?v=ar-1803e"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=msg-calma-20261209"></script><script src="duo-google-house.js?v=leda-rapido-20261209"></script><script src="google-house-ui.js?v=ar-1803e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1814,11 +1814,14 @@ async function runTile(i, btn){
   if(cena) feedbackCena(btn);
   let turningOff = !cena && !!(t.f2 && tileOn[i]);
   let frase = turningOff ? t.f2 : t.f;
+  // 09/12/2026 (Leandro, Lua): a tecla muda NA HORA do toque; se a casa recusar, volta ao que era.
+  const antesOn=!!tileOn[i];
+  if(!cena && t.googleDeviceId){ if(turningOff) delete tileOn[i]; else tileOn[i]=1; btn.dataset.on=tileOn[i]?'1':'0'; }
   if(!cena){ btn.dataset.busy = '1'; btn.dataset.res = ''; }
   if(!cena && !conv) setState('thinking', t.n.toLowerCase());
   let texto='',ok=false,observed;
   try{
-    const r=await felyxHouseRequest({acao:'comando',token:session,texto:frase,googleToggle:!cena&&!!t.f2,googleDeviceId:t.googleDeviceId,googleSceneId:t.googleSceneId});
+    const r=await felyxHouseRequest({acao:'comando',token:session,texto:frase,googleToggle:false,googleDeviceId:t.googleDeviceId,googleSceneId:t.googleSceneId});
     const j=await r.json();
     if(SESSAO!==session||sessaoCaiu(r,j))return;
     ok=j.ok===true;
@@ -1829,6 +1832,7 @@ async function runTile(i, btn){
   if(SESSAO!==session||!window.VinciGoogleHouseAllowed?.()||!window.VinciGoogleHouse.sameIdentity(binding,bridge.getState()))return;
   const currentIndex=tiles.findIndex(tile=>cena?tile.googleSceneId===id:tile.googleDeviceId===id);
   if(currentIndex<0)return;
+  if(!cena&&!ok&&t.googleDeviceId){ if(antesOn) tileOn[currentIndex]=1; else delete tileOn[currentIndex]; }
   if(!cena&&ok&&typeof observed==='boolean'){
     if(observed)tileOn[currentIndex]=1;else delete tileOn[currentIndex];
     turningOff=!observed;frase=turningOff?t.f2:t.f;
