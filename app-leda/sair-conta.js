@@ -5,7 +5,7 @@
   function telefone(){ try{ var s=JSON.parse(localStorage.getItem('felyx.sessao')||'null'); return (s&&s.telefone)||''; }catch(e){ return ''; } }
   function mascara(t){ t=String(t||'').replace(/\D/g,''); return t.length>=4 ? 'final '+t.slice(-4) : ''; }
   async function sair(b){
-    if(!confirm('Sair desta conta neste aparelho?')) return;
+    if(!confirm('Fazer logout neste aparelho?')) return;
     b.disabled=true; b.textContent='Saindo…';
     var tk=token();
     try{ if(tk && typeof felyxHouseRequest==='function') await Promise.race([felyxHouseRequest({acao:'sair', token:tk}), new Promise(function(r){setTimeout(r,4000);})]); }catch(e){}
@@ -21,7 +21,7 @@
     var ref=document.getElementById('casa4dP'); if(!ref||!ref.parentElement) return;
     var s=document.createElement('section'); s.className='panel contaSair'; s.id='contaSair';
     s.innerHTML='<div class="ph"><span class="k"><i></i>CONTA</span><span class="cs-tel"></span></div>'
-      +'<button type="button" class="cs-bt">Sair da conta</button>';
+      +'<button type="button" class="cs-bt">Logout</button>';
     ref.insertAdjacentElement('afterend', s);
     s.querySelector('.cs-tel').textContent=mascara(telefone());
     s.querySelector('.cs-bt').addEventListener('click', function(){ sair(this); });

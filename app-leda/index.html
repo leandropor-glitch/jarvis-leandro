@@ -39,6 +39,11 @@ a{color:var(--acc)}
 #login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(var(--safe-t) + 28px) 22px calc(var(--safe-b) + 28px)}
 #login .face{width:min(520px,100%);height:clamp(110px,calc(100dvh - 500px),300px);flex:none;object-fit:contain;object-position:50% 100%}
 #login .box{width:min(380px,100%);display:flex;flex-direction:column;gap:14px;margin-top:4px}
+/* 09/12 20h (Leandro): iPad em pé usa a tela maior; deitado (Duo aberto, iPad, Mac) rosto e formulário lado a lado */
+@media (orientation:portrait) and (min-width:700px) and (min-height:900px){#login{justify-content:center}#login .face{width:min(640px,100%);height:min(36dvh,480px)}#login .box{zoom:1.2}}
+@media (orientation:landscape) and (min-width:800px){#login{flex-direction:row;justify-content:center;align-items:center;gap:clamp(24px,5vw,80px)}#login .face{width:auto;max-width:46vw;height:min(86dvh,640px);object-position:50% 50%}#login .box{width:min(420px,44vw);margin-top:0}}
+@media (orientation:landscape) and (min-width:1100px) and (min-height:760px){#login .box{zoom:1.2}}
+@media (orientation:landscape) and (max-height:500px){#login{padding-top:10px;padding-bottom:10px}#login .box{gap:8px}#login h1{font-size:22px}#login p{font-size:13px;line-height:17px}}
 #login h1{margin:0;font-size:28px;font-weight:500}
 #login p{margin:0;color:var(--soft);font-size:15px;line-height:21px}
 .field{display:flex;flex-direction:column;gap:6px}
