@@ -1571,12 +1571,14 @@ window.felyxNativo = function(acao, dado){
 
 /* ===================== abertura ===================== */
 async function abrirApp(){
-  $('#login').hidden = true; $('#app').hidden = false;
+  // 09/12/2026 (Leandro): logado, vai direto ao Full sem mostrar antes a tela clássica (abria "toda bugada" antes do rosto).
+  $('#login').hidden = true;
   $('#ajNome').textContent = (sessao.nome || '—') + (sessao.demo ? ' · demonstração' : '');
   const t = digitos(sessao.telefone); $('#ajTel').textContent = t ? '+' + t.slice(0, 2) + ' ' + t.slice(2, 4) + ' ' + t.slice(4, -4) + '-' + t.slice(-4) : '';
   $('#versao').textContent = 'Felyx AI Vinci · versão ' + VERSAO + (PLAT ? ' · ' + PLAT : '');
   avisarNativo('login', { nome: sessao.nome, token: sessao.token });
   if (irParaGen()) return;
+  $('#app').hidden = false;
   layout(); estado('idle', saudacao().toUpperCase() + ', CHEFE');
   $('#saud').textContent = saudacao() + ', Chefe.';
   carregarMercado(); carregarNoticias(); carregarClima(); carregarCasa();
