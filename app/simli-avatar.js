@@ -67,10 +67,10 @@ function criarReamostrador(){
 const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2((p.x+1.)/2.,(1.-p.y)/2.);gl_Position=vec4(p,0.,1.);}';
 const FS = `precision mediump float;varying vec2 uv;uniform sampler2D t;uniform vec2 kc;
 vec2 cbcr(vec3 c){return vec2(-.168736*c.r-.331264*c.g+.5*c.b,.5*c.r-.418688*c.g-.081312*c.b);}
-void main(){vec4 c=texture2D(t,uv);float d=distance(cbcr(c.rgb),kc);float a=smoothstep(.10,.20,d);
-vec3 r=c.rgb;if(a<1.){r.g=min(r.g,max(r.r,r.b));}gl_FragColor=vec4(r,a);}`;
+void main(){vec4 c=texture2D(t,uv);float d=distance(cbcr(c.rgb),kc);float a=smoothstep(.11,.25,d);
+vec3 r=c.rgb;float m=max(r.r,r.b);if(r.g>m){r.g=mix(m,r.g,a*a);}gl_FragColor=vec4(r,a);}`;
 function criarPintor(canvas, corChroma){
-  const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false });
+  const gl = canvas.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false, preserveDrawingBuffer: true });
   if(!gl) return null;
   const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
@@ -163,8 +163,9 @@ export async function iniciar(op){
     audio.play().catch(() => {});   // se o som não foi liberado por toque, liberarSom() no próximo toque resolve
     await new Promise((ok, falha) => {
       const t = setTimeout(() => falha(Object.assign(new Error('sem quadro'), { motivo: 'erro' })), 20000);
-      const pronto = () => { if(video.videoWidth){ clearTimeout(t); ok(); } else requestAnimationFrame(pronto); };
-      video.addEventListener('playing', pronto, { once: true });
+      // não depende do evento 'playing' (pode já ter disparado durante o start)
+      const pronto = () => { if(video.videoWidth && video.readyState >= 2){ clearTimeout(t); ok(); } else setTimeout(pronto, 50); };
+      video.play().catch(() => {}); pronto();
     });
     return c;
   }
@@ -206,7 +207,7 @@ export async function iniciar(op){
         if(parado){ fechar(c); return; }
         atual = c; mostrar(true); quadro(); agendarRenovacao(c); avisar('onPronto');
         if(fila.length){ c.cli.sendAudioData(new Uint8Array(fila.buffer)); fila = new Int16Array(0); }
-      }catch(e){ mostrar(false); esperarAte = Date.now() + (e.motivo === 'erro' ? 15000 : 60000); avisar('onQueda', e.motivo || 'erro'); }
+      }catch(e){ try{ console.warn('[simli]', e && e.message); }catch(_){} mostrar(false); esperarAte = Date.now() + (e.motivo === 'erro' ? 15000 : 60000); avisar('onQueda', e.motivo || 'erro'); }
       finally{ abrindo = null; }
     })();
     return abrindo;
