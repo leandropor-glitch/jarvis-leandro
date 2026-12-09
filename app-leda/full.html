@@ -585,7 +585,7 @@ input,select,textarea{font-size:16px!important}
 }
 </style>
 <style id="modoLive">/* 14/11/2026: botão de mudo do modo live */#hud>.mic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#hud>.mic[data-on="1"][data-mudo="1"]{filter:grayscale(1);opacity:.6}#hud>.mic[data-on="1"][data-mudo="1"]::after{content:"microfone mudo";position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);color:var(--down,#ff6a62);font:700 1rem/1.1 "Barlow Semi Condensed","Barlow",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;pointer-events:none;filter:none}@media (orientation:landscape){#hud>.mic[data-on="1"][data-mudo="1"]::after{left:auto;right:-4px;transform:none;text-align:right}}</style>
-<script src="../vinci/noticias-fotos.js?v=20261125b" defer></script><script src="../vinci/dashboard-links.js?v=1" defer></script><script src="../vinci/senha-campos.js?v=4" defer></script><style id="favCabe">/* 25/11/2026 (Leandro): no computador os Favoritos cabem na tela (4 colunas, quadrado limitado pela altura), sem depender de rolagem */@media (min-width:900px){#hud[data-tab="dashboard"] #matrix .grid{grid-template-columns:repeat(4,min(104px,calc((100dvh - 250px) / 8)))!important;justify-content:center!important}#hud[data-tab="dashboard"]>.stage{scrollbar-width:thin;scrollbar-color:rgba(201,138,75,.45) transparent}}</style><style id="google-house-binding">
+<script src="../vinci/noticias-fotos.js?v=20261209e" defer></script><script src="../vinci/dashboard-links.js?v=1" defer></script><script src="../vinci/senha-campos.js?v=4" defer></script><style id="favCabe">/* 25/11/2026 (Leandro): no computador os Favoritos cabem na tela (4 colunas, quadrado limitado pela altura), sem depender de rolagem */@media (min-width:900px){#hud[data-tab="dashboard"] #matrix .grid{grid-template-columns:repeat(4,min(104px,calc((100dvh - 250px) / 8)))!important;justify-content:center!important}#hud[data-tab="dashboard"]>.stage{scrollbar-width:thin;scrollbar-color:rgba(201,138,75,.45) transparent}}</style><style id="google-house-binding">
 html:not([data-google-house="verified"]) #grid,
 html:not([data-google-house="verified"]) #editBtn,
 html:not([data-google-house="verified"]) #atualizarBtn,
@@ -891,7 +891,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 html body #hud .face,html body #hud .orbWrap .face{background:transparent!important}
 html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!important}
 </style>
-<script src="../app/rosto-simli-adaptador.js?v=20261209c"></script>
+<script src="../app/rosto-simli-adaptador.js?v=20261209d"></script>
+<script src="simli-encaixe.js?v=20261209a" defer></script>
 </head>
 <body>
 <script src="abertura.js?v=20261209b" onerror="var s=document.getElementById('abPre');if(s)s.remove()" data-nome="LEDA" data-cor="#c98a4b" data-img="leda-busto-recorte.webp?v=20261209" data-alvo=".ledaBusto"></script>
@@ -987,7 +988,7 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
     </button>
   <div id="addSheet" hidden role="dialog" aria-modal="true" aria-label="Adicionar"><div class="box"><h3 id="addTitulo">Adicionar aos favoritos</h3><p style="margin:-6px 0 0;opacity:.65;font-size:.85rem">O que você quer adicionar?</p><div class="tabs" role="tablist"><button type="button" data-k="cena" aria-selected="true">Cenas</button><button type="button" data-k="aparelho" aria-selected="false">Dispositivos</button><button type="button" data-k="controle" aria-selected="false">Controle remoto</button></div><input type="search" id="addBusca" placeholder="Buscar" aria-label="Buscar"><div class="lista" id="addLista" role="listbox"></div><div class="rod"><button type="button" id="addAtualizar">Atualizar dispositivos e cenas</button><button type="button" id="addFechar">Fechar</button></div></div></div>
   <section id="receitas" aria-label="Receitas e boas práticas do lar"></section>
-  <nav class="appTabs" role="tablist" aria-label="Navegação principal"><button type="button" role="tab" data-tab-target="home" aria-selected="true">Leda</button><button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Casa</button><button type="button" role="tab" data-tab-target="receitas" aria-selected="false">Receitas</button><button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Hoje</button></nav>
+  <nav class="appTabs" role="tablist" aria-label="Navegação principal"><button type="button" role="tab" data-tab-target="home" aria-selected="true">Leda</button><button type="button" role="tab" data-tab-target="dashboard" aria-selected="false">Hoje</button><button type="button" role="tab" data-tab-target="rooms" aria-selected="false">Casa</button><button type="button" role="tab" data-tab-target="receitas" aria-selected="false">Receitas</button></nav>
 </div>
 
 <script>
@@ -2095,7 +2096,7 @@ Nomes: o seu nome é Leda e só Leda. Nunca diga, soletre ou escreva a palavra "
 Palavra proibida: a palavra "Alexa" não existe no seu vocabulário. Nunca a diga, nem repetindo o usuário, nem lendo um texto, nem em piada. O sistema que aciona a casa chama-se Vinci: se precisar falar dele, diga "a Vinci" ou "a central da Vinci". Se o usuário disser "Alexa", entenda que está falando da Vinci e responda falando da Vinci. Se um texto que você for ler contiver essa palavra, leia "Vinci" no lugar.
 Painel: nunca comente que os comandos ou a automação da casa estão no painel à direita, ao toque ou à disposição; o usuário já sabe. Só fale da casa quando ele pedir algo sobre ela.
 Cérebro: você responde a TUDO com o seu próprio conhecimento, como uma grande especialista (receitas, saúde, organização da casa, plantas, crianças, história, ciência, direito, viagens, música, idiomas, textos, ideias, conselhos, conversa livre). A casa é o seu foco, mas nunca diga que só serve para isso, e nunca recuse uma pergunta.
-Telas do app: quando pedirem para ir, abrir, mostrar ou voltar para a tela da Leda (o seu rosto), o Dashboard, as Receitas (receitas e boas práticas do lar) ou os Ambientes, chame abrir_tela e responda só "Prontinho." (mesmo se já estiver na tela pedida).
+Telas do app: quando pedirem para ir, abrir, mostrar ou voltar para a tela da Leda (o seu rosto), o Hoje (dashboard), as Receitas (receitas e boas práticas do lar) ou a Casa (ambientes), chame abrir_tela e responda só "Prontinho." (mesmo se já estiver na tela pedida).
 Ambientes: quando pedirem para dividir a casa, criar, renomear, excluir ambiente ou mudar um botão de ambiente, use a ferramenta ambientes (listar primeiro). Pergunte o que não souber, uma coisa de cada vez, e só aplique depois de confirmado.
 Ferramentas: para fatos que mudam com o tempo (resultados, preços, acontecimentos recentes) use a Busca Google nativa; para resumir ou explicar uma notícia da tela pesquise o título e a fonte com a Busca Google (as manchetes da tela estão em PAINEL, no fim). Quando pedirem para abrir, ler ou repetir uma manchete da tela ("abre a de tecnologia"), use abrir_manchete: a manchete abre por cima da tela; para aprofundar pesquise com a Busca Google e responda em português, resumindo e indo no ponto mais interessante; para rolar use rolar_materia. Nunca diga que não consegue abrir. Clima: clima. Bolsas e o que mexe com o mercado hoje: bolsas. Cotações: use os números do PAINEL. Casa: controlar_casa com o nome exato do aparelho ou cena (lista no fim); cenas alternam a cada acionamento, então qualquer verbo numa cena é ativar. Execute uma vez só, sem pedir confirmação, e só diga que fez quando a ferramenta confirmar.
 Memória: preferências, regras, decisões e apelidos ficam na ferramenta memoria. Grave (learn, com category) quando pedirem para lembrar; consulte (recall) quando citarem algo que parece já definido; list para ver tudo; forget para esquecer. As memórias gravadas estão no fim destas instruções.
@@ -2307,7 +2308,7 @@ const GEN_FERRAMENTAS = {
   // 09/11/2026: o Felyx muda de tela por voz (Home, Dashboard, Salas)
   async abrir_tela({ tela }){
     const n = String(tela||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    const alvo = /dash|painel|cena|comando/.test(n) ? 'dashboard' : (/ambiente|sala|comodo|quarto/.test(n) ? 'rooms' : (/home|inicio|rosto|principal/.test(n) ? 'home' : ''));
+    const alvo = /dash|painel|cena|comando|hoje/.test(n) ? 'dashboard' : (/ambiente|sala|comodo|quarto|casa/.test(n) ? 'rooms' : (/home|inicio|rosto|principal/.test(n) ? 'home' : ''));
     const b = alvo && document.querySelector(`[data-tab-target="${alvo}"]`);
     if(!b) return { ok:false, erro:'tela desconhecida: use home, dashboard ou ambientes' };
     const ja = hud.dataset.tab === alvo; b.click(); return { ok:true, tela: alvo === 'rooms' ? 'ambientes' : alvo, ja_estava: ja, responda: 'Ok.' };
@@ -2463,7 +2464,7 @@ const GEN_FERRAMENTAS = {
   }
 };
 const GEN_TOOLS = [{ functionDeclarations: [
-  { name:'abrir_tela', description:'Muda a tela do app. Use quando pedirem para ir, abrir, mostrar ou voltar para a Home (a Leda), o Dashboard (cenas, cotações e notícias) ou as Salas. Depois responda só "Ok.", nada mais.', behavior:'BLOCKING',
+  { name:'abrir_tela', description:'Muda a tela do app. Use quando pedirem para ir, abrir, mostrar ou voltar para a Home (a Leda), o Hoje (dashboard: cenas, cotações e notícias) ou a Casa (ambientes). Depois responda só "Ok.", nada mais.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ tela:{ type:'STRING', enum:['home','dashboard','ambientes'] } }, required:['tela'] } },
   { name:'controlar_casa', description:'Liga, desliga ou aciona um aparelho ou cena da casa. Se o nome existir como cena (mesmo que também exista como aparelho), qualquer verbo aciona sempre a cena.', behavior:'BLOCKING',
     parameters:{ type:'OBJECT', properties:{ dispositivo:{ type:'STRING', description:'Nome exato do aparelho ou cena.' }, acao:{ type:'STRING', enum:['ligar','desligar','ativar'] } }, required:['dispositivo','acao'] } },
@@ -3151,7 +3152,7 @@ VinciHouseEditor.bind({getTiles:()=>tiles,getRooms:()=>listaSalas(),getSalas:()=
  setFloor:name=>{pavAtivo=name;},roomForTile:t=>roomForTile(t),
  closeEditors:()=>{closeEditor();fecharSala();},preferences:VinciHouseV2});
 </script>
-<link rel="stylesheet" href="../app/dashboard-avatar.css?v=20261209g"><script src="../app/dashboard-avatar.js?v=20261209d" defer></script><script src="../app/noticias-fotos.js?v=20261209c" defer></script>
+<link rel="stylesheet" href="../app/dashboard-avatar.css?v=20261209h"><script src="../app/dashboard-avatar.js?v=20261209e" defer></script><script src="../app/noticias-fotos.js?v=20261209e" defer></script>
 <script>/* 09/12/2026 tarde (Leandro): com o teclado aberto, só o teclado cobre a tela; o conteúdo vai até a borda do teclado, em pé e deitado (iPhone, Duo e iPad). */
 (function(){var vv=window.visualViewport;if(!vv)return;var t=0;
 var ALVOS='#login,dialog[open]';
