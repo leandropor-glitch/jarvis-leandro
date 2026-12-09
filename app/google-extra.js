@@ -52,7 +52,7 @@ async function esquecer(){
  try{await bridge.request('desconectar',G.identity(b)||{});}catch(e){}
 }
 function atualizarCasa(){const r=doc.getElementById('atualizarBtn');if(r&&!r.hidden&&!r.disabled)r.click();}
-let ocupado=false;
+let ocupado=false,aviso='';
 async function conectar(){
  const r=await bridge.connect();
  if(r&&r.cancelled)return false;
@@ -69,7 +69,7 @@ function desenhar(){
   info=doc.createElement('span');info.id='googleExtraInfo';info.className='ghome-conta';
   btn=doc.createElement('button');btn.id='googleExtraBtn';btn.type='button';btn.className='pb';
   btn.onclick=async()=>{
-   if(ocupado)return;ocupado=true;btn.disabled=true;info.hidden=false;
+   if(ocupado)return;ocupado=true;aviso='';btn.disabled=true;info.hidden=false;
    try{
     if(binding()){
      if(!root.confirm('Desconectar o Google deste aplicativo? A casa continua ligada.'))return;
@@ -79,7 +79,7 @@ function desenhar(){
      if(await conectar()){info.textContent='Google conectado. Trazendo os aparelhos…';}else info.textContent='';
     }
     atualizarCasa();
-   }catch(e){info.textContent=String(e&&e.message||'Não consegui concluir agora. Tente de novo.');}
+   }catch(e){aviso=String(e&&e.message||'Não consegui concluir agora. Tente de novo.');info.textContent=aviso;try{root.vinciFalha?.('Google (Conectar Google)',aviso);}catch(_){}}
    finally{ocupado=false;btn.disabled=false;desenhar();}
   };
   box.append(info,btn);
@@ -88,7 +88,7 @@ function desenhar(){
  if(!mostrar){info.hidden=true;return;}
  const b=binding();
  btn.textContent=b?'Desconectar Google':'Conectar Google';
- if(!ocupado){info.hidden=!b;info.textContent=b?['Google',b.email,b.house].filter(Boolean).join(' · '):'';}
+ if(!ocupado){const t=b?['Google',b.email,b.house].filter(Boolean).join(' · '):aviso;info.hidden=!t;info.textContent=t;}
 }
 root.VinciGoogleExtra={ligado,listar,juntar,ehGoogle,comando,esquecer,conectar,desenhar};
 const iniciar=()=>{desenhar();root.setInterval(desenhar,1500);};
