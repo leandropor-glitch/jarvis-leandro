@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-google-house="unlinked">
-<head><meta name="robots" content="noindex"><meta name="vinci-build" content="revisao-google-20261209">
+<head><meta name="robots" content="noindex"><meta name="vinci-build" content="revisao-google-20261209b">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -2901,5 +2901,8 @@ function aj(){
 function depois(){clearTimeout(t);t=setTimeout(aj,50);setTimeout(aj,300);setTimeout(aj,700);}
 vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);addEventListener('orientationchange',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
 </script>
+<script>/* 09/12/2026 15h56 (Leandro): no fluxo de teste do Google, "Conectar CASA" vira "Conectar Google". Só nesta página. */
+(function(){function troca(n){if(n.nodeType===3){if(/Conectar CASA/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Conectar CASA/g,'Conectar Google');return;}if(n.nodeType===1&&n.childNodes)n.childNodes.forEach(troca);}
+function tudo(){if(document.body)troca(document.body);}tudo();new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(troca);if(m.type==='characterData')troca(m.target);});}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});})();</script>
 </body>
 </html>
