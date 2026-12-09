@@ -24,6 +24,8 @@
  *   rosto.interromper()           // cliente cortou a fala: limpa o que o rosto ainda ia falar
  *   rosto.parar()                 // fecha de vez (sair da tela, logout)
  *   rosto.ativo                   // boolean: o rosto está no ar agora
+ *   SimliAvatar.liberarSom()      // chamar DENTRO do toque do usuário (ex.: botão do microfone), antes ou depois
+ *                                 // de iniciar: destrava o som do rosto no iPhone/WKWebView. Pode chamar sempre.
  *
  * O que ele faz sozinho
  *   - pede a sessão em POST {base}/{felix|leda}/simli-sessao (a chave do Simli nunca vem ao app);
@@ -88,6 +90,33 @@ function criarPintor(canvas, corChroma){
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true;
   };
 }
+// Som do rosto: elementos <audio> fixos no DOM, destravados no toque do usuário e reaproveitados
+// (o iPhone só deixa tocar som que foi liberado por um gesto). Dois, para a troca de sessão sem corte.
+const POOL = [];
+let SILENCIO = null;
+function silencio(){
+  if(SILENCIO) return SILENCIO;
+  const n = 800, b = new ArrayBuffer(44 + n * 2), d = new DataView(b), t = (o, x) => [...x].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  t(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, 16000, true); d.setUint32(28, 32000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); t(36, 'data'); d.setUint32(40, n * 2, true);
+  return SILENCIO = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function prepararPool(){
+  while(POOL.length < 2){
+    const a = document.createElement('audio'); a.autoplay = true; a.playsInline = true; a.setAttribute('playsinline', '');
+    a.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;'; document.body.appendChild(a);
+    POOL.push({ a, uso: false });
+  }
+}
+export function liberarSom(){
+  try{
+    prepararPool();
+    POOL.forEach(p => { if(!p.uso){ p.a.srcObject = null; p.a.src = silencio(); } p.a.muted = false; p.a.play().catch(() => {}); });
+  }catch(e){}
+}
+function pegarAudio(){ prepararPool(); const p = POOL.find(x => !x.uso) || POOL[0]; p.uso = true; p.a.removeAttribute('src'); return p; }
+function soltarAudio(p){ if(!p) return; try{ p.a.srcObject = null; }catch(e){} p.uso = false; }
+
 function videoEscondido(){
   const v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = true;
   v.setAttribute('playsinline', ''); v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
@@ -123,14 +152,15 @@ export async function iniciar(op){
     if(!Simli) Simli = await import(SIMLI_ESM);
     const s = await pedirSessao();
     if(!pintor){ pintor = criarPintor(canvas, s.fundo_chroma || '#00B140'); if(!pintor) throw Object.assign(new Error('webgl'), { motivo: 'erro' }); }
-    const video = videoEscondido(), audio = document.createElement('audio'); audio.autoplay = true;
+    const video = videoEscondido(), som = pegarAudio(), audio = som.a;
     const cli = new Simli.SimliClient(s.session_token, video, audio, null, Simli.LogLevel.ERROR);
-    const c = { cli, video, audio, s, aberto: Date.now(), fechou: false };
+    const c = { cli, video, audio, som, s, aberto: Date.now(), fechou: false };
     cli.on('speaking', () => { if(c === atual){ falando = true; avisar('onFala', true); } });
     cli.on('silent', () => { if(c === atual){ falando = false; avisar('onFala', false); } });
     cli.on('stop', () => { c.fechou = true; if(c === atual && !parado) cair('ocioso'); });
     cli.on('error', () => { c.fechou = true; if(c === atual && !parado) cair('erro'); });
     await cli.start();
+    audio.play().catch(() => {});   // se o som não foi liberado por toque, liberarSom() no próximo toque resolve
     await new Promise((ok, falha) => {
       const t = setTimeout(() => falha(Object.assign(new Error('sem quadro'), { motivo: 'erro' })), 20000);
       const pronto = () => { if(video.videoWidth){ clearTimeout(t); ok(); } else requestAnimationFrame(pronto); };
@@ -138,7 +168,7 @@ export async function iniciar(op){
     });
     return c;
   }
-  function fechar(c){ if(!c) return; try{ c.cli.stop(); }catch(e){} c.video.remove(); c.audio.srcObject = null; }
+  function fechar(c){ if(!c) return; try{ c.cli.stop(); }catch(e){} c.video.remove(); soltarAudio(c.som); }
 
   // Desenho contínuo do cliente atual.
   function quadro(){
@@ -199,6 +229,6 @@ export async function iniciar(op){
   return controle;
 }
 
-const SimliAvatar = { iniciar, _teste: { criarPintor, criarReamostrador, paraInt16 } };
+const SimliAvatar = { iniciar, liberarSom, _teste: { criarPintor, criarReamostrador, paraInt16 } };
 if(typeof window !== 'undefined') window.SimliAvatar = SimliAvatar;
 export default SimliAvatar;
