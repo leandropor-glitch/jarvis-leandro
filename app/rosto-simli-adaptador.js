@@ -10,7 +10,7 @@
     if(window.SimliAvatar) return Promise.resolve(window.SimliAvatar);
     if(!carregarModulo.p) carregarModulo.p = new Promise((ok)=>{
       const s = document.createElement('script'); s.type = 'module';
-      s.src = new URL('simli-avatar.js?v=20261209', ESTE || location.href).href;
+      s.src = new URL('simli-avatar.js?v=20261209b', ESTE || location.href).href;
       s.onload = ()=> ok(window.SimliAvatar || null); s.onerror = ()=> ok(null);
       document.head.appendChild(s);
     });
@@ -32,7 +32,8 @@
       const st = document.createElement('style'); st.id = 'rostoSimliCss';
       st.textContent = '#rostoSimli{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;background:transparent;z-index:3;pointer-events:none;visibility:hidden}'
         + '.com-simli #avatarVideo{display:none!important}'
-        + '.com-simli .face img,.com-simli .stage img{opacity:0!important;transition:opacity .25s}';
+        + '.com-simli .face img,.com-simli .stage img{opacity:0!important;transition:opacity .25s}'
+        + 'html body #hud#hud#hud#hud.com-simli .face img,html body #hud#hud#hud#hud.com-simli .face video#avatarVideo{visibility:hidden!important;opacity:0!important}';
       document.head.appendChild(st);
     }
     if(ligado) carregarModulo();   // já carrega, para o primeiro toque destravar o som no iPhone
