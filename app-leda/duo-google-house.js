@@ -114,9 +114,9 @@ function createBridge(host, options={}){
  };
  // 05/12/2026: conta com casa no servidor (Amazon) usa o mesmo contrato pelo servidor (casa-servidor.js).
  function servidor(){const s=host.VinciCasaServidor;return s&&typeof s.ativo==='function'&&s.ativo()?s:null;}
- function available(){return !!(servidor()||host.webkit?.messageHandlers?.felyx?.postMessage||host.FelyxAndroid?.googleHome);}
+ function available(){return !!((!options.nativeOnly&&servidor())||host.webkit?.messageHandlers?.felyx?.postMessage||host.FelyxAndroid?.googleHome);}
  function request(op,args={}){
-  const srv=servidor();if(srv){const o=owner(),g=generation;return srv.request(op,args).then(v=>{if(g!==generation||o!==owner())throw Error('A conta do aplicativo mudou. Tente novamente.');return v;});}
+  const srv=options.nativeOnly?null:servidor();if(srv){const o=owner(),g=generation;return srv.request(op,args).then(v=>{if(g!==generation||o!==owner())throw Error('A conta do aplicativo mudou. Tente novamente.');return v;});}
   if(!available())return Promise.reject(Error('A vinculação da casa precisa de um aplicativo compatível.'));
   return new Promise((resolve,reject)=>{
    const id='vinci-google-'+Date.now()+'-'+(++sequence);
@@ -210,7 +210,11 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    if(!bridge||host.VinciGoogleHouseAllowed?.()!==true)throw Error('Vincule sua casa primeiro.');
    const check=bridge.snapshot(),state=await bridge.status();check();
    if(!state.connected||!state.capable||!state.verified)throw Error('O vínculo atual da casa não foi confirmado.');
-   const house=await bridge.list();check();const devices=house.dispositivos||[],scenes=house.cenas||[];
+   // 09/12/2026 (Leandro, atraso do Lua): comando de aparelho usa a lista lida há menos de 5 min, sem reler a casa inteira a cada toque.
+   const cache=host.__vinciListaGoogle,chave=String(state.structureId||'')+'|'+String(state.accountId||state.email||'');
+   const usaCache=body.acao==='comando'&&body.googleDeviceId&&cache&&cache.chave===chave&&Date.now()-cache.t<300000;
+   const house=usaCache?cache.house:await bridge.list();check();
+   if(!usaCache)host.__vinciListaGoogle={chave,t:Date.now(),house};const devices=house.dispositivos||[],scenes=house.cenas||[];
    if(body.acao==='casa')return reply({ok:true,conectado:true,...identity(state),aparelhos:devices,cenas:scenes.map(c=>c.nome)});
    if(body.acao==='estados')return reply({ok:true,estados:devices.map(d=>({nome:d.nome,ligado:d.ligado})),aparelhos:devices});
    const args=identity(state);
@@ -252,8 +256,13 @@ function createHouseRouter(host,getBridge,getMode,legacy){
     const name=match[2].trim().toLocaleLowerCase(),matches=devices.filter(d=>body.googleDeviceId?String(d.id)===String(body.googleDeviceId):String(d.nome||'').trim().toLocaleLowerCase()===name);
     if(matches.length!==1||matches[0].liga_desliga!==true)throw Error('Dispositivo não disponível nesta conta.');
     const device=matches[0];
-    requestedState=body.googleToggle===true&&body.googleDeviceId&&typeof device.ligado==='boolean'
-     ? !device.ligado : !/^(deslig|apag)/i.test(match[1]);
+    // 09/12/2026 (Leandro, Lua pela Tuya): o Google às vezes guarda o estado antigo (mostra "ligado" com a luz apagada).
+    // O toque alterna a partir do último comando enviado deste aparelho, quando houver; senão, do estado lido.
+    const ultimo=host.__vinciUltimoComando||(host.__vinciUltimoComando={});
+    const base=typeof ultimo[device.id]==='boolean'?ultimo[device.id]:device.ligado;
+    requestedState=body.googleToggle===true&&body.googleDeviceId&&typeof base==='boolean'
+     ? !base : !/^(deslig|apag)/i.test(match[1]);
+    ultimo[device.id]=requestedState;
     const op=requestedState?'ligar':'desligar';
     if(!state.operations.includes(op))throw Error('Dispositivo não disponível nesta conta.');
     check();result=await bridge.request(op,{...args,dispositivo:String(device.id)});
@@ -262,8 +271,11 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    if(state.contractVersion===4&&result.ok===true&&!sameIdentity(state,result))throw Error('A casa não confirmou o comando para esta conta.');
    const disagrees=typeof requestedState==='boolean'&&typeof result.ligado==='boolean'&&result.ligado!==requestedState;
    const confirmed=result.ok===true&&result.confirmado===true&&!disagrees;
-   const applied=confirmed&&typeof requestedState==='boolean'?{ligado:requestedState}:{};
+   // 09/12/2026: comando aceito pelo Google sem o estado confirmar (nuvem atrasada) conta como enviado; o card mostra o pedido.
+   const enviadoSemEco=!confirmed&&result.enviado===true&&typeof requestedState==='boolean'&&!result.erro;
+   const applied=(confirmed||enviadoSemEco)&&typeof requestedState==='boolean'?{ligado:requestedState}:{};
    if(result.textoCena)return reply({...result,ok:confirmed,text:result.textoCena});
+   if(enviadoSemEco)return reply({...result,...applied,ok:true,confirmado:false,text:'Comando enviado pelo Google.'});
    return reply({...result,...applied,ok:confirmed,text:confirmed?'Comando confirmado pela casa.':message(result.aviso||result.erro||'Solicitação não confirmada pela casa.')});
   }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
