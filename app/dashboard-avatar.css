@@ -51,7 +51,7 @@ html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img{
   object-fit:fill!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important;transform:none!important}
 /* zoom pedido pelo Leandro 09/12 16h26: rosto maior e mais alto, roupa até o fim do card, cabelo-topo = queixo-microfone */
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{width:240%!important;left:-70%!important;bottom:-11%!important}
-html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:150%!important;left:-25%!important;bottom:-15.5%!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:140%!important;left:-20%!important;bottom:-4%!important}
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face video,
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{
   position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:100%!important;
@@ -126,4 +126,4 @@ html body #hud#hud#hud#hud#hud:is([data-tab="dashboard"],[data-tab="rooms"])>.st
    O quadro do Simli (quadrado) passa a ter o mesmo enquadramento da foto parada: mesmo tamanho de rosto, sem salto. */
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{
   width:150%!important;height:auto!important;aspect-ratio:1/1!important;left:-25%!important;right:auto!important;bottom:-11%!important;object-fit:fill!important}
-html body:has(img[src*="leda-busto-recorte"]) #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{bottom:-15.5%!important}
+html body:has(img[src*="leda-busto-recorte"]) #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{width:140%!important;left:-20%!important;bottom:-4%!important}
