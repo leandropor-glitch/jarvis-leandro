@@ -212,7 +212,7 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    if(!state.connected||!state.capable||!state.verified)throw Error('O vínculo atual da casa não foi confirmado.');
    // 09/12/2026 (Leandro, atraso do Lua): comando de aparelho usa a lista lida há menos de 5 min, sem reler a casa inteira a cada toque.
    const cache=host.__vinciListaGoogle,chave=String(state.structureId||'')+'|'+String(state.accountId||state.email||'');
-   const usaCache=body.acao==='comando'&&body.googleDeviceId&&cache&&cache.chave===chave&&Date.now()-cache.t<300000;
+   const usaCache=body.acao==='comando'&&(body.googleDeviceId||body.googleSceneId)&&cache&&cache.chave===chave&&Date.now()-cache.t<300000;
    const house=usaCache?cache.house:await bridge.list();check();
    if(!usaCache)host.__vinciListaGoogle={chave,t:Date.now(),house};const devices=house.dispositivos||[],scenes=house.cenas||[];
    if(body.acao==='casa')return reply({ok:true,conectado:true,...identity(state),aparelhos:devices,cenas:scenes.map(c=>c.nome)});
@@ -272,10 +272,10 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    const disagrees=typeof requestedState==='boolean'&&typeof result.ligado==='boolean'&&result.ligado!==requestedState;
    const confirmed=result.ok===true&&result.confirmado===true&&!disagrees;
    // 09/12/2026: comando aceito pelo Google sem o estado confirmar (nuvem atrasada) conta como enviado; o card mostra o pedido.
-   const enviadoSemEco=!confirmed&&result.enviado===true&&typeof requestedState==='boolean'&&!result.erro;
+   const enviadoSemEco=!confirmed&&result.enviado===true&&(typeof requestedState==='boolean'||!!body.googleSceneId)&&!result.erro;
    const applied=(confirmed||enviadoSemEco)&&typeof requestedState==='boolean'?{ligado:requestedState}:{};
    if(result.textoCena)return reply({...result,ok:confirmed,text:result.textoCena});
-   if(enviadoSemEco)return reply({...result,...applied,ok:true,confirmado:false,text:'Comando enviado pelo Google.'});
+   if(enviadoSemEco)return reply({...result,...applied,ok:true,confirmado:false,text:'Comando enviado.'});
    return reply({...result,...applied,ok:confirmed,text:confirmed?'Comando confirmado pela casa.':message(result.aviso||result.erro||'Solicitação não confirmada pela casa.')});
   }catch(e){return reply({ok:false,erro:'google_casa',mensagem:message(e.message),text:message(e.message)});}
  };
