@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-google-house="unlinked">
 <head>
+<style id="abPre">html:root,html:root body{background:#c98a4b!important}body{visibility:hidden}</style>
 <script>/* 05/12/2026: o update não desloga — sessão antiga da Leda vira a sessão desta página */(function(){try{if(!localStorage.getItem('felyx.sessao')&&!localStorage.getItem('felyx_sessao')){var reg=null;try{reg=JSON.parse(localStorage.getItem('leda.sessao')||'null');}catch(e){}if(!reg||!reg.token){var t=localStorage.getItem('leda_sessao');reg=t?{token:t}:null;}if(localStorage.getItem('leda.signed-out'))reg=null;if(reg&&reg.token){localStorage.setItem('felyx.sessao',JSON.stringify(reg));localStorage.setItem('felyx_sessao',reg.token);}}}catch(e){}})();window.vinciLimparSessaoAntiga=function(){try{localStorage.removeItem('leda.sessao');localStorage.removeItem('leda_sessao');localStorage.setItem('leda.signed-out','1');}catch(e){}};</script>
 <meta name="vinci-build" content="ar-1803i">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
@@ -893,6 +894,8 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
 <script src="../app/rosto-simli-adaptador.js?v=20261209c"></script>
 </head>
 <body>
+<script src="abertura.js?v=20261209b" onerror="var s=document.getElementById('abPre');if(s)s.remove()" data-nome="LEDA" data-cor="#c98a4b" data-img="leda-busto-recorte.webp?v=20261209" data-alvo=".ledaBusto"></script>
+
 <div class="unlock" id="unlock" hidden role="button" tabindex="0" aria-label="Toque para ler a sua íris">
   <div class="box"><div class="eye"></div><div class="t1">toque para ler a sua íris</div><div class="t2">leda · vinci ai</div></div>
 </div>
