@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-google-house="unlinked">
-<head><meta name="vinci-build" content="teste1803-20261209d">
+<head><meta name="vinci-build" content="teste1803-20261209e">
 <meta charset="utf-8"><script id="limpeza-1803-20261204">
 /* 04/12/2026 21h12 (Leandro): "Apaga dispositivos e cenas e controles da conta 1803 em Leo e Felyx."
    Uma vez por aparelho, só na conta de celular final 1803: apaga os controles (cards), ambientes, botões de controle
@@ -727,7 +727,7 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=amb-20261205"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=teste1803-20261209"></script><script src="duo-google-house.js?v=estado-20261209c"></script><script src="google-house-ui.js?v=google-extra-20261209"></script><script src="google-extra.js?v=20261209e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=amb-20261205"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=teste1803-20261209"></script><script src="duo-google-house.js?v=rapido-20261209"></script><script src="google-house-ui.js?v=google-extra-20261209"></script><script src="google-extra.js?v=20261209e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -1545,6 +1545,9 @@ async function runTile(i, btn){
   if(cena) feedbackCena(btn);
   let turningOff = !cena && !!(t.f2 && tileOn[i]);
   let frase = turningOff ? t.f2 : t.f;
+  // 09/12/2026 (Leandro, Lua): o card muda NA HORA do toque; se a casa recusar, volta ao que era.
+  const antesOn=!!tileOn[i];
+  if(!cena && t.googleDeviceId){ if(turningOff) delete tileOn[i]; else tileOn[i]=1; btn.dataset.on=tileOn[i]?'1':'0'; }
   if(!cena){ btn.dataset.busy = '1'; btn.dataset.res = ''; }
   if(!cena && !conv) setState('thinking', t.n.toLowerCase());
   let texto='',ok=false,observed;
@@ -1560,6 +1563,7 @@ async function runTile(i, btn){
   if(SESSAO!==session||!window.VinciGoogleHouseAllowed?.()||!window.VinciGoogleHouse.sameIdentity(binding,bridge.getState()))return;
   const currentIndex=tiles.findIndex(tile=>cena?tile.googleSceneId===id:tile.googleDeviceId===id);
   if(currentIndex<0)return;
+  if(!cena&&!ok&&t.googleDeviceId){ if(antesOn) tileOn[currentIndex]=1; else delete tileOn[currentIndex]; }
   if(!cena&&ok&&typeof observed==='boolean'){
     if(observed)tileOn[currentIndex]=1;else delete tileOn[currentIndex];
     turningOff=!observed;frase=turningOff?t.f2:t.f;

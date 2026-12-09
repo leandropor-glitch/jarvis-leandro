@@ -210,7 +210,11 @@ function createHouseRouter(host,getBridge,getMode,legacy){
    if(!bridge||host.VinciGoogleHouseAllowed?.()!==true)throw Error('Vincule sua casa primeiro.');
    const check=bridge.snapshot(),state=await bridge.status();check();
    if(!state.connected||!state.capable||!state.verified)throw Error('O vínculo atual da casa não foi confirmado.');
-   const house=await bridge.list();check();const devices=house.dispositivos||[],scenes=house.cenas||[];
+   // 09/12/2026 (Leandro, atraso do Lua): comando de aparelho usa a lista lida há menos de 5 min, sem reler a casa inteira a cada toque.
+   const cache=host.__vinciListaGoogle,chave=String(state.structureId||'')+'|'+String(state.accountId||state.email||'');
+   const usaCache=body.acao==='comando'&&body.googleDeviceId&&cache&&cache.chave===chave&&Date.now()-cache.t<300000;
+   const house=usaCache?cache.house:await bridge.list();check();
+   if(!usaCache)host.__vinciListaGoogle={chave,t:Date.now(),house};const devices=house.dispositivos||[],scenes=house.cenas||[];
    if(body.acao==='casa')return reply({ok:true,conectado:true,...identity(state),aparelhos:devices,cenas:scenes.map(c=>c.nome)});
    if(body.acao==='estados')return reply({ok:true,estados:devices.map(d=>({nome:d.nome,ligado:d.ligado})),aparelhos:devices});
    const args=identity(state);
@@ -262,11 +266,6 @@ function createHouseRouter(host,getBridge,getMode,legacy){
     const op=requestedState?'ligar':'desligar';
     if(!state.operations.includes(op))throw Error('Dispositivo não disponível nesta conta.');
     check();result=await bridge.request(op,{...args,dispositivo:String(device.id)});
-    // 09/12/2026 (Leandro, Lua pela Tuya): aparelho de nuvem pode levar mais de 6 s para o Google refletir o estado. Se o comando foi enviado e não confirmou, relê o estado por até ~15 s.
-    if(result&&result.enviado===true&&result.confirmado!==true&&state.operations.includes('estado')){
-     for(let i=0;i<3;i++){await new Promise(r=>setTimeout(r,2500));check();
-      try{const e=await bridge.request('estado',{...args,dispositivo:String(device.id)});if(e&&typeof e.ligado==='boolean'&&e.ligado===requestedState){result={...result,ok:true,confirmado:true,ligado:e.ligado};break;}}catch(_){}}
-    }
    }
    check();
    if(state.contractVersion===4&&result.ok===true&&!sameIdentity(state,result))throw Error('A casa não confirmou o comando para esta conta.');
