@@ -18,7 +18,7 @@
 html,body,button,a,input,select,textarea{touch-action:manipulation}
 :root{
   --bg:#291b16; --bg2:#291b16; --card:#111317; --card2:#0d0f13; --line:#1f2228; --line2:#1a1d22; --line3:#2a2e35;
-  --ink:#e9eae6; --mute:#8a8d86; --soft:#c9cbc5; --acc:#c98a4b; --acc-ink:#291b16; --up:#7fd88a; --dn:#ff8a82;
+  --ink:#e9eae6; --mute:#8a8d86; --soft:#c9cbc5; --acc:#FF7A1A; --acc-ink:#291b16; --up:#7fd88a; --dn:#ff8a82;
   --mono:'Share Tech Mono', ui-monospace, monospace; --sans:'Saira', system-ui, sans-serif;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -44,10 +44,10 @@ a{color:var(--acc)}
 .field label{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--mute)}
 .field input{height:52px;border-radius:14px;border:1px solid var(--line3);background:var(--card);padding:0 16px;font-size:18px;outline:none}
 .field input:focus{border-color:var(--acc)}
-.btn{height:52px;border-radius:26px;border:0;background:var(--acc);color:var(--acc-ink);font-size:16px;font-weight:600}
+.btn{height:52px;border-radius:26px;border:0;background:var(--acc);color:#1a0f0b;font-size:16px;font-weight:700;box-shadow:0 0 18px rgba(255,122,26,.55),0 0 2px rgba(255,170,90,.9) inset}
 .btn:disabled{opacity:.5}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line3);font-weight:500}
-.link{background:none;border:0;color:var(--acc);font-size:14px;padding:6px 0;text-align:left}
+.link{background:none;border:0;color:var(--acc);text-shadow:0 0 10px rgba(255,122,26,.45);font-size:14px;padding:6px 0;text-align:left}
 .msg{min-height:20px;font-size:14px;line-height:20px;color:var(--dn)}
 .msg.ok{color:var(--up)}
 .code{letter-spacing:10px;text-align:center;font-family:var(--mono)!important;font-size:26px!important}
@@ -90,7 +90,7 @@ a{color:var(--acc)}
 .tile small{font-family:var(--mono);font-size:11px;letter-spacing:1px;opacity:.8;font-weight:400}
 .tile[data-busy="1"]{opacity:.55}
 .tile{position:relative}
-.scene-command,.chip.scene-command{background:transparent;border-color:rgba(201,138,75,.68)}
+.scene-command,.chip.scene-command{background:transparent;border-color:rgba(255,122,26,.68)}
 .scene-command[data-res="fail"]{padding-bottom:25px}
 .scene-command .scene-result{display:none;position:absolute;left:8px;right:8px;bottom:6px;color:#ffaaa4;font:10px var(--mono);line-height:1.1}
 .scene-command[data-res="fail"] .scene-result{display:block}
@@ -100,8 +100,8 @@ a{color:var(--acc)}
 .roomChips button{white-space:nowrap;height:38px;padding:0 14px;border-radius:20px;border:1px solid var(--line3);background:var(--card2);color:var(--mute);font-size:13px}
 .roomChips button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .scene-command.scene-pulse{animation:scenePulse 600ms ease-in-out both}
-@keyframes scenePulse{0%,100%{background:transparent;color:inherit;box-shadow:none}18%,58%{background:rgba(201,138,75,.5);color:#111;box-shadow:0 0 16px rgba(201,138,75,.28)}38%,78%{background:transparent;color:inherit;box-shadow:none}}
-@media(prefers-reduced-motion:reduce){.scene-command.scene-pulse{animation:scenePulseReduced 300ms ease-out both}@keyframes scenePulseReduced{0%,100%{background:transparent;box-shadow:none}35%,65%{background:rgba(201,138,75,.4);box-shadow:0 0 12px rgba(201,138,75,.25)}}}
+@keyframes scenePulse{0%,100%{background:transparent;color:inherit;box-shadow:none}18%,58%{background:rgba(255,122,26,.5);color:#111;box-shadow:0 0 16px rgba(255,122,26,.28)}38%,78%{background:transparent;color:inherit;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.scene-command.scene-pulse{animation:scenePulseReduced 300ms ease-out both}@keyframes scenePulseReduced{0%,100%{background:transparent;box-shadow:none}35%,65%{background:rgba(255,122,26,.4);box-shadow:0 0 12px rgba(255,122,26,.25)}}}
 .tile .rcIco{position:absolute;top:9px;right:10px;width:19px;height:19px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--card)}
 .seg button{height:36px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-size:14px}
@@ -280,14 +280,14 @@ body.vision .tile,body.vision .chip{border-radius:28px}
 })();
 </script>
 <script src="../vinci/senha-campos.js?v=4" defer></script><script src="session-expiry.js?v=1"></script>
-<style>:root{--bg:#291b16;--accent:#c98a4b;--accent-rgb:201,138,75;--accent-ink:#2a1b15}html,body{background:#291b16!important}</style>
+<style>:root{--bg:#291b16;--accent:#FF7A1A;--accent-rgb:255,122,26;--accent-ink:#2a1b15}html,body{background:#291b16!important}</style>
 <link rel="stylesheet" href="leda-2027.css?v=20261208c">
 </head>
 <body>
 
 <!-- ================= LOGIN ================= -->
 <section id="login" hidden aria-label="Entrar">
-  <img class="face" src="leda-rosto.jpg?v=20261208" alt="Retrato da Leda">
+  <img class="face" src="leda-recorte.webp?v=20261209" alt="Retrato da Leda">
   <div class="box">
     <span class="kick">Leda · Vinci AI</span>
 
