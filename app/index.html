@@ -555,6 +555,22 @@ function mostraForm(id){
   if (!form.contains(document.activeElement)) form.querySelector('input')?.focus();
 }
 function msg(id, t, ok){ const el = $('#' + id); el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
+// 09/12/2026 tarde (Leandro): mensagens de erro calmas, que dizem o que fazer.
+const PRIMEIRO = 'Toque em "Primeiro acesso ou esqueci a senha".';
+const SEM_REDE = 'Sem internet neste momento. Confira a conexão e tente de novo.';
+function calma(j){ const e = j && j.erro; return ({
+  nao_autorizado: 'Não achei uma conta com este número. Confira o DDD e o número, ou fale com a Vinci.',
+  sem_senha: 'Este número ainda não tem senha. ' + PRIMEIRO + ' Você recebe um código no WhatsApp e cria a sua.',
+  senha: 'A senha não confere. Tente de novo ou ' + PRIMEIRO.charAt(0).toLowerCase() + PRIMEIRO.slice(1),
+  bloqueado: 'Por segurança, espere 15 minutos ou ' + PRIMEIRO.charAt(0).toLowerCase() + PRIMEIRO.slice(1),
+  aguarde: 'O código já foi enviado ao seu WhatsApp. Espere alguns segundos para pedir outro.',
+  codigo: 'O código não confere. Confira no WhatsApp e digite de novo.',
+  expirado: 'Este código venceu. Toque em "Reenviar o código".',
+  tentativas: 'Foram muitas tentativas. Toque em "Reenviar o código" para receber um novo.',
+  ticket: 'A confirmação venceu. Toque em Voltar e peça um código novo.',
+  whatsapp: 'O WhatsApp não entregou o código agora. Espere um minuto e tente de novo.',
+  janela: 'O WhatsApp não entregou o código agora. Espere um minuto e tente de novo.'
+})[e] || (j && j.mensagem) || 'Não consegui agora. Espere um instante e tente de novo.'; }
 async function pedirCodigo(){
   L.tel = telLogin($('#tel').value);
   if (L.tel.length < 10){ msg('mTel', 'Digite o número com DDD.'); return; }
@@ -568,26 +584,26 @@ async function pedirCodigo(){
     } else if (j.erro === 'janela'){
       mostraForm('fCod'); msg('mCod', j.mensagem);
       $('#pCod').textContent = 'Primeiro mande um "oi" para o Felyx no WhatsApp. Depois toque em reenviar o código.';
-    } else msg('mTel', j.mensagem || 'Não deu certo.');
-  }catch(e){ msg('mTel', 'Sem conexão com o Felyx. Tente de novo.'); }
+    } else msg('mTel', calma(j));
+  }catch(e){ msg('mTel', SEM_REDE); }
 }
 $('#bPrimeiro').addEventListener('click', pedirCodigo);
-$('#bReenviar').addEventListener('click', async () => { msg('mCod', 'Reenviando…', true); try{ const j = await api('codigo', { telefone: L.tel }); msg('mCod', j.ok ? 'Código reenviado.' : (j.mensagem || 'Não deu certo.'), j.ok); }catch(e){ msg('mCod', 'Sem conexão.'); } });
+$('#bReenviar').addEventListener('click', async () => { msg('mCod', 'Reenviando…', true); try{ const j = await api('codigo', { telefone: L.tel }); msg('mCod', j.ok ? 'Código reenviado.' : calma(j), j.ok); }catch(e){ msg('mCod', SEM_REDE); } });
 $('#bVoltar1').addEventListener('click', () => mostraForm('fTel'));
 $('#fTel').addEventListener('submit', async (e) => {
   e.preventDefault();
   L.tel = telLogin($('#tel').value);
   const senha = $('#senha').value;
   if (L.tel.length < 10){ msg('mTel', 'Digite o número com DDD.'); return; }
-  if (!senha){ msg('mTel', 'Digite a sua senha. Ainda não tem? Toque em "Primeiro acesso".'); return; }
+  if (!senha){ msg('mTel', 'Digite a sua senha. Ainda não tem? ' + PRIMEIRO); return; }
   $('#bEntrar').disabled = true; msg('mTel', '');
   try{
     const j = await api('entrar', { telefone: L.tel, senha, aparelho: aparelhoNome() });
     if (j.ok) entrou(j);
     else if (j.erro === 'plano_gen' && j.link){ msg('mTel', j.mensagem || 'O seu Félix funciona no navegador.'); abrirExterno(j.link); }
-    else if (j.erro === 'sem_senha') msg('mTel', (j.mensagem ? j.mensagem + ' ' : '') + 'Toque em "Primeiro acesso" para criar a sua senha.');
-    else msg('mTel', j.mensagem || 'Não deu certo.');
-  }catch(err){ msg('mTel', 'Sem conexão com o Felyx. Tente de novo.'); }
+    else if (j.erro === 'sem_senha') msg('mTel', calma(j));
+    else msg('mTel', calma(j));
+  }catch(err){ msg('mTel', SEM_REDE); }
   $('#bEntrar').disabled = false;
 });
 $('#cod').addEventListener('input', (e) => { e.target.value = digitos(e.target.value).slice(0, 6); if (e.target.value.length === 6) $('#fCod').dispatchEvent(new Event('submit', { cancelable: true })); });
@@ -596,8 +612,8 @@ $('#fCod').addEventListener('submit', async (e) => {
   try{
     const j = await api('verificar', { telefone: L.tel, codigo: $('#cod').value });
     if (j.ok){ L.ticket = j.ticket; mostraForm('fSenha'); }
-    else { msg('mCod', j.mensagem || 'Código incorreto.'); $('#cod').value = ''; }
-  }catch(err){ msg('mCod', 'Sem conexão.'); }
+    else { msg('mCod', calma(j)); $('#cod').value = ''; }
+  }catch(err){ msg('mCod', SEM_REDE); }
 });
 $('#fSenha').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -608,8 +624,8 @@ $('#fSenha').addEventListener('submit', async (e) => {
     const j = await api('senha', { telefone: L.tel, ticket: L.ticket, senha: a, aparelho: aparelhoNome() });
     if (j.ok) entrou(j);
     else if (j.erro === 'plano_gen' && j.link){ msg('mSenha', j.mensagem || 'O seu Félix funciona no navegador.'); abrirExterno(j.link); }
-    else msg('mSenha', j.mensagem || 'Não deu certo.');
-  }catch(err){ msg('mSenha', 'Sem conexão.'); }
+    else msg('mSenha', calma(j));
+  }catch(err){ msg('mSenha', SEM_REDE); }
 });
 function entrou(j){
   sessao = { token: j.token, nome: j.nome || '', telefone: L.tel, demo: !!j.demo };
@@ -1574,15 +1590,28 @@ if (sessao && sessao.token) abrirApp(); else { $('#login').hidden = false; mostr
 // o app nativo espera este aviso; sem ele (rede ruim, script que não rodou) mostra a tela de "tentar de novo"
 avisarNativo('pronto', {});
 </script>
-<script>/* 09/12/2026 (Leandro): ao digitar no login, o campo e o teclado ficam visíveis e o fundo continua inteiro. */
+<script>/* 09/12/2026 tarde (Leandro): com o teclado aberto, só o teclado cobre a tela; o conteúdo vai até a borda do teclado, em pé e deitado (iPhone, Duo e iPad). */
 (function(){var vv=window.visualViewport;if(!vv)return;var t=0;
-function aj(){var b=document.getElementById('login');if(!b||b.hidden)return;
-var kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
-b.style.paddingBottom=kb>40?'calc('+kb+'px + 28px)':'';
-var el=document.activeElement;if(kb<=40||!el||!b.contains(el)||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
-var r=el.getBoundingClientRect(),lim=vv.offsetTop+vv.height-24;if(r.bottom>lim)b.scrollTop+=r.bottom-lim;else if(r.top<vv.offsetTop+16)b.scrollTop-=vv.offsetTop+16-r.top;}
-function depois(){clearTimeout(t);t=setTimeout(aj,60);setTimeout(aj,350);}
-vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
+var ALVOS='#login,dialog[open]';
+function campo(el){return el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);}
+function limpar(b){if(!b||!b.dataset.tecl)return;b.style.top=b.style.height=b.style.bottom=b.style.maxHeight=b.style.paddingBottom=b.style.transform=b.style.margin='';delete b.dataset.tecl;}
+function aj(){
+ var kb=Math.max(0,Math.round(innerHeight-vv.height));var aberto=kb>80&&campo(document.activeElement);
+ var lista=document.querySelectorAll(ALVOS);
+ for(var i=0;i<lista.length;i++){var b=lista[i];
+  if(!aberto||b.hidden||!b.contains(document.activeElement)){limpar(b);continue;}
+  b.dataset.tecl='1';
+  if(b.id==='login'){ /* a tela de entrada passa a ocupar exatamente a área visível acima do teclado */
+   b.style.top=Math.round(vv.offsetTop)+'px';b.style.bottom='auto';b.style.height=Math.round(vv.height)+'px';b.style.paddingBottom='16px';
+  }else{ /* janela (ex.: e-mail da casa): fica inteira acima do teclado */
+   b.style.maxHeight=Math.round(vv.height-24)+'px';b.style.top=Math.round(vv.offsetTop+Math.max(12,(vv.height-b.offsetHeight)/2))+'px';b.style.bottom='auto';b.style.transform='none';b.style.margin='0 auto';
+  }
+  var el=document.activeElement,r=el.getBoundingClientRect(),br=b.getBoundingClientRect();
+  if(r.bottom>br.bottom-12)b.scrollTop+=r.bottom-br.bottom+12;else if(r.top<br.top+12)b.scrollTop-=br.top+12-r.top;
+ }
+}
+function depois(){clearTimeout(t);t=setTimeout(aj,50);setTimeout(aj,300);setTimeout(aj,700);}
+vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);addEventListener('orientationchange',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
 </script>
 </body>
 </html>

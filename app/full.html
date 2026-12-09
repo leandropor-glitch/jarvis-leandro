@@ -727,7 +727,7 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
 <script src="iris-sons.js"></script>
 <script src="iris.js"></script>
 <script src="esqueci-senha.js"></script>
-<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=amb-20261205"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=so-amazon-20261209"></script><script src="duo-google-house.js?v=amz-1407d"></script><script src="google-house-ui.js?v=ar-1803e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
+<script src="../vinci/pre-vps/onboarding-ui.js?v=casa-20261205c"></script><script src="../vinci/pre-vps/liveavatar-contract.js"></script><script src="../vinci/pre-vps/house-display-adapter.js"></script><script src="duo-house-v2.js?v=amb-20261205"></script><script src="cenas-casas.js?v=vazio-20261209"></script><script src="conta-produto.js?v=ar-1803e"></script><script src="controle-ar.js?v=ar-1803i"></script><script src="casa-servidor.js?v=msg-calma-20261209"></script><script src="duo-google-house.js?v=amz-1407d"></script><script src="google-house-ui.js?v=ar-1803e"></script><script src="house-import.js?v=google-amazon-20261204d"></script><script src="house-import-ui.js?v=casa-20261205b"></script><script src="duo-house-voice.js?v=20261127-v1"></script><script src="../vinci/pre-vps/onboarding-contexto.js"></script><script src="../vinci/pre-vps/contexto-adapter.js"></script>
 <script>
 /* =====================================================================
    Felyx — interface HUD oficial (15/10/2026)
@@ -2878,5 +2878,28 @@ html body #hud#hud#hud#hud #matrix{background:linear-gradient(160deg,rgba(58,62,
 #hud{--dashCard:linear-gradient(160deg,rgba(58,62,66,.62),rgba(30,33,36,.78));--dashBorda:rgba(224,255,0,.22);--dashAcento:#E0FF00;--dashSobreAcento:#0A0B0C}
 </style>
 <link rel="stylesheet" href="dashboard-avatar.css?v=20261209e"><script src="dashboard-avatar.js?v=20261209d" defer></script><script src="noticias-fotos.js?v=20261209c" defer></script>
+<script>/* 09/12/2026 tarde (Leandro): com o teclado aberto, só o teclado cobre a tela; o conteúdo vai até a borda do teclado, em pé e deitado (iPhone, Duo e iPad). */
+(function(){var vv=window.visualViewport;if(!vv)return;var t=0;
+var ALVOS='#login,dialog[open]';
+function campo(el){return el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);}
+function limpar(b){if(!b||!b.dataset.tecl)return;b.style.top=b.style.height=b.style.bottom=b.style.maxHeight=b.style.paddingBottom=b.style.transform=b.style.margin='';delete b.dataset.tecl;}
+function aj(){
+ var kb=Math.max(0,Math.round(innerHeight-vv.height));var aberto=kb>80&&campo(document.activeElement);
+ var lista=document.querySelectorAll(ALVOS);
+ for(var i=0;i<lista.length;i++){var b=lista[i];
+  if(!aberto||b.hidden||!b.contains(document.activeElement)){limpar(b);continue;}
+  b.dataset.tecl='1';
+  if(b.id==='login'){ /* a tela de entrada passa a ocupar exatamente a área visível acima do teclado */
+   b.style.top=Math.round(vv.offsetTop)+'px';b.style.bottom='auto';b.style.height=Math.round(vv.height)+'px';b.style.paddingBottom='16px';
+  }else{ /* janela (ex.: e-mail da casa): fica inteira acima do teclado */
+   b.style.maxHeight=Math.round(vv.height-24)+'px';b.style.top=Math.round(vv.offsetTop+Math.max(12,(vv.height-b.offsetHeight)/2))+'px';b.style.bottom='auto';b.style.transform='none';b.style.margin='0 auto';
+  }
+  var el=document.activeElement,r=el.getBoundingClientRect(),br=b.getBoundingClientRect();
+  if(r.bottom>br.bottom-12)b.scrollTop+=r.bottom-br.bottom+12;else if(r.top<br.top+12)b.scrollTop-=br.top+12-r.top;
+ }
+}
+function depois(){clearTimeout(t);t=setTimeout(aj,50);setTimeout(aj,300);setTimeout(aj,700);}
+vv.addEventListener('resize',depois);vv.addEventListener('scroll',depois);addEventListener('orientationchange',depois);document.addEventListener('focusin',depois);document.addEventListener('focusout',depois);})();
+</script>
 </body>
 </html>
