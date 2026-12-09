@@ -10,7 +10,7 @@
 'use strict';
 const doc=root.document;
 function bridge(){return root.VinciGoogleHouseBridge||null;}
-function canReadPrints(){const b=bridge();return !!(b&&b.available()&&(b.getState().operations||[]).includes('lerPrints'));}
+function canReadPrints(){return false;} // 09/12/2026 (Leandro): sem envio de prints
 function el(tag,attrs,...kids){const e=doc.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='text')e.textContent=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}for(const k of kids)if(k)e.append(k);return e;}
 const BTN='display:block;width:100%;margin:10px 0;padding:14px;text-transform:none';
 let open=null;
