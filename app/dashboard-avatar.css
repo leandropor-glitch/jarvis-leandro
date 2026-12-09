@@ -99,6 +99,7 @@ html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .climaBox small{dis
 /* telefone: coluna estreita; cotação numa linha só (nome e valor), fonte ainda maior que antes */
 @media (max-width:599px){
   html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP{padding:8px 10px!important}
+  html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .ph .k,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #climaP .ph .k{font-size:.6rem!important;letter-spacing:.03em!important;display:block!important;max-width:100%!important}
   html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row{padding:4px 0!important;gap:4px!important}
   html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .nm b{font-size:.72rem!important}
   html body #hud#hud#hud#hud#hud[data-tab="dashboard"] #market .row .val{font-size:1.02rem!important}
