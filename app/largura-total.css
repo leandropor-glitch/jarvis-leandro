@@ -16,3 +16,8 @@ html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{max-width:none!i
   html body #receitas .rcTopo,html body #receitas .rcForca,html body #receitas .rcFiltro,html body #receitas .rcLista{max-width:none!important}
   html body #receitas .rcLista{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}
 }
+/* 09/12 20h20: telas altas (iMac, Mac mini) — a primeira fileira cresce com a altura e não sobra vão embaixo */
+@media (min-width:1500px) and (min-height:1000px){
+  html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"]>.stage{grid-template-rows:minmax(28vh,auto) minmax(28vh,auto) auto auto!important}
+  html body #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .slides{min-height:44vh!important}
+}
