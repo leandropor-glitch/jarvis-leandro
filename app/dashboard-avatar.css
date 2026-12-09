@@ -49,8 +49,9 @@ html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face{
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img{
   position:absolute!important;top:auto!important;right:auto!important;bottom:0!important;height:auto!important;max-width:none!important;max-height:none!important;
   object-fit:fill!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important;transform:none!important}
-html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{width:194%!important;left:-47%!important}
-html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:119.8%!important;left:-9.75%!important}
+/* zoom pedido pelo Leandro 09/12 16h26: rosto maior e mais alto, roupa até o fim do card, cabelo-topo = queixo-microfone */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="felyx-ombros-recorte"]{width:240%!important;left:-70%!important;bottom:-11%!important}
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face img[src*="leda-busto-recorte"]{width:150%!important;left:-25%!important;bottom:-15.5%!important}
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face video,
 html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{
   position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:100%!important;
