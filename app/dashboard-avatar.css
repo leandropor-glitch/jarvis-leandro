@@ -121,3 +121,9 @@ html body #hud#hud[data-tab]>.mic::after{content:none!important;display:none!imp
 html body #hud#hud#hud#hud#hud:is([data-tab="dashboard"],[data-tab="rooms"])>.stage{
   --ladoIgual:max(10px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   left:var(--ladoIgual)!important;right:var(--ladoIgual)!important}
+
+/* 09/12 18h15 (Leandro): com o rosto vivo (Simli) o card mostrava o quadro inteiro encolhido e o microfone caía no queixo.
+   O quadro do Simli (quadrado) passa a ter o mesmo enquadramento da foto parada: mesmo tamanho de rosto, sem salto. */
+html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{
+  width:150%!important;height:auto!important;aspect-ratio:1/1!important;left:-25%!important;right:auto!important;bottom:-11%!important;object-fit:fill!important}
+html body:has(img[src*="leda-busto-recorte"]) #hud#hud#hud#hud#hud#hud[data-tab="dashboard"] .face canvas#rostoSimli{bottom:-15.5%!important}

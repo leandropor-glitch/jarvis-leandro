@@ -32,7 +32,7 @@
       const st = document.createElement('style'); st.id = 'rostoSimliCss';
       st.textContent = '#rostoSimli{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;background:transparent;z-index:3;pointer-events:none;visibility:hidden}'
         + '.com-simli #avatarVideo{display:none!important}'
-        + '.com-simli .face img,.com-simli .stage img{opacity:0!important;transition:opacity .25s}'
+        + '.com-simli .face img{opacity:0!important;transition:opacity .25s}'
         + 'html body #hud#hud#hud#hud.com-simli .face img,html body #hud#hud#hud#hud.com-simli .face video#avatarVideo{visibility:hidden!important;opacity:0!important}';
       document.head.appendChild(st);
     }
