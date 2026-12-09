@@ -90,13 +90,13 @@ function perguntarEmail(){
  const doc=root.document;if(doc.getElementById('vinciEmailCasa'))return;
  const d=doc.createElement('dialog');d.id='vinciEmailCasa';
  d.style.cssText='color:var(--ink,#f3f3f3);background:var(--panel,#17191d);border:1px solid var(--accent,#d6ff1a);border-radius:18px;padding:24px;width:min(90vw,420px);box-sizing:border-box;font:inherit';
- d.innerHTML='<h3 style="margin:0 0 12px">Qual seu e-mail Vinci?</h3><input id="vinciEmailCampo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="casa@uservinci.com" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid var(--accent,#d6ff1a);background:transparent;color:inherit;font:inherit;font-size:16px"><p id="vinciEmailErro" style="min-height:1.2em;color:#ff8a80;margin:10px 0"></p><button type="button" class="pb" id="vinciEmailOk" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Entrar na casa</button><button type="button" class="pb" id="vinciEmailGoogle" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Ligar pelo Google</button><button type="button" class="pb" id="vinciEmailSair" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Cancelar</button>';
+ d.innerHTML='<h3 style="margin:0 0 12px">Qual seu e-mail Vinci?</h3><input id="vinciEmailCampo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="casa@uservinci.com" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid var(--accent,#d6ff1a);background:transparent;color:inherit;font:inherit;font-size:16px"><p id="vinciEmailErro" style="min-height:1.2em;color:#ff8a80;margin:10px 0"></p><button type="button" class="pb" id="vinciEmailOk" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Entrar na casa</button><button type="button" class="pb" id="vinciEmailSair" style="display:block;width:100%;margin:6px 0;padding:14px;text-transform:none">Cancelar</button>';
  doc.body.appendChild(d);
  const fim=()=>{if(d.open)d.close();d.remove();};
  const campo=d.querySelector('#vinciEmailCampo'),erro=d.querySelector('#vinciEmailErro'),ok=d.querySelector('#vinciEmailOk');
  ok.onclick=async()=>{ok.disabled=true;erro.textContent='Ligando a casa…';try{await vincularEmail(campo.value);fim();}catch(e){erro.textContent=e.message;}finally{ok.disabled=false;}};
  campo.addEventListener('keydown',e=>{if(e.key==='Enter')ok.click();});
- d.querySelector('#vinciEmailGoogle').onclick=()=>{fim();try{root.VinciGoogleHouseConnect().catch(()=>{});}catch(e){}};
+ // 09/12/2026 (Leandro): importação só pela Amazon; o Google entra depois, só para aparelhos.
  d.querySelector('#vinciEmailSair').onclick=fim;d.addEventListener('cancel',e=>{e.preventDefault();fim();});
  if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');campo.focus();
 }
