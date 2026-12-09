@@ -13,7 +13,21 @@
   function encaixar(){
     var hud = document.getElementById('hud'), cv = document.getElementById('rostoSimli'), img = document.querySelector('#hud .face .ledaBusto');
     if(!hud || !cv || !img) return;
-    if(hud.dataset.tab !== 'home'){ cv.style.removeProperty('left'); cv.style.removeProperty('top'); cv.style.removeProperty('width'); cv.style.removeProperty('height'); cv.style.removeProperty('inset'); return; }
+    if(hud.dataset.tab !== 'home'){ ['position','inset','left','top','width','height','overflow','z-index','max-width','aspect-ratio','border-radius','translate'].forEach(function(k){ img.parentElement.style.removeProperty(k); }); (window.__ledaCad || []).forEach(function(e){ e.style.removeProperty('overflow'); }); ['position','inset','top','left','width','height','max-width','max-height','translate','object-fit'].forEach(function(k){ img.style.removeProperty(k); }); cv.style.removeProperty('left'); cv.style.removeProperty('top'); cv.style.removeProperty('width'); cv.style.removeProperty('height'); cv.style.removeProperty('inset'); return; }
+    // 09/12 18h45 (Leandro): o busto ia só até o meio; agora vai do alto da tela até a barra de abas, em qualquer aparelho.
+    var nav = document.querySelector('#hud > .appTabs'), face = img.parentElement;
+    // a moldura (.orbWrap/.center/.stage) cortava o busto: na tela da Leda ela deixa de cortar e o rosto ocupa a tela inteira
+    var cad = []; for(var e = face.parentElement; e && e.id !== 'hud'; e = e.parentElement){ e.style.setProperty('overflow', 'visible', 'important'); cad.push(e); }
+    window.__ledaCad = cad;
+    var orb = face.parentElement.getBoundingClientRect();
+    [['position','absolute'],['inset','auto'],['left',(-orb.left) + 'px'],['top',(-orb.top) + 'px'],['width',innerWidth + 'px'],['height',innerHeight + 'px'],['overflow','visible'],['z-index','1'],['max-width','none'],['aspect-ratio','auto'],['border-radius','0'],['translate','none']].forEach(function(kv){ face.style.setProperty(kv[0], kv[1], 'important'); });
+    var fr = face.getBoundingClientRect();
+    var nr = nav ? nav.getBoundingClientRect() : null;
+    var navEmbaixo = nr && nr.height && nr.top > innerHeight / 2;
+    var fundo = navEmbaixo ? nr.top : innerHeight;
+    var topo = Math.max(fr.top, (nr && !navEmbaixo) ? nr.bottom : 0) + Math.max(10, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
+    var alt = Math.max(200, fundo - topo);
+    [['position','absolute'],['inset','auto'],['top',(fundo - alt - fr.top) + 'px'],['left','50%'],['width',alt + 'px'],['height',alt + 'px'],['max-width','none'],['max-height','none'],['translate','-50% 0'],['object-fit','fill']].forEach(function(kv){ img.style.setProperty(kv[0], kv[1], 'important'); });
     var vis = getComputedStyle(img).display !== 'none' && img.getBoundingClientRect().width > 0;
     if(!vis || !img.naturalWidth) return;
     var b = caixa(img), pai = (cv.offsetParent || cv.parentElement).getBoundingClientRect();
