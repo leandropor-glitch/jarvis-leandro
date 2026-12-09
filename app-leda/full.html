@@ -890,6 +890,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 html body #hud .face,html body #hud .orbWrap .face{background:transparent!important}
 html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!important}
 </style>
+<script src="../app/rosto-simli-adaptador.js?v=20261209"></script>
 </head>
 <body>
 <div class="unlock" id="unlock" hidden role="button" tabindex="0" aria-label="Toque para ler a sua íris">
@@ -2126,7 +2127,7 @@ function carregarFraseEspera(ctx){
   if(!fraseEspera && ctx) fraseEspera = fetch('espera-rosto.m4a').then((r)=> r.arrayBuffer()).then((b)=> new Promise((ok, falha)=> ctx.decodeAudioData(b, ok, falha))).catch(()=> null);
   return fraseEspera || Promise.resolve(null);
 }
-const FelyxAvatar = (()=>{
+const FelyxAvatarLiveAvatar = (()=>{   // 08/12: LiveAvatar desligado; fica só como referência
   try{ const q = new URLSearchParams(location.search).get('avatar'); if(q !== null) localStorage.setItem('felyx_avatar', q === '0' ? '0' : '1'); }catch(e){}
   let ligado = false;   // Leda: sem LiveAvatar (a tela da Leda é só dele)
   let ultimosEventos = [], aceitouEm = 0;   // diagnóstico (10/11): o que o LiveAvatar mandou por último
@@ -2249,6 +2250,8 @@ const FelyxAvatar = (()=>{
     ouvir(){ ultimo = Date.now(); if(!ouvindo && !falaAberta){ enviar('agent.start_listening'); ouvindo = true; } }
   };
 })();
+// 09/12/2026: rosto ao vivo Simli, recortado sobre o fundo (app/rosto-simli-adaptador.js + app/simli-avatar.js)
+const FelyxAvatar = window.criarRostoSimli({ ia:'leda', base:N8N, sessao:()=> SESSAO, hud:document.getElementById('hud') || document.body });
 addEventListener('pagehide', ()=> FelyxAvatar.fechar());
 
 /* ---------- Felyx GEN: ferramentas do Gemini (sem Claude) ---------- */

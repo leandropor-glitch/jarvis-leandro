@@ -283,6 +283,7 @@ body.vision .tile,body.vision .chip{border-radius:28px}
 <style>:root{--bg:#291b16;--accent:#FF7A1A;--accent-rgb:255,122,26;--accent-ink:#2a1b15}html,body{background:#291b16!important}</style>
 <link rel="stylesheet" href="leda-2027.css?v=20261209a">
 <style>/* 09/12/2026 (Leandro): avatar recortado, sem quadrado; o fundo do app aparece atrás. */.stage{background:transparent!important}.stage img{-webkit-mask-image:none!important;mask-image:none!important}</style>
+<script src="../app/rosto-simli-adaptador.js?v=20261209"></script>
 </head>
 <body>
 
@@ -1068,7 +1069,7 @@ function teclado(ctx, atraso){
   const inicio = setTimeout(clique, atraso);
   return ()=>{ ativo = false; clearTimeout(inicio); clearTimeout(t); };
 }
-const FelyxAvatar = (()=>{
+const FelyxAvatarLiveAvatar = (()=>{   // 08/12: LiveAvatar desligado; fica só como referência
   try{ const q = new URLSearchParams(location.search).get('avatar'); if(q !== null) localStorage.setItem('felyx_avatar', q === '0' ? '0' : '1'); }catch(e){}
   let ligado = true; try{ ligado = localStorage.getItem('felyx_avatar') !== '0'; }catch(e){}
   let avSessao = null, room = null, ws = null, pronto = false, abrindo = null, falaAberta = false, ouvindo = false, ultimo = 0, timer = null, falouEm = 0, agenteFalando = false, bloqueadoAte = 0, escondido = false;
@@ -1142,6 +1143,8 @@ const FelyxAvatar = (()=>{
     ouvir(){ ultimo = Date.now(); if(!ouvindo && !falaAberta){ enviar('agent.start_listening'); ouvindo = true; } }
   };
 })();
+// 09/12/2026: rosto ao vivo Simli, recortado sobre o fundo (app/rosto-simli-adaptador.js + app/simli-avatar.js)
+const FelyxAvatar = window.criarRostoSimli({ ia:'leda', base:N8N + '/felyx-pre-vps', sessao:()=> (sessao && sessao.token) || '', hud:document.getElementById('hud') || document.body });
 addEventListener('pagehide', ()=> FelyxAvatar.fechar());
 
 class GeminiLive {
