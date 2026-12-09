@@ -75,10 +75,9 @@ html body #hud[data-state="listening"]:not([data-tab="home"]) .orbWrap{box-shado
 #receitas .rcCard{overflow:hidden;padding-top:0!important}
 #receitas .rcCard::before{content:"";display:block;height:150px;margin:0 -14px 10px;background:var(--foto) center/cover no-repeat;
   -webkit-mask:linear-gradient(180deg,#000 70%,transparent);mask:linear-gradient(180deg,#000 70%,transparent)}
-#receitas .rcCard[data-tipo="doce"]{--foto:url("receita-doce.jpg")}
-#receitas .rcCard[data-tipo="salgado"]{--foto:url("receita-salgado.jpg")}
-#receitas .rcCard[data-tipo="salgado"]:nth-child(even){--foto:url("receita-salgado-2.jpg")}
-#receitas .rcCard[data-tipo="lar"],#receitas .rcCard[data-tipo="força"]{--foto:url("leda-rosto.jpg?v=20261208")}
+/* 09/12/2026: a foto vem do leda-2027.js, uma por card (receitas/*.jpg); card sem foto própria fica sem imagem */
+#receitas .rcCard[data-foto="0"]::before{display:none}
+#receitas .rcCard[data-foto="0"]{padding-top:14px!important}
 #receitas .rcCard button{border-radius:999px!important;background:linear-gradient(135deg,#FB923C,#F97316)!important;color:#1A110B!important;border:0!important;font-weight:600}
 #receitas{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)!important;bottom:0!important}
 html body #hud>.appTabs button::before{flex:none;width:22px!important;height:22px!important;min-width:22px}
@@ -87,3 +86,38 @@ html body #receitas,#hud[data-tab="receitas"] #receitas{background:transparent!i
 
 /* 09/12/2026: com o teclado aberto o app rola a página para cima e sobrava uma faixa preta
    entre o conteúdo e o teclado. O fundo (cor, brilhos e bolinhas) passa a se estender abaixo da tela. */
+
+/* 09/12/2026 (Leandro): "cards marrons sobre fundo marrom estão feios" -> cards bege, suavemente translúcidos, texto escuro.
+   Vale para os blocos do Hoje (dashboard), o card do avatar e os cards de Receitas. O fundo marrom com bolinhas continua. */
+:root{--l27-bege:rgba(246,232,214,.84);--l27-bege-borda:rgba(255,246,236,.55);--l27-tinta:#2B1B11;--l27-tinta2:#6B5040;--l27-laranja-esc:#C2410C}
+html body #hud .panel,#receitas .rcCard,#receitas .rcForca,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .center{
+  background:var(--l27-bege)!important;border:1px solid var(--l27-bege-borda)!important;color:var(--l27-tinta)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.30)!important}
+html body #hud .panel,#receitas .rcCard,#receitas .rcForca,#hud .dashFala{--texto:var(--l27-tinta);--ink:var(--l27-tinta);--mist:var(--l27-tinta2);--muted:var(--l27-tinta2)}
+#hud{--dashCard:var(--l27-bege);--dashBorda:var(--l27-bege-borda);--dashTexto:var(--l27-tinta);--dashSuave:var(--l27-tinta2);--dashAcento:var(--l27-laranja-esc);--dashSobreAcento:#FFF7EE;--dashFonte:var(--l27-serif)}
+html body #hud .panel .ph .k,html body #hud .panel .k{color:var(--l27-laranja-esc)!important}
+html body #hud .panel .ph .pr,html body #hud .panel .pf,html body #hud .panel small,html body #hud .panel .pf .src{color:var(--l27-tinta2)!important}
+html body #hud .panel .k i,html body #hud .panel .ph .k i{background:var(--l27-laranja-esc)!important}
+html body #hud #market .row{border-color:rgba(43,27,17,.12)!important}
+html body #hud #market .row .nm b,html body #hud #market .row .val,html body #hud #market .row .val *{color:var(--l27-tinta)!important}
+html body #hud #market .row .av{color:var(--l27-laranja-esc)!important;border-color:rgba(194,65,12,.55)!important;background:rgba(249,115,22,.10)!important}
+html body #hud #climaP{background:var(--l27-bege)!important;border-color:rgba(56,189,248,.45)!important}
+html body #hud #climaP .k{color:#0369A1!important}
+html body #hud #climaP b,html body #hud #climaP span{color:var(--l27-tinta)!important}
+html body #hud #climaP small{color:var(--l27-tinta2)!important}
+html body #hud .panel .pb,html body #hud .panel .ph button{color:var(--l27-tinta)!important;border-color:rgba(43,27,17,.35)!important}
+html body #hud #matrix,html body #hud #matrix p,html body #hud #matrix .empty,html body #hud #googleHouseNotice{color:var(--l27-tinta)!important}
+html body #hud .c4dBtn{color:var(--l27-laranja-esc)!important;border-color:rgba(194,65,12,.6)!important}
+html body #hud .news .pf .dots i{background:rgba(43,27,17,.25)!important}
+#receitas .rcCard h3{color:var(--l27-tinta)!important}
+#receitas .rcCard p{color:#4A3426!important}
+#receitas .rcCard small{color:var(--l27-tinta2)!important}
+#receitas .rcForca{color:var(--l27-tinta)!important}
+#receitas .rcForca b{color:var(--l27-laranja-esc)!important}
+#receitas .rcCard::before{-webkit-mask:none!important;mask:none!important;border-radius:0}
+html body #hud#hud#hud#hud #matrix{background:var(--l27-bege)!important;border:1px solid var(--l27-bege-borda)!important;border-radius:24px!important;padding:12px 14px!important;box-shadow:0 12px 30px rgba(0,0,0,.30)!important}
+html body #hud .news .slides,html body #hud .news .slides *{--texto:#FAF5F0;--ink:#FAF5F0;--mist:#E8D9CA}
+html body #hud .news .slides{color:#FAF5F0!important}
+/* 09/12/2026: a regra antiga "nada do Felyx aparece no rosto" (.face canvas{display:none}) escondia também o rosto ao vivo
+   Simli da Leda; com o rosto no ar a foto some e o círculo ficava vazio. O canvas do Simli volta a aparecer (Hoje e Leda). */
+html body #hud#hud#hud#hud[data-tab] .face canvas#rostoSimli{display:block!important}
