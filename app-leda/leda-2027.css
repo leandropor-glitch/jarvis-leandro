@@ -89,33 +89,35 @@ html body #receitas,#hud[data-tab="receitas"] #receitas{background:transparent!i
 
 /* 09/12/2026 (Leandro): "cards marrons sobre fundo marrom estão feios" -> cards bege, suavemente translúcidos, texto escuro.
    Vale para os blocos do Hoje (dashboard), o card do avatar e os cards de Receitas. O fundo marrom com bolinhas continua. */
-:root{--l27-bege:rgba(246,232,214,.84);--l27-bege-borda:rgba(255,246,236,.55);--l27-tinta:#2B1B11;--l27-tinta2:#6B5040;--l27-laranja-esc:#C2410C}
+/* 09/12/2026 12h (Leandro): "o bege está muito claro; tem que ser um marrom mais clarinho e translúcido, deixando passar os pontinhos do fundo".
+   Cards em marrom claro translúcido, sem desfoque (o desfoque apagava os pontinhos), texto claro. */
+:root{--l27-bege:rgba(158,110,76,.24);--l27-bege-borda:rgba(236,196,156,.26);--l27-tinta:#F7ECE0;--l27-tinta2:rgba(240,222,204,.74);--l27-laranja-esc:#FF8A3D}
 html body #hud .panel,#receitas .rcCard,#receitas .rcForca,html body #hud#hud#hud#hud#hud[data-tab="dashboard"] .center{
   background:var(--l27-bege)!important;border:1px solid var(--l27-bege-borda)!important;color:var(--l27-tinta)!important;
-  box-shadow:0 12px 30px rgba(0,0,0,.30)!important}
+  box-shadow:0 10px 26px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #hud .panel,#receitas .rcCard,#receitas .rcForca,#hud .dashFala{--texto:var(--l27-tinta);--ink:var(--l27-tinta);--mist:var(--l27-tinta2);--muted:var(--l27-tinta2)}
-#hud{--dashCard:var(--l27-bege);--dashBorda:var(--l27-bege-borda);--dashTexto:var(--l27-tinta);--dashSuave:var(--l27-tinta2);--dashAcento:var(--l27-laranja-esc);--dashSobreAcento:#FFF7EE;--dashFonte:var(--l27-serif)}
+#hud{--dashCard:var(--l27-bege);--dashBorda:var(--l27-bege-borda);--dashTexto:var(--l27-tinta);--dashSuave:var(--l27-tinta2);--dashAcento:var(--l27-laranja-esc);--dashSobreAcento:#1A110B;--dashFonte:var(--l27-serif)}
 html body #hud .panel .ph .k,html body #hud .panel .k{color:var(--l27-laranja-esc)!important}
 html body #hud .panel .ph .pr,html body #hud .panel .pf,html body #hud .panel small,html body #hud .panel .pf .src{color:var(--l27-tinta2)!important}
 html body #hud .panel .k i,html body #hud .panel .ph .k i{background:var(--l27-laranja-esc)!important}
-html body #hud #market .row{border-color:rgba(43,27,17,.12)!important}
+html body #hud #market .row{border-color:rgba(240,222,204,.14)!important}
 html body #hud #market .row .nm b,html body #hud #market .row .val,html body #hud #market .row .val *{color:var(--l27-tinta)!important}
-html body #hud #market .row .av{color:var(--l27-laranja-esc)!important;border-color:rgba(194,65,12,.55)!important;background:rgba(249,115,22,.10)!important}
+html body #hud #market .row .av{color:var(--l27-laranja-esc)!important;border-color:rgba(255,138,61,.55)!important;background:rgba(249,115,22,.12)!important}
 html body #hud #climaP{background:var(--l27-bege)!important;border-color:rgba(56,189,248,.45)!important}
-html body #hud #climaP .k{color:#0369A1!important}
+html body #hud #climaP .k{color:#7DD3FC!important}
 html body #hud #climaP b,html body #hud #climaP span{color:var(--l27-tinta)!important}
 html body #hud #climaP small{color:var(--l27-tinta2)!important}
-html body #hud .panel .pb,html body #hud .panel .ph button{color:var(--l27-tinta)!important;border-color:rgba(43,27,17,.35)!important}
+html body #hud .panel .pb,html body #hud .panel .ph button{color:var(--l27-tinta)!important;border-color:rgba(240,222,204,.35)!important}
 html body #hud #matrix,html body #hud #matrix p,html body #hud #matrix .empty,html body #hud #googleHouseNotice{color:var(--l27-tinta)!important}
-html body #hud .c4dBtn{color:var(--l27-laranja-esc)!important;border-color:rgba(194,65,12,.6)!important}
-html body #hud .news .pf .dots i{background:rgba(43,27,17,.25)!important}
+html body #hud .c4dBtn{color:var(--l27-laranja-esc)!important;border-color:rgba(255,138,61,.6)!important}
+html body #hud .news .pf .dots i{background:rgba(240,222,204,.30)!important}
 #receitas .rcCard h3{color:var(--l27-tinta)!important}
-#receitas .rcCard p{color:#4A3426!important}
+#receitas .rcCard p{color:rgba(247,236,224,.86)!important}
 #receitas .rcCard small{color:var(--l27-tinta2)!important}
 #receitas .rcForca{color:var(--l27-tinta)!important}
 #receitas .rcForca b{color:var(--l27-laranja-esc)!important}
 #receitas .rcCard::before{-webkit-mask:none!important;mask:none!important;border-radius:0}
-html body #hud#hud#hud#hud #matrix{background:var(--l27-bege)!important;border:1px solid var(--l27-bege-borda)!important;border-radius:24px!important;padding:12px 14px!important;box-shadow:0 12px 30px rgba(0,0,0,.30)!important}
+html body #hud#hud#hud#hud #matrix{background:var(--l27-bege)!important;border:1px solid var(--l27-bege-borda)!important;border-radius:24px!important;padding:12px 14px!important;box-shadow:0 10px 26px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #hud .news .slides,html body #hud .news .slides *{--texto:#FAF5F0;--ink:#FAF5F0;--mist:#E8D9CA}
 html body #hud .news .slides{color:#FAF5F0!important}
 /* 09/12/2026: a regra antiga "nada do Felyx aparece no rosto" (.face canvas{display:none}) escondia também o rosto ao vivo
@@ -124,18 +126,21 @@ html body #hud#hud#hud#hud[data-tab] .face canvas#rostoSimli{display:block!impor
 /* 09/12/2026 (Leandro, ao ver a Casa da Way210): "faz o bege translúcido em todos". Os botões da casa (cenas, aparelhos,
    favoritos, controles) e as abas de ambiente seguem o mesmo bege dos cards, com texto escuro. Indisponível continua mais apagado. */
 html body #hud#hud#hud#hud .tile,html body #hud#hud#hud#hud[data-duo-layout-v2] #grid>.tile{
-  background:rgba(255,248,240,.72)!important;border:1px solid rgba(43,27,17,.14)!important;color:var(--l27-tinta)!important;
-  border-radius:16px!important;box-shadow:0 4px 12px rgba(43,27,17,.10)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  background:rgba(176,126,90,.26)!important;border:1px solid rgba(236,196,156,.24)!important;color:var(--l27-tinta)!important;
+  border-radius:16px!important;box-shadow:0 4px 12px rgba(0,0,0,.16)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #hud#hud#hud#hud .tile span,html body #hud#hud#hud#hud[data-duo-layout-v2] #grid>.tile>span{color:var(--l27-tinta)!important;font-weight:600}
 html body #hud#hud#hud#hud .tile.scene-command{border-color:rgba(194,65,12,.45)!important}
 html body #hud#hud#hud#hud .tile.fav::before,html body #hud#hud#hud#hud .tile .rcIco{color:var(--l27-laranja-esc)!important;stroke:var(--l27-laranja-esc)!important}
 html body #hud#hud#hud#hud .tile[data-toggle="1"][data-on="1"]{background:rgba(249,115,22,.22)!important;border-color:rgba(194,65,12,.8)!important}
 html body #hud#hud#hud#hud .tile[data-res="ok"]{background:#F97316!important;border-color:#F97316!important}
 html body #hud#hud#hud#hud .tile[data-res="ok"] span{color:#1A110B!important}
-html body #hud#hud#hud#hud .tile[data-empty="1"],html body #hud#hud#hud#hud .tile.addTile{background:rgba(255,248,240,.35)!important;border-style:dashed!important}
+html body #hud#hud#hud#hud .tile[data-empty="1"],html body #hud#hud#hud#hud .tile.addTile{background:rgba(176,126,90,.12)!important;border-style:dashed!important}
 html body #hud .tile[data-indisp="1"]{opacity:.5}
 html body #hud#hud#hud#hud #roomBar button,html body #hud#hud#hud#hud #pavBar button,html body #hud#hud#hud#hud #matrix nav button{
-  background:rgba(255,248,240,.45)!important;border:1px solid rgba(43,27,17,.14)!important;color:var(--l27-tinta2)!important;border-radius:14px!important}
+  background:rgba(176,126,90,.20)!important;border:1px solid rgba(236,196,156,.22)!important;color:var(--l27-tinta2)!important;border-radius:14px!important}
 html body #hud#hud#hud#hud #roomBar button[aria-selected="true"],html body #hud#hud#hud#hud #pavBar button[aria-selected="true"],
 html body #hud#hud#hud#hud #matrix nav button[aria-selected="true"],html body #hud#hud#hud#hud #matrix nav button[aria-pressed="true"]{
   background:linear-gradient(135deg,#FB923C,#F97316)!important;border-color:transparent!important;color:#1A110B!important}
+
+/* 09/12/2026 12h (Leandro): tirar as bolinhas laranja soltas do fundo, para não confundir com o microfone. A malha de pontinhos fica. */
+#ledaOrbs{display:none!important}
