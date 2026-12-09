@@ -21,9 +21,9 @@ const bridge=G.createBridge(root,{
 });
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
 function ligado(){return !!binding()&&nativo();}
-let resumo='';
+let resumo='lista do Google ainda não lida';
 async function listar(){
- if(!ligado()){resumo='';return null;}
+ if(!ligado()){resumo=nativo()?'Google sem vínculo salvo':'sem app nativo';return null;}
  try{
   const s=await bridge.status();
   if(!s.connected){resumo='Google desconectado: toque em Conectar Google de novo.';return null;}
