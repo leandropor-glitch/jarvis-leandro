@@ -109,7 +109,7 @@ html body #hud #climaP b,html body #hud #climaP span{color:var(--l27-tinta)!impo
 html body #hud #climaP small{color:var(--l27-tinta2)!important}
 html body #hud .panel .pb,html body #hud .panel .ph button{color:var(--l27-tinta)!important;border-color:rgba(240,222,204,.35)!important}
 html body #hud #matrix,html body #hud #matrix p,html body #hud #matrix .empty,html body #hud #googleHouseNotice{color:var(--l27-tinta)!important}
-html body #hud .c4dBtn{color:var(--l27-laranja-esc)!important;border-color:rgba(255,138,61,.6)!important}
+html body #hud .c4dBtn{color:#1A110B!important;border-color:rgba(255,138,61,.6)!important}
 html body #hud .news .pf .dots i{background:rgba(240,222,204,.30)!important}
 #receitas .rcCard h3{color:var(--l27-tinta)!important}
 #receitas .rcCard p{color:rgba(247,236,224,.86)!important}
