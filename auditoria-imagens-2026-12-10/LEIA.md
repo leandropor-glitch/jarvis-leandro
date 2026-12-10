@@ -52,3 +52,14 @@
 - relatorio-juridico.sh aponta para n8n cloud morto (404). Não alterei o script (aguarda ordem).
 - WhatsApp do Felyx: conta em análise na Meta desde 17/11; o n8n local responde enviado:false.
 - O volume "Diário das IAs" desmontou após o reboot das 18:01; remontei. Sobras soltas no ponto de montagem foram movidas para /Volumes/PortableSSD/Diario-sobras-ponto-montagem-20261210-1832.
+
+## Correção 10/12 noite (auditoria reprovou as pranchas)
+Pranchas novas: PRANCHA-FELYX-final, PRANCHA-LEDA-final, PRANCHA-ANTES-DEPOIS-WATCH e TV. As antigas estão em pranchas-antes-correcao/.
+Fotos finais novas: correcao/finais/{felyx,leda}/. Nada foi enviado ao App Store Connect.
+- Watch (RelogioApp.swift, Felyx e Leda): o topo do cabelo fica abaixo da hora, com folga igual à distância queixo→microfone. Rosto maior que na 46/30 (Felyx 1,1x e Leda 1,3x a largura da tela), microfone no peito, balão de 2 linhas logo acima do microfone (não cobre testa nem olhos). Provado com prints do SIMULADOR (Ultra 49 mm e Series 12 42 mm), não calculado.
+- Apple TV (FelyxTV.swift e LedaTV.swift): sem o texto "Fale com", abas Hoje/Casa (antes Dashboard/Salas). É NATIVO: precisa de build da TV (não feito). Prints do simulador.
+- Notícias (felyx-2027 4205c1b, leda-2027 16e6c53): foto presa ao card em 16:10, object-fit cover, máx. 340 px. Commit LOCAL, sem push: aguarda o seu sim para publicar.
+- Leda: saíram o "Recado da Leda" com provérbio e a frase "Me dá um ovo…". O "querido" estava só na foto antiga do relógio e foi substituído.
+- Fotos da loja: casa de DEMONSTRAÇÃO, respondida no próprio computador (nenhuma requisição de casa saiu e nenhum comando foi executado). O painel Logout foi ocultado só na captura.
+- Archive Felyx 1.3 (47) e Leda 1.1.1 (31) refeito com o relógio novo: assinatura e entitlements OK, sem envio. Os anteriores estão em archives/antes-correcao-*.
+- Nos 4 arquivos .swift, os atalhos de vitrine só existem em Debug (#if DEBUG); o Release não os tem.
