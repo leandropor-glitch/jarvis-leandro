@@ -12,8 +12,8 @@ let ativo=false,dados=null,tokenAtivo='';
 function sessao(){try{return JSON.parse(root.localStorage.getItem('felyx.sessao')||'null')||{};}catch(e){return {};}}
 function token(){try{if(typeof SESSAO!=='undefined'&&SESSAO)return String(SESSAO);}catch(e){}return String(sessao().token||'');}
 function telefone(){return String(sessao().telefone||'').replace(/\D/g,'');}
-// 09/12/2026 15h50 (Leandro): a conta dele (final 1803) abre direto no fluxo de teste do Google (google.html), sem e-mail Vinci. Para desfazer, apagar esta linha.
-try{if(/1803$/.test(telefone())&&!/google\.html/.test(root.location.pathname)){root.location.replace('google.html'+root.location.search+root.location.hash);return;}}catch(e){}
+// 09/12/2026 22h55 (Leandro): fim do teste. A conta final 1803 volta ao Felyx oficial (casa pela Amazon do e-mail Vinci + Google extra);
+// google.html continua só para a revisão do Google (entrada escondida).
 // Ao abrir, a última resposta do servidor para ESTA sessão vale até a próxima leitura (evita piscar "Vincular casa").
 (function(){try{const c=JSON.parse(root.localStorage.getItem(CACHE)||'null');const t=token();if(c&&c.ativo===true&&t&&c.tel===telefone()&&c.dados){ativo=true;dados=c.dados;tokenAtivo=t;}}catch(e){}})();
 function guardar(){try{if(ativo)root.localStorage.setItem(CACHE,JSON.stringify({ativo:true,tel:telefone(),dados}));else root.localStorage.removeItem(CACHE);}catch(e){}}
