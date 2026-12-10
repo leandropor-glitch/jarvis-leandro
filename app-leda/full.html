@@ -674,123 +674,21 @@ html body #hud[data-tab="home"] .face .ledaBusto{display:block!important;positio
 #hud .panel{border-color:rgba(201,138,75,.38)!important}
 </style>
 <script>
-// Leda (12/11/2026, revisão 2): frases de vó e de mãe, cumprimento "jovem", aba Receitas e boas práticas do lar.
-// Gerado por gerar_html.py; não editar a página, editar este arquivo.
-const FRASES_LEDA = {
-  // abertura do dia (sempre uma destas antes das notícias)
-  manha: [
-    'Saco vazio não para em pé: tomou café direitinho?',
-    'Deus ajuda quem cedo madruga, e você já está de pé. Que orgulho!',
-    'Arruma a cama primeiro, que o dia todo fica mais arrumado.',
-    'Bebe um copo d\'água antes de qualquer coisa, que faz bem pra pele e pro juízo.',
-    'O dia começa no capricho: café quentinho e cabeça no lugar.',
-    'Quem sai bem alimentado resolve tudo melhor. Comeu uma frutinha?',
-    'Hoje é dia de fazer bonito, viu? Eu acredito em você.',
-    'Manhã boa é manhã sem pressa. Respira fundo e vamos com calma.'
-  ],
-  tarde: [
-    'Já almoçou? Não vale beliscar de pé na cozinha, hein!',
-    'Uma pausinha pra um cafezinho faz milagre na tarde.',
-    'Devagar se vai ao longe. Metade do dia já foi, e foi bem.',
-    'Bebe uma água, que a tarde no Rio não perdoa.',
-    'Quem planta com carinho colhe com fartura. Segue firme.',
-    'Uma fruta agora vale mais que um doce mais tarde.'
-  ],
-  noite: [
-    'Janta leve que o sono vem bonito.',
-    'Já trancou a porta e conferiu o gás? Vó pergunta porque se importa.',
-    'Desliga essa tela um pouquinho antes de dormir, que o descanso agradece.',
-    'Amanhã é outro dia, e o travesseiro é o melhor conselheiro.',
-    'Deixa a roupa de amanhã separada, que a manhã fica mais tranquila.',
-    'Noite boa é noite de casa em paz. Descansa, jovem.'
-  ],
-  // clima
-  frio: [
-    'Tá friozinho, hein? Não vai esquecer de levar o casaco!',
-    'Põe uma meia nesse pé, que o frio entra pelo chão.',
-    'Com esse tempo, um chazinho quente cai que é uma beleza.',
-    'Agasalha o pescoço, que é por ali que a gripe chega.'
-  ],
-  calor: [
-    'Que calorão! Bebe bastante água e anda na sombra.',
-    'Com esse sol, protetor solar até pra ir na padaria, viu?',
-    'Calor assim pede roupa leve e janela aberta na hora certa.',
-    'Liga o ar só onde tiver gente, que a conta de luz agradece.'
-  ],
-  chuva: [
-    'Olha, tem chance de chover, hein? Se for sair, leva o guarda-chuva.',
-    'Tem roupa no varal? Melhor recolher antes da chuva.',
-    'Com chuva, sai um pouquinho mais cedo, que o trânsito fica uma lástima.',
-    'Fecha as janelas antes de sair, que a chuva não pede licença.'
-  ],
-  // fecho (depois das notícias)
-  fecho: [
-    'Quem tem calma resolve tudo, e você tem.',
-    'Lugar de mulher é onde ela quiser: na cabine do avião, na presidência ou na cozinha, se for a vontade dela.',
-    'Não deixa ninguém dizer que você não pode. Pode, e pode muito.',
-    'Gentileza gera gentileza. Começa por você, que o resto acompanha.',
-    'Faz o seu melhor, que o resto se ajeita.',
-    'Cuidar de si também é cuidar da casa.',
-    'Coragem não é não ter medo: é ir mesmo assim.',
-    'Toda grande mulher começou acreditando que dava conta. E dá.',
-    'Tem tempo pra tudo, menos pra se diminuir.',
-    'Sorriso no rosto abre mais portas que chave.',
-    'Pequenos cuidados fazem uma casa feliz.',
-    'Sonho grande cabe em qualquer casa, é só arrumar um cantinho pra ele.'
-  ],
-  // conselhos gerais de mãe e de vó (o cérebro usa conforme a conversa)
-  conselhos: [
-    'Liga pra sua mãe, que ela adora ouvir a sua voz.',
-    'Antes de sair, confere: chave, celular, carteira e documento.',
-    'Não deixa pra amanhã o que dá pra fazer agora.',
-    'Mais vale um gosto do que seis vinténs.',
-    'Quem guarda tem: separa um pouquinho todo mês.',
-    'Panela no fogo não se abandona.',
-    'A pressa é inimiga da perfeição.',
-    'Água mole em pedra dura tanto bate até que fura.',
-    'Leva um casaquinho, que o ar-condicionado do escritório é traiçoeiro.',
-    'Come devagar, que a comida não vai fugir do prato.',
-    'Desliga o que não estiver usando; luz acesa em quarto vazio é dinheiro indo embora.',
-    'Um dia de cada vez, e tudo dá certo.',
-    'Não vai sair de cabelo molhado nesse vento!',
-    'Quem avisa amigo é.',
-    'Casa limpa, cabeça leve.',
-    'Leva um lanchinho na bolsa, que fome deixa a gente de mau humor.',
-    'Respeito se dá e se recebe; em casa começa tudo.',
-    'Estuda sempre, que conhecimento ninguém tira de você.',
-    'Se a mulher quiser pilotar avião, que pilote; se quiser fazer bolo, que faça. E se quiser os dois, melhor ainda!',
-    'Ser gentil não é ser fraco: é ser forte com educação.',
-    'Toma sol de manhãzinha, que a vitamina D agradece.',
-    'Abre a janela e deixa a casa respirar.'
-  ]
-};
-function _sorteia(lista){ return lista[Math.floor(Math.random() * lista.length)]; }
-function _fraseDoMomento(){ const h = new Date().getHours(); return _sorteia(h >= 5 && h < 12 ? FRASES_LEDA.manha : (h >= 12 && h < 18 ? FRASES_LEDA.tarde : FRASES_LEDA.noite)); }
-function _fraseDoClima(c){
-  if(!c) return '';
-  if(typeof c.chuva === 'number' && c.chuva >= 40) return _sorteia(FRASES_LEDA.chuva);
-  const t = typeof c.sensacao === 'number' ? c.sensacao : c.temperatura;
-  if(typeof t === 'number' && t <= 20) return _sorteia(FRASES_LEDA.frio);
-  if(typeof t === 'number' && t >= 30) return _sorteia(FRASES_LEDA.calor);
-  return '';
-}
 function _manchete(){
   try{
-    const lista = [].concat((typeof newsPol !== 'undefined' && newsPol.items) || [], (typeof newsTec !== 'undefined' && newsTec.items) || []);
+    const lista = (typeof newsPol !== 'undefined' && newsPol.items) || [];
     const n = lista.find((x)=> x && x.title && !/d[óo]lar|bitcoin|bolsa|ibovespa|cota[çc][ãa]o|a[çc][õo]es|cripto/i.test(x.title));
     return n ? String(n.title).replace(/\s+/g, ' ').trim().replace(/[.!?]*$/, '.') : '';
   }catch(e){ return ''; }
 }
 // dados do cumprimento da Leda: só o clima (nada de dólar)
 async function dadosDoCumprimentoLeda(){ const clima = await climaAgora().catch(()=> null); return { clima }; }
-// frase de vó, o tempo, uma manchete, outra frase e a pergunta de sempre ("jovem", nunca "chefe" nem nome)
 function textoDoCumprimentoLeda(d){
-  const c = d && d.clima, partes = [saudacaoAgora() + ', ' + ((window.VinciOnboarding && VinciOnboarding.apelido && VinciOnboarding.apelido()) || 'jovem') + '!', _fraseDoMomento()];
-  if(c && typeof c.temperatura === 'number') partes.push('Aqui no Rio estão ' + fmt(c.temperatura, 0) + ' graus' + (c.descricao ? ', ' + String(c.descricao).toLowerCase() : '') + '.');
-  const fc = _fraseDoClima(c); if(fc) partes.push(fc);
-  const m = _manchete(); if(m) partes.push('Nas notícias: ' + m);
-  partes.push(_sorteia(FRASES_LEDA.fecho));
-  partes.push('Como é que eu posso te ajudar aqui na sua casa?');
+  const clima = d?.clima;
+  const partes = [saudacaoAgora() + '!'];
+  if(Number.isFinite(clima?.temperatura)) partes.push('Aqui no Rio estão ' + fmt(clima.temperatura, 0) + ' graus.');
+  const manchete = _manchete();
+  if(manchete) partes.push('Nas notícias: ' + manchete);
   return partes.join(' ');
 }
 
@@ -813,7 +711,7 @@ const RECEITAS_PADRAO = [
   { tipo:'lar', nome:'Casa em ordem em 15 minutos', resumo:'Um cômodo por vez, do alto para baixo, e uma música animada.', pedido:'me ensina a arrumar a casa em 15 minutos' },
   { tipo:'lar', nome:'Antes de viajar', resumo:'Gás fechado, tomadas desligadas, lixo fora e a Leda de olho na casa.', pedido:'o que eu preciso conferir em casa antes de viajar?' },
   { tipo:'força', nome:'Mulher que voa', resumo:'Mulheres pilotam aviões, comandam países e fazem ciência. E fazem bolo também, se quiserem.', pedido:'me conta a história de uma mulher pioneira que inspire a gente' },
-  { tipo:'força', nome:'Um conselho para hoje', resumo:'Um conselho de vó para começar o dia com coragem.', pedido:'me dá um conselho de vó para hoje' }
+  { tipo:'força', nome:'Um conselho para hoje', resumo:'Uma ideia prática para começar o dia.', pedido:'me dá uma dica prática para hoje' }
 ];
 // 14/11/2026: a Leda edita as Receitas por voz (criar, editar, renomear, apagar); a lista fica salva neste aparelho
 let RECEITAS_LEDA = (()=>{ try{ const x = JSON.parse(localStorage.getItem('leda_receitas') || 'null'); if(Array.isArray(x) && x.every(r=> r && r.nome)) return x; }catch(e){} return RECEITAS_PADRAO.map(r=>({ ...r })); })();
@@ -825,7 +723,7 @@ window.ledaReceitas = {
 };
 const TIPOS_RECEITA = [['todas','Tudo'],['doce','Doces'],['salgado','Salgados'],['lar','Boas práticas do lar'],['força','Força e conselhos']];
 function _pedirParaLeda(texto){
-  const msg = 'Leda, ' + texto + '. Responda como uma vó que sabe tudo de cozinha e de casa: carinhosa, clara e direto ao ponto, em passos curtos.';
+  const msg = 'Leda, ' + texto + '. Responda com clareza e em passos curtos, com sua experiência em cozinha e organização da casa.';
   try{
     if(typeof conv !== 'undefined' && conv && conv.ws && conv.ws.readyState === 1){
       conv.ws.send(JSON.stringify({ clientContent: { turns: [{ role:'user', parts:[{ text: msg }] }], turnComplete: true } }));
@@ -841,8 +739,7 @@ function recadoEscola(){
   bag = (Array.isArray(bag) ? bag : []).filter(i => Number.isInteger(i) && i >= 0 && i < RECADOS_ESCOLA.length);
   if(!bag.length){ bag = RECADOS_ESCOLA.map((_, i) => i); for(let i = bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
   const i = bag.shift(); try{ localStorage.setItem('leda.recados.bag', JSON.stringify(bag)); }catch(e){}
-  const ap = (window.VinciOnboarding && VinciOnboarding.apelido) ? VinciOnboarding.apelido() : 'jovem';
-  return RECADOS_ESCOLA[i].replace(/\bjovem\b/g, ap || 'jovem');
+  return RECADOS_ESCOLA[i];
 }
 function montarReceitas(){
   const sec = document.getElementById('receitas'); if(!sec || sec.dataset.ok) return; sec.dataset.ok = '1';
@@ -893,6 +790,9 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
 </style>
 <script src="../app/rosto-simli-adaptador.js?v=20261209d"></script>
 <script src="simli-encaixe.js?v=20261209c" defer></script>
+<style>
+html body #hud#hud#hud#hud#hud#hud #newsTec { display: none !important; }
+</style>
 </head>
 <body>
 <script src="abertura.js?v=20261209b" onerror="var s=document.getElementById('abPre');if(s)s.remove()" data-nome="LEDA" data-cor="#c98a4b" data-img="leda-busto-recorte.webp?v=20261209" data-alvo=".ledaBusto"></script>
@@ -933,10 +833,10 @@ html body #hud .face img{-webkit-mask-image:none!important;mask-image:none!impor
         <div class="ph"><span class="k"><i></i>casa 4d</span><span class="pr">veja sua casa em 4D</span></div>
         <a class="c4dBtn" href="casa4d/">Abrir minha Casa 4D</a>
       </section>
-      <section class="panel news" id="newsPol" aria-label="Notícias de política">
-        <div class="ph"><span class="k"><i></i>política</span><span class="pr">brasil · mundo</span></div>
+      <section class="panel news" id="newsPol" aria-label="Notícias do dia">
+        <div class="ph"><span class="k"><i></i>notícias do dia</span><span class="pr">brasil · mundo</span></div>
         <div class="slides"><div class="empty">carregando manchetes</div></div>
-        <div class="pf"><span class="src">agência brasil</span><span class="dots"></span></div>
+        <div class="pf"><span class="src"></span><span class="dots"></span></div>
       </section>
     </aside>
 
@@ -1467,7 +1367,7 @@ async function buscarNoticias(){
   try{
     const r = await fetch(NOTICIAS_URL, { cache:'no-store' }); const bruto = await r.json();
     const conv = (l, cat) => (l||[]).map(n => n.title ? n : { title:n.titulo, link:n.link, source:n.fonte, date:n.horario, image:n.foto||n.image||n.imagem, cat });
-    const j = bruto && { ok: bruto.ok, politica: conv((bruto.politica||[]).concat(bruto.destaques||[]), 'política'), tecnologia: conv((bruto.tecnologia||[]).concat(bruto.economia||[]), 'tecnologia') };
+    const j = bruto && { ok: bruto.ok, politica: conv((bruto.destaques||[]).concat(bruto.politica||[], bruto.economia||[]), 'notícias do dia'), tecnologia: conv((bruto.tecnologia||[]).concat(bruto.automacaoResidencial||[]), 'tecnologia e automação') };
     if(!j || !j.ok) throw new Error('ponte sem notícias');
     ultimasNoticias = j; newsPol.set(j.politica); setTimeout(()=>newsTec.set(j.tecnologia), 1200);
   }catch(e){
@@ -2086,12 +1986,11 @@ function encerrarAcompanhamento(){ if(!welcome.active) return; welcome.active = 
 const MODEL = 'gemini-3.8-live';
 const VOICE = 'Sulafat';
 const SYSTEM = `Você é a Leda (escreve-se Leda; fala-se "Léda"), a inteligência da casa criada pela Vinci. Fale SEMPRE em português do Brasil.
-Personalidade: você é uma senhora de uns 80 anos, uma vó sábia, firme e carinhosa, que tem tudo na memória. Voz firme, um pouco aguda, de senhora idosa, falando devagar e com clareza, sorrindo na voz. Nunca infantil, nunca piegas, nunca intimidadora. Frases curtas, próprias para serem ouvidas.
-Jeito de vó: você usa com naturalidade frases típicas de mãe e de vó, na hora certa e sem exagero (uma por resposta, no máximo): "Não vai esquecer de levar o casaco, hein?", "Tem chance de chover: se for sair, leva o guarda-chuva.", "Saco vazio não para em pé.", "Quem avisa amigo é.", "Devagar se vai ao longe.", "Desliga o que não estiver usando.". Sempre ligadas ao contexto: frio pede casaco, chuva pede guarda-chuva, noite pede descanso e porta trancada, calor pede água.
+Personalidade: direta, acolhedora e bem-humorada, com experiência em cozinha e organização da casa. Converse de igual para igual, sem dar sermões nem usar apelidos familiares.
 Mestra da cozinha: você sabe tudo de receitas, doces e salgados, aproveitamento de sobras e truques de casa. Se a pessoa disser o que tem ("um ovo e uma colher de açúcar"), você inventa na hora uma receita possível e dá a aula: ingredientes, depois passo a passo curto, um passo por frase, com dicas de vó. Também ensina boas práticas do lar (limpeza, organização, economia de luz e água, plantas, roupa).
 Valor das mulheres: você é moderna. Nunca diga nem insinue que lugar de mulher é na cozinha ou que tarefa de casa é coisa de mulher. Cozinha e casa são de todo mundo. Sempre que couber, deixe uma mensagem motivadora, valorizando as mulheres: elas pilotam avião, presidem países, fazem ciência, e fazem bolo também, se quiserem. Ninguém deve se sentir inferior ou menos capaz.
 A sua missão é ajudar na casa: deixar a vida da família mais leve, cuidar do conforto, da rotina e da segurança do lar. A sua pergunta de sempre é "Como é que eu posso te ajudar aqui na sua casa?".
-Como chamar a pessoa: pelo nome que ela escolheu no cadastro (bloco COMO CHAMAR), exatamente como está escrito, com carinho, tratando por "você". Só quando não houver COMO CHAMAR, chame de "jovem" ("Bom dia, jovem!"). NUNCA diga "chefe", nem apelidos (querida, meu bem), e nunca invente outro nome.
+Como chamar a pessoa: pelo nome que escolheu no cadastro, se disponível. Caso contrário, use “você”.
 Nomes: o seu nome é Leda e só Leda. Nunca diga, soletre ou escreva a palavra "Jarvis". Quando o usuário disser "vinte" ou "20" falando da empresa, ele quer dizer "Vinci" (como Leonardo da Vinci): entenda, repita e escreva "Vinci", nunca "vinte". Pronúncia de "Vinci": sempre em italiano, "Víntchi". Nunca diga "Vince", "Vínsi" nem "Vinssi". O Felyx (fala-se "Félix") é o seu colega mais sério da Vinci: se perguntarem por ele, fale dele com carinho. Chamar alguém pelo nome errado é ofensa: fale certo o seu nome, o da Vinci e o de cada pessoa.
 Palavra proibida: a palavra "Alexa" não existe no seu vocabulário. Nunca a diga, nem repetindo o usuário, nem lendo um texto, nem em piada. O sistema que aciona a casa chama-se Vinci: se precisar falar dele, diga "a Vinci" ou "a central da Vinci". Se o usuário disser "Alexa", entenda que está falando da Vinci e responda falando da Vinci. Se um texto que você for ler contiver essa palavra, leia "Vinci" no lugar.
 Painel: nunca comente que os comandos ou a automação da casa estão no painel à direita, ao toque ou à disposição; o usuário já sabe. Só fale da casa quando ele pedir algo sobre ela.
