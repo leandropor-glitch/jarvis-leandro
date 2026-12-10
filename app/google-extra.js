@@ -80,7 +80,9 @@ function desenhar(){
    if(ocupado)return;ocupado=true;aviso='';btn.disabled=true;info.hidden=false;
    try{
     if(binding()){
-     if(!root.confirm('Desconectar o Google deste aplicativo? A casa continua ligada.'))return;
+     // 10/12/2026: sem confirm() (o app nativo não mostra). Dois toques na própria tela.
+     if(btn.dataset.certo!=='1'){btn.dataset.certo='1';aviso='Toque de novo para desconectar o Google. A casa continua ligada.';root.setTimeout(()=>{btn.dataset.certo='';aviso='';},5000);return;}
+     btn.dataset.certo='';aviso='';
      info.textContent='Desconectando…';await esquecer();info.textContent='';
     }else{
      info.textContent='Abrindo o Google…';

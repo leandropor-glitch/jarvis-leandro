@@ -5,12 +5,18 @@
   function telefone(){ try{ var s=JSON.parse(localStorage.getItem('felyx.sessao')||'null'); return (s&&s.telefone)||''; }catch(e){ return ''; } }
   function mascara(t){ t=String(t||'').replace(/\D/g,''); return t.length>=4 ? 'final '+t.slice(-4) : ''; }
   async function sair(b){
-    if(!confirm('Fazer logout neste aparelho?')) return;
+    // 10/12/2026: o app nativo não mostra confirm() (devolve falso) e o botão não fazia nada. A confirmação agora é na própria tela: dois toques.
+    if(b.dataset.certo!=='1'){ b.dataset.certo='1'; b.textContent='Toque de novo para sair'; setTimeout(function(){ if(!b.disabled){ b.dataset.certo=''; b.textContent='Logout'; } },5000); return; }
     b.disabled=true; b.textContent='Saindo…';
     var tk=token();
     try{ if(tk && typeof felyxHouseRequest==='function') await Promise.race([felyxHouseRequest({acao:'sair', token:tk}), new Promise(function(r){setTimeout(r,4000);})]); }catch(e){}
-    try{ window.webkit.messageHandlers.felyx.postMessage({tipo:'logout'}); }catch(e){}
-    try{ window.FelyxAndroid && FelyxAndroid.evento && FelyxAndroid.evento(JSON.stringify({tipo:'logout'})); }catch(e){}
+    // 10/12/2026 (Leandro: 'o botão de logout não desloga'): o app nativo só apaga a sessão guardada no aparelho quando o aviso leva o token e reason 'explicit'.
+    // Sem isso ele restaurava a sessão e a pessoa voltava logada.
+    var av={tipo:'logout', token:tk, reason:'explicit'};
+    try{ window.webkit.messageHandlers.felyx.postMessage(av); }catch(e){}
+    try{ var an=window.FelyxAndroid||window.LedaAndroid; an && an.evento && an.evento(JSON.stringify(av)); }catch(e){}
+    try{ window.VinciAndroidSession && VinciAndroidSession.clear && VinciAndroidSession.clear(tk); }catch(e){}
+    try{ localStorage.setItem('leda.signed-out','1'); }catch(e){}
     try{ localStorage.setItem('leda.signed-out','1'); }catch(e){}
     if(window.felyxVoltarAoLogin) return window.felyxVoltarAoLogin();
     try{ localStorage.removeItem('felyx.sessao'); localStorage.removeItem('felyx_sessao'); }catch(e){}
