@@ -190,6 +190,6 @@ function install(options){
  draw(bridge.getState());start();
  return {bridge,allowed,start};
 }
-if(root){root.VinciGoogleHouseAllowed=()=>false;root.VinciGoogleHouseUI={install,syncNativeSession};}
+if(root){root.VinciGoogleHouseAllowed=()=>false;root.VinciGoogleHouseUI={install,syncNativeSession,createHousePicker};}
 if(typeof module==='object'&&module.exports)module.exports={install,createHousePicker,syncNativeSession};
 })(typeof window==='object'?window:null);
