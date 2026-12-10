@@ -63,3 +63,10 @@ Fotos finais novas: correcao/finais/{felyx,leda}/. Nada foi enviado ao App Store
 - Fotos da loja: casa de DEMONSTRAÇÃO, respondida no próprio computador (nenhuma requisição de casa saiu e nenhum comando foi executado). O painel Logout foi ocultado só na captura.
 - Archive Felyx 1.3 (47) e Leda 1.1.1 (31) refeito com o relógio novo: assinatura e entitlements OK, sem envio. Os anteriores estão em archives/antes-correcao-*.
 - Nos 4 arquivos .swift, os atalhos de vitrine só existem em Debug (#if DEBUG); o Release não os tem.
+
+## 2ª rodada (10/12, ~22h45)
+- TV: a 1ª aba do Felyx passou de HOME para FELYX. Builds assinadas, SEM envio: Felyx TV 1.0.6 (45) e Leda TV 1.1.1 (32) (archive-tv-45.sh; logs/status-tv-45.txt). A TV da Leda também ficou sem "vó" (comando e card de conselho).
+- Leda (página): o comando de voz não pede mais "como uma vó" (tom moderno e cordial, caloroso). O card "conselho de vó" também mudou. Commit leda-2027 local.
+- Tech News (Felyx): a aba mostra as 4 primeiras manchetes em lista. Commit felyx-2027 local.
+- Fotos: casa demo "Minha Casa" com 18 aparelhos e 9 cenas. Status "Casa vinculada" e botão "Desvincular casa" ocultos só na captura. iPad Hoje/Casa do Felyx e Casa/Casa 4D da Leda ficaram de fora (vazios).
+- Sites felyx-2027 e leda-2027: NÃO publicados (aguarda o sim do Leandro).
