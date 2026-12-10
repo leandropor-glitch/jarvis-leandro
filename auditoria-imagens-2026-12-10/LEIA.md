@@ -70,3 +70,5 @@ Fotos finais novas: correcao/finais/{felyx,leda}/. Nada foi enviado ao App Store
 - Tech News (Felyx): a aba mostra as 4 primeiras manchetes em lista. Commit felyx-2027 local.
 - Fotos: casa demo "Minha Casa" com 18 aparelhos e 9 cenas. Status "Casa vinculada" e botão "Desvincular casa" ocultos só na captura. iPad Hoje/Casa do Felyx e Casa/Casa 4D da Leda ficaram de fora (vazios).
 - Sites felyx-2027 e leda-2027: NÃO publicados (aguarda o sim do Leandro).
+
+- 3ª rodada: Hoje da Leda sem o card de Tecnologia (leda-2027 17ae501, local). Foto do iPhone refeita. A do iPad Hoje ficou vazia e saiu da seleção.
