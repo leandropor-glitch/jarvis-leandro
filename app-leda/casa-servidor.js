@@ -50,9 +50,14 @@ async function request(op,args){
   if(!ok&&!dados)return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};
   return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:true,...conta()};
  }
- if(op==='desconectar')return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};
+ if(op==='desconectar'){try{await root.VinciGoogleExtra?.esquecer();}catch(e){}return {ok:true,disponivel:true,houseContractVersion:3,operations:OPS,conectado:false};}
  if(!ativo||!dados)return {ok:false,erro:'Vincule sua casa primeiro.'};
- if(op==='listar'){await checar();if(!ativo||!dados)return {ok:false,erro:'Vincule sua casa primeiro.'};return {ok:true,...conta(),dispositivos:dispositivos(),cenas:cenas()};}
+ if(op==='listar'){await checar();if(!ativo||!dados)return {ok:false,erro:'Vincule sua casa primeiro.'};
+  const base={ok:true,...conta(),dispositivos:dispositivos(),cenas:cenas()};
+  // 09/12/2026 23h (Leandro): igual ao Felyx. Com o Google conectado, os aparelhos dele entram e respondem na hora; cena segue pela Amazon.
+  const ex=root.VinciGoogleExtra;if(ex&&ex.ligado()){try{const g=await ex.listar();if(g)return ex.juntar(base,g);}catch(e){}}
+  return base;}
+ if((op==='ligar'||op==='desligar'||op==='executarCena')&&root.VinciGoogleExtra?.ehGoogle(op==='executarCena'?args.id:args.dispositivo))return root.VinciGoogleExtra.comando(op,op==='executarCena'?args.id:args.dispositivo,conta());
  if(op==='ligar'||op==='desligar'||op==='executarCena'){
   const id=String(op==='executarCena'?args.id:args.dispositivo||'');
   const corpo=op==='executarCena'?{acao:'comando',alvo_id:id}:{acao:'comando',alvo_id:id,acao_alvo:op};
