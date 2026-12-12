@@ -532,16 +532,38 @@ function drawHouse() {
     path([surface(x,y,z),surface(x+w,y,z),surface(x+w,y,z+d),surface(x,y,z+d)]);
     ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();
   }
-  function face(vertices, fill, stroke='#eee2bf25') {
-    path(vertices.map(vertex=>surface(...vertex)));
-    ctx.fillStyle=fill;ctx.fill();
+  function materialGradient(points, color, shadow, highlight) {
+    const ys=points.map(point=>point[1]);
+    const top=Math.min(...ys), bottom=Math.max(...ys);
+    const gradient=ctx.createLinearGradient(0,top,0,Math.max(top+1,bottom));
+    gradient.addColorStop(0,`color-mix(in srgb, ${color}, #fff2d9 ${highlight}%)`);
+    gradient.addColorStop(.45,color);
+    gradient.addColorStop(1,`color-mix(in srgb, ${color}, #211b18 ${shadow}%)`);
+    return gradient;
+  }
+  function face(vertices, fill, stroke='#eee2bf25', shaded=false) {
+    const points=vertices.map(vertex=>surface(...vertex));
+    path(points);
+    ctx.fillStyle=shaded?materialGradient(points,fill,19,12):fill;ctx.fill();
     ctx.strokeStyle=stroke;ctx.lineWidth=.75;ctx.stroke();
   }
+  function contactShadow(x,y,z,w,d) {
+    const corners=[[x-.08,z-.06],[x+w+.12,z-.06],[x+w+.12,z+d+.13],[x-.08,z+d+.13]];
+    const points=corners.map(([px,pz])=>surface(px,y,pz));
+    const [cx,cy]=surface(x+w*.54,y,z+d*.55);
+    const radius=Math.max(1,...points.map(([px,py])=>Math.hypot(px-cx,py-cy)));
+    ctx.save();
+    ctx.shadowColor='#17110d55';ctx.shadowBlur=8;
+    const shadow=ctx.createRadialGradient(cx,cy,0,cx,cy,radius);
+    shadow.addColorStop(0,'#17110d80');shadow.addColorStop(1,'#17110d00');
+    path(points);ctx.fillStyle=shadow;ctx.fill();
+    ctx.restore();
+  }
   function box(x,y,z,w,h,d,colors) {
-    face([[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]],colors[1]);
+    face([[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]],colors[1],'#211b1828',true);
     const edge = cosine*sine<0 ? x+w : x;
-    face([[edge,y,z],[edge,y,z+d],[edge,y+h,z+d],[edge,y+h,z]],colors[2]);
-    face([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]],colors[0]);
+    face([[edge,y,z],[edge,y,z+d],[edge,y+h,z+d],[edge,y+h,z]],colors[2],'#211b1828',true);
+    face([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]],colors[0],'#211b1828',true);
   }
   function plant(x,y,z,w,h,d) {
     box(x,y,z,w,h*.36,d,moveis.stone);
@@ -559,6 +581,22 @@ function drawHouse() {
   function floorFinish(room, style, palette) {
     const {x,z,w,d}=room;
     box(x,-.11,z,w,.14,d,[palette,'#493d30','#332b23']);
+    const corners=[[x,z],[x+w,z],[x+w,z+d],[x,z+d]].map(([px,pz])=>surface(px,.031,pz));
+    path(corners);
+    ctx.fillStyle=materialGradient(corners,palette,24,18);
+    ctx.fill();
+    if(style.material==='wood') {
+      ctx.lineWidth=.45;
+      for(let grain=0;grain<36;grain++) {
+        const offset=(grain*.61803398875)%1;
+        const row=z+offset*d;
+        const start=x+((grain*.41421356237)%1)*w*.8;
+        const end=Math.min(x+w,start+w*(.10+offset*.25));
+        ctx.strokeStyle=grain%3===0?'#fff3d226':'#42291d24';
+        path([surface(start,.033,row),surface(end,.033,row+.007)],false);
+        ctx.stroke();
+      }
+    }
     ctx.strokeStyle=style.material==='wood'?'#362a2238':'#b6b3a24a';ctx.lineWidth=.6;
     for(let row=.18;row<d;row+=style.material==='wood'?.15:.42) {
       path([surface(x,.032,z+row),surface(x+w,.032,z+row)],false);ctx.stroke();
@@ -578,8 +616,8 @@ function drawHouse() {
     const dim=sala && visitPhase>=3;
     floorFinish(room,style,bright?'#b6915c':dim?'#523e31':style.floor);
     if (walls.checked && wallHeight>.05) {
-      wall(room.x,room.z,room.x+room.w,room.z,'#8c8e76a0');
-      wall(room.x,room.z,room.x,room.z+room.d,'#4e5341ae');
+      wall(room.x,room.z,room.x+room.w,room.z,'#b2aa95d0');
+      wall(room.x,room.z,room.x,room.z+room.d,'#776f60c0');
       if (sala && wallHeight>.7) {
         for(let inset=.18;inset<room.w-.16;inset+=.105) {
           face([[room.x+inset,.21,room.z+.012],[room.x+inset+.047,.21,room.z+.012],
@@ -594,6 +632,7 @@ function drawHouse() {
     }
     const furnishings = [...style.furniture].sort((a,b)=>(a[1]+a[3])-(b[1]+b[3]));
     for(const [x,z,w,d,h,material,y=0] of furnishings) {
+      if(y===0) contactShadow(room.x+x,.039,room.z+z,w,d);
       if(material==='plant') plant(room.x+x,.04+y,room.z+z,w,h,d);
       else box(room.x+x,.04+y,room.z+z,w,h,d,moveis[material]);
     }
