@@ -113,7 +113,7 @@ async function ligaDesliga(){
   const r=await enviar(quer?'ligar':'desligar',{dispositivo:alvo.id});
   if(r&&typeof r.ligado==='boolean')alvo.ligado=r.ligado;
   dica(r&&r.ok===true?(quer?'Ligado pelo Google.':'Desligado pelo Google.'):(r&&r.confirmado===false?'Comando enviado; o Google ainda não confirmou.':'O Google não aceitou o comando.'));
-  try{alvo.aoMudar&&alvo.aoMudar(alvo.ligado);}catch(e){}
+  try{alvo.aoMudar&&alvo.aoMudar(alvo.ligado,r);}catch(e){}
  }catch(e){dica(String(e&&e.message||e));}
  finally{alvo.ocupado=false;if(atual===alvo)desenhar();}
 }
