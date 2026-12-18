@@ -1,11 +1,14 @@
 /* Grade compacta das páginas web. Os rótulos não dependem do índice nem da intenção de ligar. */
 @layer estadoCartoes {
- html {--cd-cor:#EEFF00;--ligado:rgba(59,62,51,.88);--cena:rgba(238,255,0,.32)}
- html[data-cartoes="leda"] {--cd-cor:#ff6a00;--ligado:rgba(48,33,23,.88);--cena:rgba(255,106,0,.16)}
+ html {--cd-cor:#EEFF00}
+ html[data-cartoes="leda"] {--cd-cor:#ff6a00}
+ /* A malha pontilhada da página não deve atravessar os estados da Leda. */
+ html[data-cartoes="leda"][data-google-house="verified"] #grid:has(>.tile[data-energia]){
+  background:#150d08!important;border-radius:12px
+ }
  #grid>.tile:is([data-energia],[data-scene="1"]){
   --letra:clamp(10.5px,2.7vw,15px);
-  --tom:#090c10;--nome:var(--tom);--linha:rgba(238,244,255,.42);
-  --fundo:rgba(231,237,244,.57);
+  --linha:var(--cd-cor);
   --vidro:linear-gradient(145deg,rgba(255,255,255,.16),transparent 50%,rgba(255,255,255,.055));
   position:relative!important;overflow:hidden!important;box-sizing:border-box!important;
   min-height:calc(4.4 * var(--letra) + 5px)!important;height:auto!important;
@@ -17,12 +20,54 @@
  }
  #grid>.tile:is([data-energia],[data-scene="1"])::before{content:none!important}
  html:not([data-google-house="verified"]) :is(#grid,#catBar,#roomBar,#pavBar,#editBtn,#atualizarBtn,#duoUnassigned,#dicaOrdem,#editor,#roomEditor,#remote,#coPicker,.co-entry){display:none!important}
- #grid>.tile[data-energia=on]{--fundo:var(--ligado);--tom:var(--cd-cor);--nome:#fafbf5;--linha:color-mix(in srgb,var(--cd-cor) 62%,transparent)}
- #grid>.tile[data-energia=incerto]{--tom:#c0c6d1;--linha:rgba(179,190,203,.30);--fundo:rgba(47,53,62,.52)}
- #grid>.tile[data-scene="1"]{
-  --tom:var(--cd-cor);--nome:#fffde8;--linha:color-mix(in srgb,var(--cd-cor) 48%,transparent);--fundo:var(--cena);
-  border-radius:7px!important;
+/* O estado confirmado escolhe o fundo. O pulso é apenas o retorno do toque. */
+ html{
+  --casa-off:rgba(59,62,51,.88);--casa-on:rgba(238,255,0,.32);
+  --casa-off-solido:#34372e;--casa-on-solido:#505614;
+  --casa-off-nome:#fafbf5;--casa-on-nome:#fffde8;--casa-on-tom:var(--cd-cor);
+  --cena-topo:#e8fcff;--cena-base:#001625;--cena-borda:rgba(123,236,255,.60);
+  --cena-vidro:linear-gradient(180deg,rgba(2,28,55,.94) 2%,rgba(1,78,114,.91) 28%,rgba(12,206,238,.94) 48%,rgba(122,241,255,.95) 100%);
  }
+ html:is([data-produto2027="leda"],[data-cartoes="leda"],[data-cards="leda"]){
+  --casa-off:rgba(48,33,23,.88);--casa-on:rgba(255,106,0,.37);
+  --casa-off-solido:#2e2016;--casa-on-solido:#6f3106;
+  --casa-off-nome:#fff8f2;--casa-on-nome:#fff7ef;--casa-on-tom:#ffb36e;
+  --cena-topo:#fff5e4;--cena-base:#281405;--cena-borda:rgba(255,227,183,.58);
+  --cena-vidro:linear-gradient(180deg,rgba(63,39,19,.90) 2%,rgba(123,88,53,.90) 28%,rgba(231,190,139,.96) 48%,rgba(255,234,199,.95) 100%);
+ }
+ #grid>.tile[data-energia]{
+  --tom:var(--cd-cor);--nome:var(--casa-off-nome);--fundo:var(--casa-off);
+  --linha:color-mix(in srgb,var(--cd-cor) 62%,transparent);
+ }
+ #grid>.tile[data-energia=on]{
+  --tom:var(--casa-on-tom);--nome:var(--casa-on-nome);--fundo:var(--casa-on);
+  --linha:color-mix(in srgb,var(--cd-cor) 48%,transparent);
+ }
+ #grid>.tile[data-scene="1"]{
+  --tom:var(--cena-topo);--nome:var(--cena-base);--linha:var(--cena-borda);
+  --fundo:transparent;--vidro:var(--cena-vidro);
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;
+ }
+ #grid>.tile[data-energia=incerto]>.cd-estado{
+  --tom:#dedfe2;
+ }
+ @media(prefers-reduced-transparency:reduce){
+  #grid>.tile[data-energia]{
+   --vidro:linear-gradient(transparent,transparent);--fundo:var(--casa-off-solido);
+   -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+  }
+  #grid>.tile[data-energia=on]{--fundo:var(--casa-on-solido)}
+  #grid>.tile[data-scene="1"]{--fundo:#000}
+ }
+ #grid>.tile:is([data-energia],[data-scene="1"])[data-res=fail]{
+  outline:2px solid #ff9298!important;outline-offset:0!important;--linha:#43060b
+ }
+ #grid>.tile[data-scene="1"][data-res=fail]>.scene-result:not(:empty){
+  display:block!important;top:6%!important;bottom:auto!important;left:6%!important;
+  color:white!important;background:#8c1420!important;white-space:normal!important;
+  text-align:center!important;padding:2px!important;line-height:1.1!important;
+ }
+
  #grid>.tile:is([data-energia],[data-scene="1"])>:is(.cd-nome,.cd-estado,.cd-cena){
   position:absolute!important;pointer-events:none;letter-spacing:0!important;
   font:375 var(--letra)/1.12 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif!important;
@@ -46,20 +91,26 @@
   width:11px!important;height:13px!important;left:5px!important;bottom:6%!important;right:auto!important;top:auto!important
  }
  #grid>.tile[data-energia]>.ctlTag{display:none!important}
- #grid>.tile[data-res=fail]{--linha:#e04146}
+ #grid>.tile[data-scene="1"]>.cd-cena{
+  top:8%!important;bottom:auto!important;left:6px!important;right:auto!important;
+  letter-spacing:.07em!important;line-height:1.1!important
+ }
+ #grid>.tile[data-scene="1"]>.cd-nome{top:auto!important;bottom:8%!important}
+ #grid>.tile[data-scene="1"]>svg.rcIco{
+  top:6%!important;right:5px!important;bottom:auto!important;left:auto!important
+ }
+ #grid>.tile[data-scene="1"]>.ctlTag{display:none!important}
+ #grid>.tile[data-scene="1"][data-res=fail]>.scene-result:not(:empty){
+  right:21px!important;left:3px!important;top:3px!important;white-space:nowrap!important;
+  font-size:clamp(7px,calc(var(--letra)*.65),10px)!important
+ }
  #grid>.tile[data-scene="1"].cd-pulso{
   --vidro:linear-gradient(transparent,transparent);--fundo:#000;--tom:var(--cd-cor);--nome:var(--tom);--linha:var(--cd-cor)
  }
  #grid>.tile[data-scene="1"].cd-pulso[data-fase="amarelo"]{--fundo:var(--cd-cor);--tom:#000}
- @media(prefers-reduced-transparency:reduce){
-  #grid>.tile:is([data-energia],[data-scene="1"]):not(.cd-pulso){
-   background:linear-gradient(var(--fundo),var(--fundo))!important;
-   background-color:#0b0c0d!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important
-  }
- }
  #grid>.tile>.cd-onda{
   position:absolute!important;pointer-events:none!important;
-  display:block!important;z-index:1;border-radius:50%!important;
+  display:block!important;z-index:-1;border-radius:50%!important;
   width:280%!important;aspect-ratio:1;max-width:none!important;
   background:radial-gradient(circle closest-side,transparent 48%,rgba(255,255,255,.13) 69%,rgba(10,12,17,.16) 76%,rgba(255,255,255,.45) 79%,rgba(255,255,255,.12) 81%,transparent 84%)!important;
   animation:cd-agua 515ms cubic-bezier(.22,.62,.31,1) both!important
