@@ -124,3 +124,11 @@
   #grid>.tile>.cd-onda{display:none!important}
  }
 }
+
+@layer estadoCartoes {
+ @media(max-width:405px){
+  html body #hud #matrix #grid:has(>.tile){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #grid>.tile:is([data-energia],[data-scene="1"]){min-width:0!important;--letra:clamp(8.5px,2.5vw,10.5px)}
+ }
+ html[data-cartoes="leda"] #grid>.tile.cd-pulso>.cd-onda{animation-duration:210ms!important}
+}
