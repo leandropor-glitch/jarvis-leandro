@@ -39,7 +39,7 @@ Leia este arquivo inteiro antes de qualquer coisa. Ele resume a conversa anterio
 | Tabela | ID | Conteúdo |
 |---|---|---|
 | felyx_painel | am8Jc1m5PlYUv2kU | Linhas noticias, mercado, boasvindas e aparelhos |
-| felyx_whatsapp_contatos | rmHuadZik1GNY4Aq | 5521999292915 Leandro, 5521976301803 Leandro, 5521975764965 Joana, 5521994865960 Felipinho |
+| felyx_whatsapp_contatos | rmHuadZik1GNY4Aq | contatos autorizados (números só na Data Table, não registrar aqui) |
 | felyx_whatsapp_recentes | LYqLQTceKXvNoFqM | Mensagens recentes, usadas contra duplicidade |
 | felyx_ponte | 3XOtOZtiF0ubkhY7 | Endereço do túnel da casa |
 | felyx_app_usuarios | diqPFf01b6S5wlsQ | Senha em scrypt; código, ticket e sessões guardados só como hash |
@@ -62,7 +62,7 @@ Leia este arquivo inteiro antes de qualquer coisa. Ele resume a conversa anterio
 
 ## Feito em 16/10/2026 (tarde)
 - **App Store Connect:** app **Felyx AI Vinci** criado (Apple ID 6823749242; iOS, macOS, tvOS, visionOS; pt-BR; SKU felyx-ai-vinci). Os 4 builds 1.0.0 (1) foram enviados e o iOS já aparece como "Pronta para envio" no TestFlight. https://appstoreconnect.apple.com/apps/6823749242
-- **Play Console:** app **Felyx AI Vinci** criado na conta Vinci Lab (id 4972361764809538063, pacote com.vinci.felyx). `FelyxAI-1.0.0.aab` publicado no **teste interno**, com a lista "Teste EU" (leandropor@gmail.com). Link para o testador entrar: https://play.google.com/apps/internaltest/4700990083462037162
+- **Play Console:** app **Felyx AI Vinci** criado na conta Vinci Lab (id 4972361764809538063, pacote com.vinci.felyx). `FelyxAI-1.0.0.aab` publicado no **teste interno**, com a lista "Teste EU". Link para o testador entrar: https://play.google.com/apps/internaltest/4700990083462037162
 - **Meta:** modelo de autenticação `codigo_app_felyx` (pt_BR, botão copiar código, expira em 10 min) criado na WABA; estava **PENDING** no fim da sessão. O login já tenta o modelo e cai para texto enquanto não aprovar.
 - **Cérebro:** reconhece Joana e Felipinho pelo aviso "(Nome falando pelo app)" / "(Nome falando pelo WhatsApp)"; o workflow do WhatsApp agora manda esse aviso também. Testado: "Oi, Joana!".
 - **Login real:** testado pelo GitHub Pages com o número do Leandro: o código chegou no WhatsApp (pelo caminho de texto). Falta só ele digitar o código e criar a senha.
@@ -109,7 +109,7 @@ Leia este arquivo inteiro antes de qualquer coisa. Ele resume a conversa anterio
 
 ## 17/10/2026 (14h30–15h) — ENVIADO PARA REVISÃO nas duas lojas
 - **App Store Connect:** as 4 versões 1.0 (iOS, macOS, visionOS, tvOS) com build **1.0.3 (4)** foram enviadas para revisão ("Aguardando revisão"). Preenchido: capturas (iPhone 1206×2622, iPad, Mac, Vision Pro 3840×2160, Apple TV 1920×1080 — as de Vision/TV foram geradas a partir das do Mac), descrição, palavras-chave, subtítulo "A inteligência da sua casa", categoria Estilo de vida/Utilidades, direitos de conteúdo "não contém terceiros", classificação 4+ (Livre no Brasil), preço grátis, disponibilidade só Brasil, privacidade publicada (telefone, áudio, conteúdo do usuário, ID de usuário — funcionalidade do app, vinculados, sem rastreamento), conta demo 0000000000 para o revisor. Texto promocional do Leandro mantido: "Felyx, a Engenharia Reversa da Mente de Leonardo Da Vinci."; URLs de suporte/marketing: vinciautomacao.com (dele).
-- **Play Console:** "Enviar 10 mudanças para revisão" feito → "Alterações em análise". Produção com o bundle **2 (1.0.1)**, país Brasil, ficha da loja (ícone, banner, 4 capturas, descrições), categoria Casa e lar, contato leandro@vinciautomacao.com / +5521999292915 / vinciautomacao.com, Segurança dos dados concluída (telefone, voz efêmera, conteúdo do usuário, ID de usuário; URL de exclusão excluir-conta.html; login "usuário, senha e outras autenticações"). Declaração de IA na ficha ficou como "Não rotular recursos" — se o Leandro quiser rotular (o retrato do Felyx), é em Páginas de detalhes do app > Avaliação.
+- **Play Console:** "Enviar 10 mudanças para revisão" feito → "Alterações em análise". Produção com o bundle **2 (1.0.1)**, país Brasil, ficha da loja (ícone, banner, 4 capturas, descrições), categoria Casa e lar, contato leandro@vinciautomacao.com / vinciautomacao.com, Segurança dos dados concluída (telefone, voz efêmera, conteúdo do usuário, ID de usuário; URL de exclusão excluir-conta.html; login "usuário, senha e outras autenticações"). Declaração de IA na ficha ficou como "Não rotular recursos" — se o Leandro quiser rotular (o retrato do Felyx), é em Páginas de detalhes do app > Avaliação.
 - Capturas usadas estão também no MacBook em ~/Downloads/Felyx-lojas.
 - Pendente: tablet screenshots na Play (opcional), backup da chave-android, modelo Meta codigo_app_felyx.
 
