@@ -211,7 +211,10 @@
     document.head.appendChild(st);
   }
 
-  const PASSOS = ['chamar', 'casa', 'cenas', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
+  // 24/12/2026 (Leandro): "PRINT DAS CENAS" retirado dos primeiros passos. A tela só abre pelo botão "Importar cenas".
+  const COM_CENAS = ['chamar', 'casa', 'cenas', 'ambientes', 'recursos', 'contato', 'termos', 'fim'];
+  const SEM_CENAS = COM_CENAS.filter(p=>p !== 'cenas');
+  let PASSOS = SEM_CENAS;
 
   function sincronizarSessao(){
     const sessao = opt.sessao();
@@ -230,6 +233,7 @@
     if(etapaInicial !== 'cenas') soCenas = false;
     if(typeof cb === 'function') aoTerminar.add(cb);
     if(el) return;
+    PASSOS = soCenas ? COM_CENAS : SEM_CENAS;
     geracao++; // leituras iniciadas antes da edição não podem substituí-la
     css();
     const base = perfil || normalizar(lerLocal()) || parcial || {};
@@ -502,7 +506,7 @@
   function abrirCasa() {
     if(!sincronizarSessao()) return;
     if(el){
-      if(PASSOS[passo] !== 'casa'){ passo = PASSOS.indexOf('casa'); desenhar(); }
+      if(PASSOS[passo] !== 'casa'){ soCenas = false; PASSOS = SEM_CENAS; passo = PASSOS.indexOf('casa'); desenhar(); }
       return;
     }
     abrir(null, 'casa');
@@ -514,7 +518,7 @@
     if(!sincronizarSessao()) return;
     soCenas = true;
     if(el){
-      if(PASSOS[passo] !== 'cenas'){ passo = PASSOS.indexOf('cenas'); desenhar(); }
+      if(PASSOS[passo] !== 'cenas'){ PASSOS = COM_CENAS; passo = PASSOS.indexOf('cenas'); desenhar(); }
       return;
     }
     abrir(null, 'cenas');
