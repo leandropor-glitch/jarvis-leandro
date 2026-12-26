@@ -21,7 +21,7 @@ local: ${aspas(n.local)}
 duracao: ${aspas(tempo((n.dur || 0) / 1000))}
 participantes: [${ps.map(p => aspas(`[[${p}]]`)).join(', ')}]
 temas: [${(r.temas || []).map(aspas).join(', ')}]
-tags: [reuniao, codice]
+tags: [reuniao, scopo]
 ---
 
 # ${nomeDa(n)}
@@ -67,7 +67,7 @@ Responda SOMENTE com este bloco, preenchido:
 
 \`\`\`json
 {
-  "codice": 1,
+  "scopo": 1,
   "resumo": "",
   "entendi": { "decisoes": [""], "necessidades": [""], "valores": [""], "duvidas": [""] },
   "agendado": [{ "quem": "", "texto": "", "quando": "" }],

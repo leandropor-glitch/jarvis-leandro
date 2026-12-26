@@ -73,8 +73,8 @@ export function corrigir(tracos, linha) {
   for (const g of gs) {
     const segs = g.i.map(i => tr[i]), c = caixa(segs.flat());
     if (c.h < linha * .2 || c.w > c.h * 1.9) continue;
-    const certa = segura(reconhecer(segs)); if (!certa) continue; // na dúvida, só alisa: nunca troca uma letra por outra
-    const f = .72, a = certa, M = a.m, k = M.cx;
+    const certa = segura(reconhecer(segs)); if (!certa) continue; g.ch = certa.ch; // na dúvida, só alisa: nunca troca uma letra por outra
+    const f = .8, a = certa, M = a.m, k = M.cx;
     const alvo = M.den.map(([x, y]) => [c.x + (k.w > 1 ? (x - k.x) / k.w * c.w : c.w / 2), c.y + (y - k.y) / (k.h || 1) * c.h]);
     for (const p of segs) {
       const mov = p.map(([x, y]) => { let m = 1e9, r = null; for (const q of alvo) { const d = (x - q[0]) ** 2 + (y - q[1]) ** 2; if (d < m) { m = d; r = q; } } return m < (c.h * .3) ** 2 ? [(r[0] - x) * f, (r[1] - y) * f] : [0, 0]; });
@@ -83,8 +83,15 @@ export function corrigir(tracos, linha) {
     }
     info.push(a.ch);
   }
-  // assenta na pauta mais próxima
-  const pes = gs.map(g => caixa(g.i.flatMap(i => tr[i]))).filter(c => c.h > geral.h * .3).map(c => c.Y);
-  if (pes.length) { const b = mediana(pes), al = Math.round(b / linha) * linha - 1.5, d = al - b; if (Math.abs(d) < linha * .42) for (const p of tr) for (const a of p) a[1] += d * .8; }
+  // pé de cada letra: as que descem (g, p, q, y, j) apoiam acima do fim do traço
+  const med = gs.map(g => { const c = caixa(g.i.flatMap(i => tr[i])); return { g, c, pe: c.Y - (/[gpqyj]/.test(g.ch || '') ? c.h * .32 : 0) }; }).filter(m => m.c.h > geral.h * .3);
+  if (med.length) {
+    const base = mediana(med.map(m => m.pe)), baixas = med.filter(m => /[acemnorsuvwxz]/.test(m.g.ch || '') && m.c.h < linha * .95), hx = baixas.length > 1 ? mediana(baixas.map(m => m.c.h)) : 0;
+    for (const m of med) {
+      const dy = Math.abs(base - m.pe) < m.c.h * .3 ? (base - m.pe) * .85 : 0, k = hx && baixas.includes(m) && Math.abs(m.c.h - hx) < hx * .4 ? 1 + (hx / m.c.h - 1) * .75 : 1;
+      for (const i of m.g.i) for (const a of tr[i]) a[1] = m.pe + (a[1] - m.pe) * k + dy;
+    }
+    const al = Math.round(base / linha) * linha - 1.5, d = al - base; if (Math.abs(d) < linha * .42) for (const p of tr) for (const a of p) a[1] += d * .9;
+  }
   return { tracos: tr.map(p => p.flatMap(a => [+a[0].toFixed(1), +a[1].toFixed(1), +a[2].toFixed(2)])), letras: info.join('') };
 }

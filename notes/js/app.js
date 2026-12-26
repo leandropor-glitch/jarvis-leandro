@@ -6,16 +6,17 @@ import { analisar, sugerirNomes } from './analise.js';
 import { fotografar } from './camera.js';
 import * as ex from './exportar.js';
 
-const LAYOUT = document.documentElement.dataset.layout, L = 34;
-const MARGEM = { pauta: 44, bloco: 22, codice: 0 }[LAYOUT];
-const colE = n => LAYOUT === 'codice' ? n.W * .25 : MARGEM; // onde começa a coluna de escrita
+const L = 34, MARGEM = 44;
+const colE = () => MARGEM; // onde começa a coluna de escrita
 const escuro = matchMedia('(prefers-color-scheme: dark)');
 const corTinta = () => escuro.matches ? '#e9efee' : '#2c2e31';
 const h = (t, a = {}, ...f) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k.startsWith('on') ? e[k] = v : k === 'html' ? e.innerHTML = v : v === true ? e.setAttribute(k, '') : v !== false && v != null && e.setAttribute(k, v); e.append(...f.flat().filter(x => x != null && x !== false)); return e; };
 const $ = s => document.querySelector(s);
 const IC = {
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="4.6" width="6" height="9.6" rx="3"/><path d="M6.6 11.6a5.4 5.4 0 0 0 10.8 0M12 17v2.6"/></svg>',
-  lista: '<svg viewBox="0 0 24 24"><path d="M4 7.2c5-.5 10 .3 16-.1M4 12.1c4 .3 8-.4 12 0M4 17c5-.3 9 .3 14-.1"/></svg>',
+  lista: '<svg viewBox="0 0 24 24"><path d="M5.5 9.4h13M5.5 14.6h8"/></svg>',
+  linhas: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  quad: '<svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15zM9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15"/></svg>',
   lapis: '<svg viewBox="0 0 24 24"><path d="M4.4 19.6l1-4.4L16.2 4.5l3.3 3.3L8.8 18.6zM14 6.8l3.2 3.2M5.4 15.2l3.4 3.4"/></svg>',
   tecl: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.4" rx="1.6"/><path d="M6 9.8h.1M9 9.8h.1M12 9.8h.1M15 9.8h.1M18 9.8h.1M6 12.4h.1M9 12.4h.1M12 12.4h.1M15 12.4h.1M18 12.4h.1M8 15.2h8"/></svg>',
   cam: '<svg viewBox="0 0 24 24"><path d="M3.4 8.2h4l1.7-2.7h5.8l1.7 2.7h4v10.4H3.4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
@@ -28,7 +29,7 @@ let tAviso; function aviso(t) { let a = $('.aviso') || document.body.appendChild
 
 let nota, lapisOn = true, penVista = false, aba = 'caderno', book = false, esc = 1, vista = 0, els = [], tocador;
 const notas = new Map();
-const nova = () => { const fone = Math.min(innerWidth, innerHeight) < 600; return { id: crypto.randomUUID(), criada: Date.now(), titulo: '', local: '', W: fone ? 420 : 720, linhas: fone ? 10 : 27, paginas: [pagina()], audio: [], dur: 0, estado: 'aberta', vozes: {} }; };
+const nova = () => { const fone = Math.min(innerWidth, innerHeight) < 600; return { id: crypto.randomUUID(), criada: Date.now(), titulo: '', local: '', W: fone ? 420 : 720, linhas: fone ? 11 : 27, papel: localStorage.getItem('scopo.papel') || 'linhas', paginas: [pagina()], audio: [], dur: 0, estado: 'aberta', vozes: {} }; };
 const pagina = () => ({ tracos: [], texto: '', tl: {}, midias: [] });
 const temAlgo = n => n.titulo || n.local || n.audio.length || n.paginas.some(p => p.tracos.length || p.texto || p.midias.length);
 let tSalvar; function salvar(n = nota, ja) { if (!temAlgo(n)) return; notas.set(n.id, n); if (ja) return gravar('notas', n); clearTimeout(tSalvar); tSalvar = setTimeout(() => gravar('notas', n).catch(() => aviso('Sem espaço no aparelho para salvar.')), 350); }
@@ -37,12 +38,14 @@ let tSalvar; function salvar(n = nota, ja) { if (!temAlgo(n)) return; notas.set(
 const mesa = h('main', { id: 'mesa' }), tela = h('section', { id: 'leitura', hidden: true }), abas = h('nav', { class: 'abas', hidden: true });
 const dica = h('p', { class: 'dica', hidden: true }, 'Toque na anotação para ouvir aquele minuto.');
 const elHora = h('span', { class: 'hora' }), elCrono = h('span', { class: 'crono' });
-const bMic = h('button', { class: 'mic', 'aria-label': 'Gravar', html: IC.mic, onclick: alternarMic }), bStop = h('button', { class: 'stop', 'aria-label': 'Encerrar a reunião', onclick: encerrar }, h('i'), 'stop');
+const bMic = h('button', { class: 'mic', 'aria-label': 'Gravar', html: IC.mic, onclick: alternarMic }), bStop = h('button', { class: 'stop', 'aria-label': 'Encerrar a reunião', onclick: encerrar }, 'stop');
 const bSw = h('button', { class: 'chave', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Trocar entre lápis e teclado', html: `<b></b><span>${IC.lapis}</span><span>${IC.tecl}</span>`, onclick: () => modo(!lapisOn) });
+const bPapel = h('button', { class: 'chave', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Trocar entre linhas e quadriculado', html: `<b></b><span>${IC.linhas}</span><span>${IC.quad}</span>`, onclick: () => { nota.papel = nota.papel === 'quad' ? 'linhas' : 'quad'; localStorage.setItem('scopo.papel', nota.papel); tatil(8); papel(); salvar(); } });
+const papel = () => { const q = nota.papel === 'quad'; mesa.dataset.papel = q ? 'quad' : 'linhas'; bPapel.setAttribute('aria-checked', String(q)); };
 const fArq = h('input', { type: 'file', multiple: true, hidden: true, onchange: e => { anexar([...e.target.files]); e.target.value = ''; } });
-const pe = h('footer', { class: 'pe' }, h('button', { 'aria-label': 'Fotografar documento', html: IC.cam, onclick: abrirCamera }), bSw, h('button', { 'aria-label': 'Anexar arquivo', html: IC.clipe, onclick: () => fArq.click() }), fArq);
+const pe = h('footer', { class: 'pe' }, h('button', { 'aria-label': 'Fotografar documento', html: IC.cam, onclick: abrirCamera }), bSw, bPapel, h('button', { 'aria-label': 'Anexar arquivo', html: IC.clipe, onclick: () => fArq.click() }), fArq);
 const gaveta = h('aside', { class: 'gaveta', 'aria-label': 'Notas' }), veu = h('div', { class: 'veu', onclick: () => abrirGaveta(false) });
-$('#app').append(h('header', { class: 'topo' }, h('button', { 'aria-label': 'Suas notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop)), abas, dica, mesa, tela, pe, veu, gaveta);
+$('#app').append(h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop)), abas, dica, mesa, tela, pe, veu, gaveta);
 
 // ---------- papel ----------
 function geometria() {
@@ -56,7 +59,7 @@ function criarPag(i) {
   ta.value = p.texto; ta.oninput = () => digitou(i, ta);
   const el = h('div', { class: `pag ${i ? '' : 'capa'} ${book ? (i % 2 ? 'dir' : 'esq') : ''}`, style: `width:${w}px;height:${H}px;--l:${L * esc}px;--m:${colE(nota) * esc}px;--e:${esc}` }, h('div', { class: 'papel' }));
   if (!i) {
-    const t = h('input', { class: 'titulo', placeholder: p.tracos.some(noTitulo) ? '' : 'Título', 'aria-label': 'Título', value: nota.titulo, oninput: e => { nota.titulo = e.target.value; salvar(); } });
+    const t = h('input', { class: 'titulo', placeholder: p.tracos.some(noTitulo) ? '' : 'Título', 'aria-label': 'Título', value: nota.titulo, oninput: e => { nota.titulo = e.target.value; salvar(); }, onchange: () => salvar(nota, true) });
     const lo = h('input', { placeholder: 'Local', 'aria-label': 'Local', value: nota.local, oninput: e => { nota.local = e.target.value; salvar(); } });
     el.append(h('div', { class: 'cab' }, t, h('div', { class: 'meta' }, h('span', {}, `${ex.dia(nota.criada)}  ${ex.hora(nota.criada)}`), lo)));
   }
@@ -82,11 +85,16 @@ const garantir = i => { while (nota.paginas.length <= i) nota.paginas.push(pagin
 function montar() {
   obs.disconnect(); geometria(); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha';
   if (book) { vista = Math.min(vista, (nota.paginas.length - 1) >> 1); mostrarPar(); }
-  else { garantir(Math.ceil(mesa.clientHeight / (nota.linhas * L * esc)) + 1); nota.paginas.forEach((_, i) => { const P = criarPag(i); els[i] = P; mesa.append(P.el); obs.observe(P.el); }); }
+  else { porFolha = Math.max(1, Math.floor((mesa.clientHeight + 2) / (nota.linhas * L * esc))); garantir(porFolha * 2 - 1); while (nota.paginas.length % porFolha) nota.paginas.push(pagina()); nota.paginas.forEach((_, i) => porNaFolha(i)); }
+  papel();
 }
+// em pé, cada tela é uma folha inteira; as páginas trocam na vertical, uma por vez
+let porFolha = 1; const altFolha = () => mesa.clientHeight;
+function porNaFolha(i) { const P = criarPag(i); els[i] = P; let f = mesa.lastElementChild; if (i % porFolha === 0) mesa.append(f = h('section', { class: 'folha-v', style: `height:${altFolha()}px;--l:${L * esc}px;--m:${colE(nota) * esc}px;--e:${esc}` }, h('div', { class: 'papel' }))); f.append(P.el); obs.observe(P.el); }
+function irFolha(n, vel) { const a = altFolha(), de = mesa.scrollTop, ate = Math.max(0, n) * a, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 180 + 160 * Math.min(1, Math.abs(ate - de) / a); cancelAnimationFrame(inercia); if (Math.abs(ate - de) > a * .3) tatil(6); const q = t => { const k = Math.min(1, (t - t0) / dur); mesa.scrollTop = de + (ate - de) * (1 - (1 - k) ** 3); if (k < 1) inercia = requestAnimationFrame(q); }; inercia = requestAnimationFrame(q); }
 const par = i => { garantir(i); if (!els[i]) els[i] = criarPag(i); if (!els[i].pint) pintar(els[i]); return els[i].el; };
 function mostrarPar() { mesa.replaceChildren(h('div', { class: 'aberto' }, par(vista * 2), par(vista * 2 + 1), h('i', { class: 'lombada' }))); }
-function crescer(i) { if (book || i < nota.paginas.length - 2) return; const n = nota.paginas.length; garantir(n); const P = criarPag(n); els[n] = P; mesa.append(P.el); obs.observe(P.el); }
+function crescer(i) { if (book || i < nota.paginas.length - porFolha) return; for (let k = 0; k < porFolha; k++) { const n = nota.paginas.length; garantir(n); porNaFolha(n); } }
 // virar a folha acompanhando o dedo
 let folha = null;
 function pegarFolha(d) {
@@ -111,7 +119,7 @@ mesa.addEventListener('pointerdown', e => {
   if (!lapisOn) { if (book && e.pointerType === 'touch') pan = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.timeStamp, tecl: true }; return; }
   if (e.button > 0) return; e.preventDefault(); document.activeElement?.blur?.();
   const a = alvo(e), r = mesa.getBoundingClientRect(), dedo = e.pointerType === 'touch';
-  const borda = dedo && a && (book ? (a.P.i % 2 ? a.r.right - e.clientX < 26 : e.clientX - a.r.left < Math.max(22, MARGEM * esc * .7)) : e.clientX - r.left < (LAYOUT === 'codice' ? colE(nota) * esc * .8 : Math.max(22, MARGEM * esc * .8)));
+  const borda = dedo && a && (book ? (a.P.i % 2 ? a.r.right - e.clientX < 26 : e.clientX - a.r.left < Math.max(22, MARGEM * esc * .7)) : e.clientX - r.left < Math.max(22, MARGEM * esc * .8));
   if (dedo && (dedos.size > 1 || penVista || borda || !a)) { if (vivo) { vivo = null; if (els[pan?.pag]) 0; redesenharVivo(); } const m = centro(); pan = { x: m.x, y: m.y, t: e.timeStamp, sy: mesa.scrollTop, v: 0 }; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); return; }
   if (!a || pan) return; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); comecar(e, a);
 });
@@ -145,12 +153,13 @@ const soltou = e => {
     const b = limites(t.p); if (!palavra) palavra = { P: V.P, t: [], b }; else palavra.b = { x: Math.min(palavra.b.x, b.x), y: Math.min(palavra.b.y, b.y), X: Math.max(palavra.b.X, b.X), Y: Math.max(palavra.b.Y, b.Y) }; palavra.t.push(t);
     clearTimeout(tPal); tPal = setTimeout(fecharPalavra, 900); crescer(V.P.i); salvar(); return;
   }
-  if (pan && !dedos.size) { const q = pan; pan = null; if (folha) return soltarFolha(q.vx || 0); if (!book && !q.tecl) { let v = q.v * 16; const r = () => { if (Math.abs(v) < .4) return; mesa.scrollTop += v; v *= .95; inercia = requestAnimationFrame(r); }; r(); } }
+  if (pan && !dedos.size) { const q = pan; pan = null; if (folha) return soltarFolha(q.vx || 0); if (!book && !q.tecl) { const al = altFolha(), n0 = Math.round(q.sy / al), d = mesa.scrollTop - q.sy; irFolha(n0 + (Math.abs(d) > al * .14 || (Math.abs(q.v) > .35 && Math.abs(d) > 12) ? Math.sign(d) : 0)); } }
 };
 mesa.addEventListener('pointerup', soltou); mesa.addEventListener('pointercancel', e => { if (vivo?.id === e.pointerId) { vivo = null; redesenharVivo(); } soltou(e); });
-mesa.addEventListener('scroll', () => { const u = els[els.length - 1]; if (!book && u && mesa.scrollTop + mesa.clientHeight * 1.6 > mesa.scrollHeight) crescer(nota.paginas.length - 1); }, { passive: true });
+mesa.addEventListener('scroll', () => { const u = els[els.length - 1]; if (!book && u && mesa.scrollTop + mesa.clientHeight * 1.6 > mesa.scrollHeight) crescer(nota.paginas.length - 1);   if (!lapisOn && !book && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { clearTimeout(tParou); tParou = setTimeout(() => { if (!pan && !dedos.size) irFolha(Math.round(mesa.scrollTop / altFolha())); }, 140); }
+}, { passive: true }); let tParou;
 addEventListener('keydown', e => { if (book && aba === 'caderno' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { if (e.key === 'ArrowRight') virar(1); if (e.key === 'ArrowLeft') virar(-1); } });
-mesa.addEventListener('wheel', e => { if (book && !folha && Math.abs(e.deltaX) > 24) virar(e.deltaX > 0 ? 1 : -1); }, { passive: true });
+let tRoda = 0; mesa.addEventListener('wheel', e => { if (!book) { e.preventDefault(); if (e.timeStamp - tRoda > 420 && Math.abs(e.deltaY) > 8) { tRoda = e.timeStamp; irFolha(Math.round(mesa.scrollTop / altFolha()) + Math.sign(e.deltaY)); } return; } if (book && !folha && Math.abs(e.deltaX) > 24) virar(e.deltaX > 0 ? 1 : -1); }, { passive: false });
 function fecharPalavra() {
   clearTimeout(tPal); const w = palavra; palavra = null; if (!w) return; const r = cal.corrigir(w.t.map(t => t.p), L); if (!r) return;
   w.t.forEach((t, i) => { t.p = r.tracos[i]; t.b = null; }); const n = w.t.map(t => limites(t.p)), a = { x: Math.min(w.b.x, ...n.map(b => b.x)) - 4, y: Math.min(w.b.y, ...n.map(b => b.y)) - 4, X: Math.max(w.b.X, ...n.map(b => b.X)) + 4, Y: Math.max(w.b.Y, ...n.map(b => b.Y)) + 4 };
@@ -162,7 +171,7 @@ function modo(l) { fecharPalavra(); lapisOn = l; bSw.setAttribute('aria-checked'
 function digitou(i, ta) {
   const p = nota.paginas[i]; if (ta.scrollHeight > ta.clientHeight + 4 && ta.selectionStart === ta.value.length) {
     let c = Math.max(ta.value.lastIndexOf(' ', ta.value.length - 2), ta.value.lastIndexOf('\n', ta.value.length - 1)); if (c < 0) c = ta.value.length - 1; const sobra = ta.value.slice(c + 1); ta.value = ta.value.slice(0, c); p.texto = ta.value; ta.scrollTop = 0;
-    garantir(i + 1); if (book && i % 2) { vista++; mostrarPar(); } else if (!els[i + 1]) { book ? par(i + 1) : crescer(i); } const P = els[i + 1]; P.ta.value = sobra + (P.ta.value ? '\n' + P.ta.value : ''); nota.paginas[i + 1].texto = P.ta.value; P.ta.focus(); P.ta.setSelectionRange(sobra.length, sobra.length); P.el.scrollIntoView({ block: 'nearest' });
+    garantir(i + 1); if (book && i % 2) { vista++; mostrarPar(); } else if (!els[i + 1]) { book ? par(i + 1) : crescer(i); } const P = els[i + 1]; P.ta.value = sobra + (P.ta.value ? '\n' + P.ta.value : ''); nota.paginas[i + 1].texto = P.ta.value; P.ta.focus(); P.ta.setSelectionRange(sobra.length, sobra.length); if (!book && innerHeight === visualViewport?.height) irFolha(Math.floor((i + 1) / porFolha)); else P.el.scrollIntoView({ block: 'nearest' });
   } else p.texto = ta.value;
   if (grav.ativo) { const l = ta.value.slice(0, ta.selectionStart).split('\n').length - 1; p.tl[l] ??= Math.round(grav.ms()); } salvar();
 }
@@ -233,7 +242,7 @@ function lugar(alt) {
   let i = book ? vista * 2 : Math.max(0, els.findIndex(P => P.el.getBoundingClientRect().bottom > mesa.getBoundingClientRect().top + mesa.clientHeight * .35)); const H = nota.linhas * L; alt = Math.min(alt, H - L);
   for (; ; i++) { garantir(i); const p = nota.paginas[i]; let y = i ? L * .4 : L * 3.3; for (const t of p.tracos) y = Math.max(y, limites(t.p).Y + 8); for (const m of p.midias) y = Math.max(y, m.y + m.h + 10); if (p.texto) y = Math.max(y, (p.texto.split('\n').length + (i ? 0 : 3)) * L + 8); if (y + alt <= H - 4) return { i, y, alt }; }
 }
-async function porMidia(blob, nome, w, alt, foto) { const arq = crypto.randomUUID(); await gravar('arquivos', blob, arq); const a = lugar(alt), k = a.alt / alt; nota.paginas[a.i].midias.push({ arq, nome, foto, x: colE(nota) + 10, y: a.y, w: foto ? w * k : w, h: a.alt, rt: grav.ativo ? Math.round(grav.ms()) : null }); salvar(); const sy = mesa.scrollTop; if (book) vista = a.i >> 1; montar(); if (!book) { mesa.scrollTop = sy; els[a.i].el.querySelector('.midia:last-child')?.scrollIntoView({ block: 'nearest' }); } }
+async function porMidia(blob, nome, w, alt, foto) { const arq = crypto.randomUUID(); await gravar('arquivos', blob, arq); const a = lugar(alt), k = a.alt / alt; nota.paginas[a.i].midias.push({ arq, nome, foto, x: colE(nota) + 10, y: a.y, w: foto ? w * k : w, h: a.alt, rt: grav.ativo ? Math.round(grav.ms()) : null }); salvar(); const sy = mesa.scrollTop; if (book) vista = a.i >> 1; montar(); if (!book) { mesa.scrollTop = sy; irFolha(Math.floor(a.i / porFolha)); } }
 async function porFoto(b, nome) { const im = await createImageBitmap(b); const w = (nota.W - colE(nota)) * (nota.W < 500 ? .74 : .5); await porMidia(b, nome, w, w * im.height / im.width, true); im.close(); }
 function somarAudio(n, x) { n.audio.push({ id: crypto.randomUUID(), arquivo: x.arq, ini: n.dur, dur: x.dur, n: 0, tipo: x.tipo, nome: x.nome }); n.dur += x.dur; }
 const duracao = b => new Promise(ok => { const a = document.createElement('video'); a.preload = 'metadata'; a.onloadedmetadata = () => ok(isFinite(a.duration) ? a.duration * 1000 : 0); a.onerror = () => ok(0); a.src = URL.createObjectURL(b); });
@@ -250,9 +259,9 @@ function abrirGaveta(on) { if (on) { fecharPalavra(); listar(); } gaveta.classLi
 function miniTitulo(n) { const ts = n.paginas[0].tracos.filter(noTitulo); if (n.titulo || !ts.length) return null; const c = h('canvas', { class: 'mini', width: 460, height: 68 }), b = ts.map(t => limites(t.p)), x = Math.min(...b.map(q => q.x)) - 3, y = Math.min(...b.map(q => q.y)) - 3, X = Math.max(...b.map(q => q.X)), Y = Math.max(...b.map(q => q.Y)), k = Math.min(1.9, 440 / (X - x + 3), 62 / (Y - y + 3)), g = c.getContext('2d'); g.translate(-x * k, -y * k); ts.forEach(t => traco(g, t.p, corTinta(), k, 2.8)); return c; }
 function listar() {
   const ns = [...notas.values()].filter(temAlgo).sort((a, b) => b.criada - a.criada);
-  gaveta.replaceChildren(h('div', { class: 'g-topo' }, h('strong', {}, 'Codice'), h('button', { onclick: async () => { if (grav.ativo) return aviso('Encerre a gravação antes de abrir outra nota.'); abrir(nova()); abrirGaveta(false); } }, 'Nova nota')),
+  gaveta.replaceChildren(h('div', { class: 'g-topo' }, h('button', { class: 'indice', 'aria-label': 'Fechar o índice de notas', html: IC.lista, onclick: () => abrirGaveta(false) }), h('strong', {}, 'Scopo'), h('button', { class: 'nova', onclick: async () => { if (grav.ativo) return aviso('Encerre a gravação antes de abrir outra nota.'); abrir(nova()); abrirGaveta(false); } }, 'Nova nota')),
     h('div', { class: 'g-lista' }, ns.length ? ns.map(n => { const s = situacao(n); return h('button', { class: n.id === nota.id ? 'aqui' : '', onclick: () => { if (grav.ativo && n.id !== nota.id) return aviso('Encerre a gravação antes de abrir outra nota.'); if (n.estado === 'erro' && !anda[n.id]) { n.estado = 'fila'; processar(n); } abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); abrirGaveta(false); } }, miniTitulo(n) || h('b', {}, ex.nomeDa(n)), h('small', {}, [`${ex.dia(n.criada)} ${ex.hora(n.criada)}`, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', ')), s ? h('small', { class: 'sit' }, s) : null); }) : h('p', {}, 'Suas reuniões aparecem aqui quando você encerrar a primeira.')),
-    h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }), h('a', { href: '../' }, 'Trocar de layout'))); progressoTexto();
+    h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }))); progressoTexto();
 }
 function progressoTexto() { const b = $('.baixa'); if (b) b.textContent = baixou ? 'IA do aparelho pronta. Funciona sem internet.' : baixa ? `Baixando a IA do aparelho, ${Math.round(baixa * 100)}%` : 'A IA do aparelho ainda não foi baixada (cerca de 90 MB).'; }
 function abrir(n, ab = 'caderno') { fecharPalavra(); tocador?.parar(); if (nota?.id !== n.id) { vista = 0; tocador = null; } nota = n; aba = n.estado === 'aberta' ? 'caderno' : ab; els = []; pintarAbas(); if (aba === 'caderno') { montar(); mesa.scrollTop = 0; } else pintarLeitura(); cabeca(); }
@@ -344,12 +353,12 @@ function consentimento() {
     h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { const f = await navigator.mediaDevices.getUserMedia({ audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); trabalhador().postMessage({ t: 'carregar' }); } }, 'Concordo, abrir o caderno'), h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
   document.body.append(d); d.querySelector('button').focus();
 }
-let larg = innerWidth; addEventListener('resize', () => { const teclado = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && innerWidth === larg; larg = innerWidth; if (teclado || aba !== 'caderno' || !nota) return; fecharPalavra(); vivo = null; const f = mesa.scrollTop / (mesa.scrollHeight || 1), eb = book, i = eb ? vista * 2 : Math.round(mesa.scrollTop / (nota.linhas * L * esc)); vista = i >> 1; montar(); if (!book) mesa.scrollTop = eb ? i * nota.linhas * L * esc : f * mesa.scrollHeight; });
+let larg = innerWidth; addEventListener('resize', () => { const teclado = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && innerWidth === larg; larg = innerWidth; if (teclado || aba !== 'caderno' || !nota) return; fecharPalavra(); vivo = null; const eb = book, i = eb ? vista * 2 : Math.round(mesa.scrollTop / altFolha()) * porFolha; vista = i >> 1; montar(); if (!book) mesa.scrollTop = Math.floor(i / porFolha) * altFolha(); });
 escuro.addEventListener('change', () => { if (aba === 'caderno') els.forEach(P => P?.pint && pintar(P)); else pintarLeitura(); });
 addEventListener('pagehide', () => { if (nota) salvar(nota, true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && nota) { fecharPalavra(); salvar(nota, true); } });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 // O service worker guarda o app para uso sem internet e libera vários núcleos para a transcrição.
-if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('../sw.js', { scope: '../' }); if (!crossOriginIsolated && !sessionStorage.getItem('codice.r')) { sessionStorage.setItem('codice.r', '1'); await Promise.race([navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller || new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok))), new Promise(ok => setTimeout(ok, 5000))]); location.reload(); await new Promise(() => { }); } } catch { } }
+if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)); if (!crossOriginIsolated && !sessionStorage.getItem('codice.r')) { sessionStorage.setItem('codice.r', '1'); await Promise.race([navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller || new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok))), new Promise(ok => setTimeout(ok, 5000))]); location.reload(); await new Promise(() => { }); } } catch { } }
 cal.preparar(await (await fetch(new URL('./glifos.json', import.meta.url))).json());
 for (const n of await todos('notas')) notas.set(n.id, n);
 gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length).sort((a, b) => b.criada - a.criada)[0] || nova());
