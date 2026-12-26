@@ -40,12 +40,13 @@ A inteligência roda no seu aparelho, sem internet. Suas notas, fotos e gravaç�
 
 Avise os participantes antes de gravar.
 
-## Privacidade do app (Apple) — versão 1.0.0, sem login
-- Coleta de dados: **Não coletamos dados deste app.**
-- Quando o login entrar: E-mail, vinculado à identidade, só para funcionalidade do app, sem rastreamento.
+## Privacidade do app (Apple) — com login
+- Coleta: **Informações de contato > E-mail**. Finalidade: funcionalidade do app. Vinculado à identidade: sim. Rastreamento: não.
+- Nada mais é coletado: notas, fotos, áudio, transcrição e resumo ficam no aparelho.
 
-## Segurança dos dados (Play) — versão 1.0.0, sem login
-- O app coleta ou compartilha dados do usuário? **Não.** Tudo é processado no aparelho; o que sai é por ação da pessoa.
+## Segurança dos dados (Play) — com login
+- Coleta: **Informações pessoais > Endereço de e-mail**, obrigatório, para gerenciamento da conta. Compartilha: não. Criptografado em trânsito: sim.
+- A pessoa pode apagar a conta: sim, no índice > Minha conta > Apagar o meu login. Página: https://leandropor-glitch.github.io/jarvis-leandro/notes/privacidade.html
 - Permissões sensíveis: microfone (gravar a reunião) e câmera (fotografar documentos).
 - Serviço em primeiro plano, tipo **microfone**: gravação iniciada pelo usuário que continua com a tela bloqueada. A Play pede um vídeo curto mostrando isso.
 
@@ -59,4 +60,4 @@ Tudo "não" ou "nenhum": violência, sexo, drogas, apostas, linguagem imprópria
 - Direitos de conteúdo: não mostra conteúdo de terceiros.
 
 ## Nota para o revisor da Apple
-O app grava áudio somente depois que o usuário toca no microfone. Durante a gravação ficam visíveis o microfone preenchido em cinza, o cronômetro correndo e o botão "stop". O modo de áudio em segundo plano serve para a gravação continuar com a tela bloqueada. Transcrição e resumo rodam no aparelho, sem servidor. Não há login nesta versão. Para testar: Concordo, abrir o caderno; escreva algo; toque no microfone; fale por 20 segundos; toque em stop; abra a nota no índice e toque na anotação.
+O app grava áudio somente depois que o usuário toca no microfone. Durante a gravação ficam visíveis o microfone preenchido em cinza, o cronômetro correndo e o botão "stop". O modo de áudio em segundo plano serve para a gravação continuar com a tela bloqueada. Transcrição e resumo rodam no aparelho, sem servidor. O login pede o e-mail, manda um código de 6 dígitos e cria a senha; a conta de revisão vai no campo próprio. Para testar: entre; Concordo, abrir o caderno; escreva algo; toque no microfone; fale por 20 segundos; toque em stop; abra a nota no índice e toque na anotação.

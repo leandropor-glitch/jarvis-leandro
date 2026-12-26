@@ -31,7 +31,7 @@ async function novoCodigo(env, email) {
   return ok ? c : null;
 }
 const conta = async (env, id, dura, max) => { const t = Date.now(), f = await um(env, 'INSERT INTO freio (id, n, ate) VALUES (?1, 1, ?2) ON CONFLICT(id) DO UPDATE SET n = CASE WHEN ate < ?3 THEN 1 ELSE n + 1 END, ate = CASE WHEN ate < ?3 THEN ?2 ELSE ate END RETURNING n', id, t + dura, t); return f.n <= max; };
-const FLUXO = ''; // endereço do carteiro.gs publicado
+const FLUXO = 'https://script.google.com/macros/s/AKfycbxdeNFDZKWy_MSddmCucOJcDj1szSXHP7t6RGoOTbR4_HfSZ8ERSICBKjH72fTLU5UX/exec'; // carteiro.gs publicado
 const ORIGENS = ['https://leandropor-glitch.github.io', 'scopo://localhost', 'https://appassets.androidplatform.net'];
 
 export default {
