@@ -40,7 +40,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .titulo,.pag textarea,.momento .mao,.t-titulo{color:var(--caneta)}
 .titulo{position:absolute;left:0;right:0;top:calc(var(--l)*.72);width:100%;height:calc(var(--l)*1.3);font:600 calc(var(--l)*.86)/1.3 Mao}
 .meta{position:absolute;top:calc(var(--l)*2);left:0;right:0;height:var(--l);display:flex;gap:18px;font:400 calc(var(--l)*.44)/calc(var(--l)*1.1) Mao;color:var(--fraco);white-space:pre}
-.meta input{flex:1;min-width:0;height:100%}
+.meta input{flex:1;min-width:0;height:100%;font-size:max(16px,1em)}
 .midia{position:absolute;overflow:hidden;pointer-events:none;text-align:left}
 .teclado .midia{pointer-events:auto}
 .foto img{width:100%;height:100%;object-fit:cover;display:block}
