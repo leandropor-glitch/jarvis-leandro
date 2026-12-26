@@ -17,16 +17,18 @@ export class Gravador {
     catch { this.base = this.ms(); this.ativo = false; this.aoMudar('caiu'); }
   }
   async iniciar(nota) {
-    this.nota = nota; this.base = nota.dur || 0;
+    this.nota = nota; this.base = nota.dur || 0; this.cheio = false;
     await this.microfone(); this.ini = performance.now(); this.ativo = true; this.abrirParte();
     try { this.trava = await navigator.wakeLock?.request('screen'); } catch { }
     this.aoMudar('gravando');
   }
+  // disco cheio: para e avisa, em vez de seguir gravando no vazio
+  semEspaco() { if (!this.ativo || this.cheio) return; this.cheio = true; this.pausar().catch(() => { }); this.aoMudar('cheio'); }
   abrirParte() {
     const seg = { id: crypto.randomUUID(), ini: this.ms(), dur: 0, n: 0, tipo: tipo() }; this.nota.audio.push(seg);
     const mr = new MediaRecorder(this.fluxo, { mimeType: seg.tipo || undefined, audioBitsPerSecond: 48000 });
     seg.tipo = mr.mimeType || seg.tipo; let fila = Promise.resolve();
-    mr.ondataavailable = e => { if (e.data.size) { const k = `${seg.id}:${seg.n++}`; fila = fila.then(() => gravar('arquivos', e.data, k)).then(() => gravar('notas', this.nota)); } if (mr.state !== 'inactive') seg.dur = this.ms() - seg.ini; this.nota.dur = this.ms(); };
+    mr.ondataavailable = e => { if (e.data.size) { const k = `${seg.id}:${seg.n++}`; fila = fila.then(() => gravar('arquivos', e.data, k)).then(() => gravar('notas', this.nota)).catch(() => this.semEspaco()); } if (mr.state !== 'inactive') seg.dur = this.ms() - seg.ini; this.nota.dur = this.ms(); };
     mr.fim = new Promise(ok => mr.onstop = () => fila.then(ok, ok));
     mr.start(3000); this.mr = mr; this.seg = seg;
     this.troca = setTimeout(() => { if (this.ativo) { const v = this.fecharParte(); this.abrirParte(); return v; } }, PARTE);

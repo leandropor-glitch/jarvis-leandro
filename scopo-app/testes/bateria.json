@@ -441,7 +441,7 @@ true,
 "Gravação",
 "hora exata aparece com segundos",
 true,
-"15:54:28"
+"16:14:23"
 ],
 [
 "Gravação",
@@ -506,6 +506,30 @@ true,
 [
 "Gravação",
 "microfone negado mostra aviso claro",
+true,
+""
+],
+[
+"Disco cheio",
+"gravação para e avisa, em vez de gravar no vazio",
+true,
+""
+],
+[
+"Disco cheio",
+"com espaço de novo, retoma de onde parou",
+true,
+"00:06"
+],
+[
+"Disco cheio",
+"encerrar sem espaço avisa e mantém a nota aberta",
+true,
+""
+],
+[
+"Disco cheio",
+"depois de liberar, encerra e guarda",
 true,
 ""
 ],
@@ -633,7 +657,7 @@ true,
 "Carga",
 "200 notas: abre, lista e entra numa nota de 40 páginas",
 true,
-"abrir 0.3s, índice 0.1s, nota 2.3s"
+"abrir 0.4s, índice 0.1s, nota 2.4s"
 ],
 [
 "Sem internet",

@@ -228,7 +228,8 @@ function digitou(i, ta) {
 }
 
 // ---------- gravação ----------
-const grav = new (nativo ? GravadorNativo : Gravador)(est => { if (est === 'caiu') aviso('O sistema tomou o microfone. Toque nele para continuar gravando.'); cabeca(); });
+const CHEIO = 'O aparelho está sem espaço. A gravação parou aqui e o que já foi gravado está guardado. Libere espaço e toque no microfone para continuar.';
+const grav = new (nativo ? GravadorNativo : Gravador)(est => { if (est === 'caiu') aviso('O sistema tomou o microfone. Toque nele para continuar gravando.'); if (est === 'cheio') aviso(CHEIO); cabeca(); });
 function cabeca() {
   const g = grav.ativo, tem = nota.estado === 'aberta' && nota.audio.length > 0; document.body.classList.toggle('gravando', g); bMic.setAttribute('aria-label', g ? 'Gravando. Toque para parar de gravar' : 'Gravar'); bMic.setAttribute('aria-pressed', String(g));
   elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; relogio();
@@ -238,12 +239,12 @@ setInterval(relogio, 250);
 let ocupado = false;
 async function alternarMic() {
   if (ocupado) return; ocupado = true; tatil();
-  try { if (grav.ativo) await grav.pausar(); else { if (!nativo && !window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); } } catch { aviso('O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
+  try { if (grav.ativo) await grav.pausar(); else { if (!nativo && !window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); } } catch (e) { aviso(e?.name === 'QuotaExceededError' ? CHEIO : 'O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
 }
 async function encerrar() {
   if (ocupado) return; ocupado = true; tatil(18); fecharPalavra(); const n = nota;
   const f = h('div', { class: 'fim', role: 'status', 'aria-label': 'Reunião guardada', html: '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46"/><path d="M40 61.5l14 14.5 27-31"/></svg>' }); document.body.append(f);
-  try { await grav.pausar(); for (const x of n.extras || []) somarAudio(n, x); n.extras = []; n.estado = 'fila'; await salvar(n, true); } finally { ocupado = false; }
+  try { await grav.pausar(); for (const x of n.extras || []) somarAudio(n, x); n.extras = []; n.estado = 'fila'; await salvar(n, true); } catch { n.estado = 'aberta'; f.remove(); aviso(CHEIO); cabeca(); return; } finally { ocupado = false; }
   processar(n); setTimeout(() => { tatil(18); }, 900); setTimeout(() => { abrir(nova()); abrirGaveta(true); f.classList.add('sai'); setTimeout(() => f.remove(), 300); }, 1750);
 }
 
