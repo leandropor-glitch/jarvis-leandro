@@ -370,6 +370,26 @@ function fundo(n, r) {
     cola, h('button', { onclick: async () => { let j; try { j = ex.lerResposta(cola.value); } catch { return aviso('Não achei o bloco de resposta. Copie a resposta inteira da IA e cole de novo.'); } n.fundo = j; if (j.resumo) n.resumo = j.resumo; n.validada = false; n.obs = false; for (const p of j.participantes) if (p.padroes.length) { const a = await ler('pessoas', p.nome); await gravar('pessoas', { nome: p.nome, padroes: [...new Set([...p.padroes, ...(a?.padroes || [])])].slice(0, 12), em: Date.now() }); } await salvar(n, true); aba = 'resumo'; pintarAbas(); await pintarLeitura(); tela.scrollTop = 0; aviso('Leitura aprofundada. Confira e valide o resumo.'); } }, 'Ler a resposta'));
 }
 
+// ---------- login ----------
+// Só confirma o e-mail. Notas, fotos e áudio nunca passam por aqui. Depois de entrar, não desloga mais.
+const LOGIN = document.querySelector('meta[name=scopo-login]')?.content || '';
+const entrou = () => !LOGIN || !!localStorage.getItem('scopo.conta');
+const FALHA = { errado: 'Código ou senha não conferem.', vencido: 'O código venceu. Peça outro.', espere: 'Muitas tentativas. Espere 15 minutos.', 'espere um pouco': 'Espere um minuto para pedir outro código.', 'o e-mail não saiu': 'O e-mail não saiu. Confira o endereço e tente de novo.', 'e-mail inválido': 'Confira o e-mail digitado.', 'muitas tentativas': 'Muitas tentativas. Espere uma hora.' };
+async function pedirLogin(rota, d) { let r; try { r = await fetch(LOGIN + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }); } catch { throw new Error('Sem internet. O login precisa dela só desta vez.'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(FALHA[j.erro] || 'Não deu certo. Tente de novo.'); }
+function login() {
+  return new Promise(ok => {
+    let modo = 'novo', email = ''; const cx = h('div'), d = h('div', { class: 'consente login', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Entrar no Scopo' }, cx), erro = h('p', { class: 'erro', role: 'alert' });
+    const campo = (a, t) => h('label', {}, t, h('input', { required: true, ...a }));
+    const feito = () => { localStorage.setItem('scopo.conta', email); d.remove(); ok(); };
+    const form = (tit, campos, botao, envia, ...pe) => { erro.textContent = ''; const b = h('button', { class: 'cheio', type: 'submit' }, botao); cx.replaceChildren(h('h1', {}, tit), h('form', { onsubmit: async e => { e.preventDefault(); b.disabled = true; erro.textContent = ''; try { await envia(Object.fromEntries(new FormData(e.target))); } catch (x) { erro.textContent = x.message; } b.disabled = false; } }, campos, erro, b), ...pe); cx.querySelector('input')?.focus(); };
+    const link = (t, f) => h('button', { class: 'link', onclick: f }, t);
+    const inicio = () => form(modo === 'novo' ? 'Crie o seu acesso' : 'Nova senha', [campo({ name: 'email', type: 'email', autocomplete: 'email', value: email, inputmode: 'email', autocapitalize: 'off' }, 'E-mail')], 'Enviar o código', async v => { email = v.email.trim(); await pedirLogin('/codigo', { email }); codigo(); }, link('Já tenho senha', entrar));
+    const codigo = () => form('Confirme o e-mail', [h('p', {}, `Mandamos 6 dígitos para ${email}.`), campo({ name: 'codigo', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, class: 'seis' }, 'Código'), campo({ name: 'senha', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Crie uma senha, com 8 caracteres ou mais')], 'Confirmar', async v => { await pedirLogin('/confirmar', { email, codigo: v.codigo, senha: v.senha }); feito(); }, link('Trocar o e-mail ou pedir outro código', inicio));
+    const entrar = () => form('Entrar', [campo({ name: 'email', type: 'email', autocomplete: 'username', value: email, autocapitalize: 'off' }, 'E-mail'), campo({ name: 'senha', type: 'password', autocomplete: 'current-password' }, 'Senha')], 'Entrar', async v => { email = v.email.trim(); await pedirLogin('/entrar', { email, senha: v.senha }); feito(); }, link('Esqueci a senha', () => { modo = 'senha'; inicio(); }), link('Criar acesso', () => { modo = 'novo'; inicio(); }));
+    document.body.append(d); inicio();
+  });
+}
+
 // ---------- começo ----------
 function consentimento() {
   const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'c-t' }, h('div', {}, h('h1', { id: 'c-t' }, 'Antes da primeira página'),
@@ -386,5 +406,6 @@ addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive
 if (!nativo && 'serviceWorker' in navigator) { try { await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)); if (!crossOriginIsolated && !sessionStorage.getItem('codice.r')) { sessionStorage.setItem('codice.r', '1'); await Promise.race([navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller || new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok))), new Promise(ok => setTimeout(ok, 5000))]); location.reload(); await new Promise(() => { }); } } catch { } }
 cal.preparar(await (await fetch(new URL('./glifos.json', import.meta.url))).json());
 for (const n of await todos('notas')) notas.set(n.id, n);
+if (!entrou()) await login();
 gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length).sort((a, b) => b.criada - a.criada)[0] || nova());
 if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila').forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); }

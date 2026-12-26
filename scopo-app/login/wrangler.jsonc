@@ -1,0 +1,10 @@
+{
+  "name": "scopo-login",
+  "main": "login.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "scopo.uservinci.com", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "CONTA", "class_name": "Conta" }, { "name": "FREIO", "class_name": "Freio" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Conta", "Freio"] }],
+  "send_email": [{ "name": "CORREIO", "allowed_sender_addresses": ["scopo@uservinci.com"] }],
+  "observability": { "enabled": false }
+}
