@@ -93,5 +93,12 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         if e == "scopo" || e == "blob" || e == "about" { return h(.allow) }
         h(.cancel); if ["https", "obsidian", "mailto"].contains(e) { UIApplication.shared.open(u) }
     }
+    #if DEBUG
+    // só na versão de teste: roda um roteiro e escreve o resultado no registro
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        guard let js = ProcessInfo.processInfo.environment["SCOPO_TESTE"] else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { w.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { r in print("TESTE", r); fflush(stdout) } }
+    }
+    #endif
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { grav.parar(); w.reload() }
 }
