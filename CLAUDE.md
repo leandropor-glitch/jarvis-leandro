@@ -26,6 +26,10 @@ Leia `TUDO-QUE-ME-IRRITA-NO-CLAUDE.md` antes de responder. Resumo: trabalho ao v
 - O ChatGPT do Mac tem a senha do Google do Leandro salva e a digita. Quando o Claude precisar entrar no Google (Play Store, Play Console, Agenda, Chrome), no n8n, no LiveAvatar ou em qualquer site com login Google, pede ao ChatGPT que preencha a caixa de senha, que já vem marcada. Não pedir a senha ao Leandro.
 - A senha nunca aparece na conversa nem em arquivo deste repositório: só o ChatGPT digita.
 
+## Casa 4D (ordem VINCI-CASA4D-2212, 26/12/2026)
+- O padrão do bot 4D e da planta interativa está em `CASA-4D.md`. Ler antes de mexer na Casa 4D, na voz dela ou nas cenas da planta.
+- Resumo: toda área tocável nas duas vistas abre o mesmo painel; um resolvedor só para texto e voz; sucesso só com leitura de retorno; simulação sempre identificada; nenhum aparelho inventado; cada casa com a própria planta.
+
 ## Outras regras
 - Segurança (câmeras, fechaduras, maçanetas, alarmes): só com API oficial do fabricante. Biblioteca não oficial nunca, porque está em jogo o nome, a marca e a reputação do Leandro.
 - Alerta de bebê ou de câmera: alarme alto e imagem da câmera na hora, sem conversa com o Félix.
