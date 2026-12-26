@@ -22,7 +22,7 @@ const TIPOS = {
 const PERFIL = {
   objetividade: { r: /\b(?:direto|objetivo|r[áa]pido|resumindo|na pr[áa]tica|prazo|quanto custa|quando|resultado|fechado|resolve[r]?)\b/giu, t: 'Vai direto ao ponto e cobra prazo, preço ou resultado' },
   detalhe: { r: /\b(?:detalhe\p{L}*|exatamente|medida\p{L}*|espec[íi]fic\p{L}*|planta|t[ée]cnic\p{L}*|norma|certeza|conferir|documento\p{L}*)\b/giu, t: 'Dá peso a detalhe técnico, medida e documentação' },
-  relacao: { r: /\b(?:confian[çc]a|confio|parceria|parceiro|obrigad[oa]|adorei|gostei|fam[íi]lia|juntos|prazer|amigo|indica[çc]\p{L}*)\b/giu, t: 'Constrói a conversa pela relação e pela confiança' },
+  relacao: { r: /\b(?:confian[çc]a|confio|parceria|parceiro|adorei|gostei|fam[íi]lia|juntos|prazer|amigo|indica[çc]\p{L}*)\b/giu, t: 'Constrói a conversa pela relação e pela confiança' },
   cautela: { r: /\b(?:acho|talvez|depende|preocup\p{L}*|medo|risco|receio|n[ãa]o sei|cuidado|problema|garantia|ser[áa] que|pensar)\b/giu, t: 'Mostra cautela: levanta risco, dúvida ou pede garantia antes de avançar' },
   inovacao: { r: /\b(?:moderno|tecnologia|novo|nova|diferente|intelig\p{L}*|ideia|imagin\p{L}*|design|est[ée]tica|bonit[oa])\b/giu, t: 'Se anima com ideia nova, tecnologia e estética' },
   comando: { r: /\b(?:quero|tem que|decido|decidi|exijo|preciso que|fa[çc]a|mande|n[ãa]o aceito|do meu jeito|quem decide)\b/giu, t: 'Conduz: diz o que quer e espera execução' },
