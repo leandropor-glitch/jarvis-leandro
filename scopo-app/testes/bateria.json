@@ -1,0 +1,668 @@
+[
+[
+"Abertura",
+"aviso de microfone, câmera e privacidade aparece",
+true,
+""
+],
+[
+"Abertura",
+"dica 1 cabe na tela sem cortar",
+true,
+"Toque e comece a reunião"
+],
+[
+"Abertura",
+"dica 2 cabe na tela sem cortar",
+true,
+"Escreva à vontade"
+],
+[
+"Abertura",
+"dica 3 cabe na tela sem cortar",
+true,
+"Vire a página"
+],
+[
+"Abertura",
+"dica 4 cabe na tela sem cortar",
+true,
+"Acabou? Toque em stop"
+],
+[
+"Abertura",
+"dica 5 cabe na tela sem cortar",
+true,
+"Tudo fica guardado aqui"
+],
+[
+"Abertura",
+"dica 6 cabe na tela sem cortar",
+true,
+"Não lembra por que anotou?"
+],
+[
+"Abertura",
+"seis dicas diferentes e fecham no caderno",
+true,
+""
+],
+[
+"Abertura",
+"não repete dica nem aviso ao reabrir",
+true,
+""
+],
+[
+"Abertura",
+"\"Ver as dicas\" reabre",
+true,
+""
+],
+[
+"Abertura",
+"fecha com Esc",
+true,
+""
+],
+[
+"Regras",
+"sem zoom na pinça",
+true,
+"1"
+],
+[
+"Regras",
+"campos com letra de 16 px ou mais (iPhone não amplia ao tocar)",
+true,
+"titulo27.1514 16 17.68 17.68 17.68 17.68 16"
+],
+[
+"Escrita",
+"rabisco salvo sozinho, sem botão",
+true,
+"[29]"
+],
+[
+"Escrita",
+"nota aparece no índice depois de fechar e abrir",
+true,
+""
+],
+[
+"Escrita",
+"título escrito à mão vira o nome no índice",
+true,
+""
+],
+[
+"Escrita",
+"rabisco volta igual",
+true,
+""
+],
+[
+"Escrita",
+"chave muda para teclado e digita",
+true,
+""
+],
+[
+"Escrita",
+"chave de linhas e quadriculado",
+true,
+""
+],
+[
+"Escrita",
+"volta para linhas",
+true,
+""
+],
+[
+"Escrita",
+"claro e escuro troca e fica guardado",
+true,
+""
+],
+[
+"Escrita",
+"caneta azul no claro",
+true,
+"#1f3f9f"
+],
+[
+"Folha",
+"iPhone em pé: uma folha por tela",
+true,
+""
+],
+[
+"Folha",
+"iPhone em pé: seta longe da borda (30 px ou mais)",
+true,
+"84 px do lado, 88 px de baixo"
+],
+[
+"Folha",
+"iPhone em pé: toque vira e volta",
+true,
+"(2, 1)"
+],
+[
+"Folha",
+"iPhone em pé: arrasto vira e volta",
+true,
+"(2, 1)"
+],
+[
+"Folha",
+"iPhone em pé: gesto tomado pelo sistema não vira",
+true,
+""
+],
+[
+"Folha",
+"iPhone em pé: as quatro bordas não viram",
+true,
+""
+],
+[
+"Folha",
+"iPhone em pé: nada passa da largura da tela",
+true,
+""
+],
+[
+"Folha",
+"iPhone em pé: botões de baixo inteiros na tela",
+true,
+""
+],
+[
+"Folha",
+"iPhone pequeno: uma folha por tela",
+true,
+""
+],
+[
+"Folha",
+"iPhone pequeno: seta longe da borda (30 px ou mais)",
+true,
+"84 px do lado, 88 px de baixo"
+],
+[
+"Folha",
+"iPhone pequeno: toque vira e volta",
+true,
+"(2, 1)"
+],
+[
+"Folha",
+"iPhone pequeno: arrasto vira e volta",
+true,
+"(2, 1)"
+],
+[
+"Folha",
+"iPhone pequeno: gesto tomado pelo sistema não vira",
+true,
+""
+],
+[
+"Folha",
+"iPhone pequeno: as quatro bordas não viram",
+true,
+""
+],
+[
+"Folha",
+"iPhone pequeno: nada passa da largura da tela",
+true,
+""
+],
+[
+"Folha",
+"iPhone pequeno: botões de baixo inteiros na tela",
+true,
+""
+],
+[
+"Folha",
+"iPhone deitado: duas páginas",
+true,
+""
+],
+[
+"Folha",
+"iPhone deitado: seta longe da borda (30 px ou mais)",
+true,
+"126 px do lado, 54 px de baixo"
+],
+[
+"Folha",
+"iPhone deitado: toque vira e volta",
+true,
+"(3, 1)"
+],
+[
+"Folha",
+"iPhone deitado: arrasto vira e volta",
+true,
+"(3, 1)"
+],
+[
+"Folha",
+"iPhone deitado: gesto tomado pelo sistema não vira",
+true,
+""
+],
+[
+"Folha",
+"iPhone deitado: as quatro bordas não viram",
+true,
+""
+],
+[
+"Folha",
+"iPhone deitado: nada passa da largura da tela",
+true,
+""
+],
+[
+"Folha",
+"iPhone deitado: botões de baixo inteiros na tela",
+true,
+""
+],
+[
+"Folha",
+"Duo aberto: duas páginas",
+true,
+""
+],
+[
+"Folha",
+"Duo aberto: seta longe da borda (30 px ou mais)",
+true,
+"103 px do lado, 90 px de baixo"
+],
+[
+"Folha",
+"Duo aberto: toque vira e volta",
+true,
+"(3, 1)"
+],
+[
+"Folha",
+"Duo aberto: arrasto vira e volta",
+true,
+"(3, 1)"
+],
+[
+"Folha",
+"Duo aberto: gesto tomado pelo sistema não vira",
+true,
+""
+],
+[
+"Folha",
+"Duo aberto: as quatro bordas não viram",
+true,
+""
+],
+[
+"Folha",
+"Duo aberto: nada passa da largura da tela",
+true,
+""
+],
+[
+"Folha",
+"Duo aberto: botões de baixo inteiros na tela",
+true,
+""
+],
+[
+"Folha",
+"iPad deitado: duas páginas",
+true,
+""
+],
+[
+"Folha",
+"iPad deitado: seta longe da borda (30 px ou mais)",
+true,
+"122 px do lado, 90 px de baixo"
+],
+[
+"Folha",
+"iPad deitado: toque vira e volta",
+true,
+"(3, 1)"
+],
+[
+"Folha",
+"iPad deitado: arrasto vira e volta",
+true,
+"(3, 1)"
+],
+[
+"Folha",
+"iPad deitado: gesto tomado pelo sistema não vira",
+true,
+""
+],
+[
+"Folha",
+"iPad deitado: as quatro bordas não viram",
+true,
+""
+],
+[
+"Folha",
+"iPad deitado: nada passa da largura da tela",
+true,
+""
+],
+[
+"Folha",
+"iPad deitado: botões de baixo inteiros na tela",
+true,
+""
+],
+[
+"Folha",
+"iPad em pé: uma folha por tela",
+true,
+""
+],
+[
+"Folha",
+"iPad em pé: seta longe da borda (30 px ou mais)",
+true,
+"84 px do lado, 88 px de baixo"
+],
+[
+"Folha",
+"iPad em pé: toque vira e volta",
+true,
+"(2, 1)"
+],
+[
+"Folha",
+"iPad em pé: arrasto vira e volta",
+true,
+"(2, 1)"
+],
+[
+"Folha",
+"iPad em pé: gesto tomado pelo sistema não vira",
+true,
+""
+],
+[
+"Folha",
+"iPad em pé: as quatro bordas não viram",
+true,
+""
+],
+[
+"Folha",
+"iPad em pé: nada passa da largura da tela",
+true,
+""
+],
+[
+"Folha",
+"iPad em pé: botões de baixo inteiros na tela",
+true,
+""
+],
+[
+"Folha",
+"girar o aparelho troca caderno por bloco e não perde nada",
+true,
+"14"
+],
+[
+"Gravação",
+"antes de gravar não há stop nem cronômetro",
+true,
+""
+],
+[
+"Gravação",
+"cronômetro liga sozinho e anda",
+true,
+"00:02"
+],
+[
+"Gravação",
+"hora exata aparece com segundos",
+true,
+"15:54:28"
+],
+[
+"Gravação",
+"bola toda cinza, sem o desenho do microfone",
+true,
+""
+],
+[
+"Gravação",
+"stop só com borda, sem vermelho",
+true,
+""
+],
+[
+"Gravação",
+"tocar de novo pausa e o tempo para",
+true,
+""
+],
+[
+"Gravação",
+"retoma de onde parou",
+true,
+""
+],
+[
+"Gravação",
+"câmera abre e o áudio continua",
+true,
+""
+],
+[
+"Gravação",
+"escrever não interrompe a gravação",
+true,
+""
+],
+[
+"Gravação",
+"não deixa abrir outra nota gravando",
+true,
+""
+],
+[
+"Gravação",
+"fechar no meio não perde o áudio: a nota volta com o stop",
+true,
+"00:08"
+],
+[
+"Gravação",
+"encerrar guarda e abre o índice",
+true,
+""
+],
+[
+"Gravação",
+"depois de encerrar abre caderno novo",
+true,
+""
+],
+[
+"Gravação",
+"microfone negado mostra aviso claro",
+true,
+""
+],
+[
+"Resumo",
+"resumo pronto para validar",
+true,
+""
+],
+[
+"Resumo",
+"pergunta qual voz é a minha",
+true,
+""
+],
+[
+"Resumo",
+"nomes tirados da conversa",
+true,
+"Marina,Leandro"
+],
+[
+"Resumo",
+"o que prometi fica no lado certo",
+true,
+"Você ficou de retornar Leandro Eu vou te mandar a proposta até sexta-feira.até sexta-feira00:05 Marina Você consegue me "
+],
+[
+"Resumo",
+"o que prometeram a mim fica no lado certo",
+true,
+""
+],
+[
+"Resumo",
+"agenda com dia e hora",
+true,
+""
+],
+[
+"Relatório",
+"perfil só dos outros, sem quem anota",
+true,
+""
+],
+[
+"Transcrição",
+"falas com nome, minuto e anotação no meio",
+true,
+""
+],
+[
+"Momento",
+"mostra o rabisco e o que era dito",
+true,
+""
+],
+[
+"Momento",
+"botão toca o áudio",
+true,
+""
+],
+[
+"Momento",
+"tocar no rabisco abre o momento",
+true,
+""
+],
+[
+"Obsidian",
+"só oferece depois de validar",
+true,
+""
+],
+[
+"Obsidian",
+"arquivo com ficha, resumo, promessas, perfil, desenho e transcrição",
+true,
+"Obra -img src=x onerror=window.X=1-.md"
+],
+[
+"Sua IA",
+"pedido pronto pede participantes, promessas e perfil",
+true,
+""
+],
+[
+"Sua IA",
+"resposta errada avisa e não estraga a nota",
+true,
+""
+],
+[
+"Sua IA",
+"resposta certa volta para a nota e pede nova validação",
+true,
+""
+],
+[
+"Sua IA",
+"perfil e padrões guardados",
+true,
+""
+],
+[
+"Segurança",
+"código escondido em título ou resposta de IA não roda",
+true,
+""
+],
+[
+"Arquivos",
+"anexar não interrompe o áudio",
+true,
+""
+],
+[
+"Arquivos",
+"clipe abre foto, gravação com duração, arquivo e total",
+true,
+"1 foto | 18 KB | Gravação, 00:03 | 16 KB | 1 arquivo | 240 KB |  | Total da nota | 273 KB"
+],
+[
+"Carga",
+"200 notas: abre, lista e entra numa nota de 40 páginas",
+true,
+"abrir 0.3s, índice 0.1s, nota 2.3s"
+],
+[
+"Sem internet",
+"abre e escreve sem internet",
+true,
+""
+],
+[
+"Acessibilidade",
+"todo botão tem nome para leitor de tela",
+true,
+""
+],
+[
+"Acessibilidade",
+"contraste dos símbolos no escuro (mínimo 3)",
+true,
+"7.5"
+],
+[
+"Acessibilidade",
+"contraste dos símbolos no claro (mínimo 3)",
+true,
+"4"
+],
+[
+"Geral",
+"nenhum erro de programação durante a bateria",
+true,
+""
+]
+]
