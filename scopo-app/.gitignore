@@ -1,0 +1,6 @@
+web/
+build/
+*.xcodeproj/
+.gradle/
+keystore.properties
+local.properties
