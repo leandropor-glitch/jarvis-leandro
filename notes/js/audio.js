@@ -54,5 +54,6 @@ export class Tocador {
     const t = Math.max(0, (ms - s.ini) / 1000); if (this.a.readyState < 1) await new Promise(r => { this.a.onloadedmetadata = r; this.a.onerror = r; });
     this.a.currentTime = t; clearTimeout(this.t); await this.a.play().catch(() => { }); if (ate) this.t = setTimeout(() => this.parar(), (ate - seg) * 1000);
   }
+  pos() { return (this.n.audio[this.i]?.ini || 0) / 1000 + this.a.currentTime; }
   parar() { this.a.pause(); clearTimeout(this.t); this.aoParar?.(); }
 }

@@ -22,6 +22,7 @@ private const val HOST = "appassets.androidplatform.net"
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var grav: MediaRecorder? = null
+    private var escuro: Boolean? = null
     private var pedido: ((Boolean) -> Unit)? = null
     private var escolha: ValueCallback<Array<Uri>>? = null
     private val permitir = registerForActivityResult(RequestMultiplePermissions()) { r -> pedido?.invoke(r.filterKeys { it != POST_NOTIFICATIONS }.values.all { it }); pedido = null }
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(b)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         web = WebView(this); setContentView(web)
-        ViewCompat.setOnApplyWindowInsetsListener(web) { v, i -> val s = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); (v.parent as? android.view.View)?.setBackgroundColor(if (resources.configuration.uiMode and 48 == 32) 0xFF000000.toInt() else 0xFFFBFBF9.toInt()); WindowInsetsCompat.CONSUMED }
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, i -> val s = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); (v.parent as? android.view.View)?.setBackgroundColor(if (escuro ?: (resources.configuration.uiMode and 48 == 32)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()); WindowInsetsCompat.CONSUMED }
         val pacote = WebViewAssetLoader.Builder().addPathHandler("/_gravacao/") { p -> trecho(p.removeSuffix(".m4a")).takeIf { it.exists() }?.let { WebResourceResponse("audio/mp4", null, FileInputStream(it)) } }.addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false; allowFileAccess = false; allowContentAccess = false; setSupportZoom(false); textZoom = 100 }
         web.webViewClient = object : WebViewClient() {
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     when (d.getString("acao")) {
                         "tatil" -> { getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createPredefined(if (d.optBoolean("forte")) VibrationEffect.EFFECT_CLICK else VibrationEffect.EFFECT_TICK)); responder(rid, true, true) }
                         "permitir" -> pedir(listOf(RECORD_AUDIO) + if (Build.VERSION.SDK_INT >= 33 && !tem(RECORD_AUDIO)) listOf(POST_NOTIFICATIONS) else emptyList()) { responder(rid, it, if (it) true else "microfone bloqueado") }
+                        "tema" -> { escuro = d.optBoolean("escuro", true); WindowCompat.getInsetsController(window, web).apply { isAppearanceLightStatusBars = escuro == false; isAppearanceLightNavigationBars = escuro == false }; ViewCompat.requestApplyInsets(web); responder(rid, true, true) }
                         "gravar" -> { gravar(id); responder(rid, true, true) }
                         "parar" -> { parar(); responder(rid, true, true) }
                         "apagar" -> { trecho(id).delete(); responder(rid, true, true) }

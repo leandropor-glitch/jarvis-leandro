@@ -65,6 +65,7 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         let id = d["id"] as? String ?? ""
         switch a {
         case "tatil": ((d["forte"] as? Bool ?? false) ? firme : leve).impactOccurred(); r(true, nil)
+        case "tema": web?.window?.overrideUserInterfaceStyle = (d["escuro"] as? Bool ?? true) ? .dark : .light; r(true, nil)
         case "permitir": AVAudioApplication.requestRecordPermission { ok in DispatchQueue.main.async { r(ok ? true : nil, ok ? nil : "microfone bloqueado") } }
         case "gravar": do { try grav.gravar(id); UIApplication.shared.isIdleTimerDisabled = true; r(true, nil) } catch { r(nil, error.localizedDescription) }
         case "parar": grav.parar(); UIApplication.shared.isIdleTimerDisabled = false; r(true, nil)

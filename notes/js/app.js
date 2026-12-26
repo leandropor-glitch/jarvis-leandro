@@ -5,12 +5,14 @@ import { Gravador, Tocador, blobDe, pcm16k } from './audio.js';
 import { analisar, sugerirNomes } from './analise.js';
 import { fotografar } from './camera.js';
 import * as ex from './exportar.js';
+import { mostrarDicas } from './dicas.js';
 import { nativo, chamar, GravadorNativo, entregar } from './nativo.js';
 
 const L = 34, MARGEM = 14;
 const colE = () => MARGEM; // onde começa a coluna de escrita
-const escuro = matchMedia('(prefers-color-scheme: dark)');
-const corTinta = () => escuro.matches ? '#e9efee' : '#2c2e31';
+const sistema = matchMedia('(prefers-color-scheme: dark)'), raiz = document.documentElement;
+const ehEscuro = () => raiz.dataset.tema === 'escuro';
+const corTinta = () => ehEscuro() ? '#e9efee' : '#1f3f9f'; // no claro, caneta azul
 const h = (t, a = {}, ...f) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k.startsWith('on') ? e[k] = v : k === 'html' ? e.innerHTML = v : v === true ? e.setAttribute(k, '') : v !== false && v != null && e.setAttribute(k, v); e.append(...f.flat().filter(x => x != null && x !== false)); return e; };
 const $ = s => document.querySelector(s);
 const IC = {
@@ -22,6 +24,8 @@ const IC = {
   doc: '<svg viewBox="0 0 24 24"><path d="M6 3.6h8l4 4v12.8H6zM14 3.6v4h4M9 12h6M9 15.4h6"/></svg>',
   linhas: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   quad: '<svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15zM9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15"/></svg>',
+  sol: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2M6.1 6.1l1.4 1.4M16.5 16.5l1.4 1.4M17.9 6.1l-1.4 1.4M7.5 16.5l-1.4 1.4"/></svg>',
+  lua: '<svg viewBox="0 0 24 24"><path d="M19.2 14.3A7.8 7.8 0 0 1 9.7 4.8a7.8 7.8 0 1 0 9.5 9.5z"/></svg>',
   lapis: '<svg viewBox="0 0 24 24"><path d="M4.4 19.6l1-4.4L16.2 4.5l3.3 3.3L8.8 18.6zM14 6.8l3.2 3.2M5.4 15.2l3.4 3.4"/></svg>',
   tecl: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.4" rx="1.6"/><path d="M6 9.8h.1M9 9.8h.1M12 9.8h.1M15 9.8h.1M18 9.8h.1M6 12.4h.1M9 12.4h.1M12 12.4h.1M15 12.4h.1M18 12.4h.1M8 15.2h8"/></svg>',
   cam: '<svg viewBox="0 0 24 24"><path d="M3.4 8.2h4l1.7-2.7h5.8l1.7 2.7h4v10.4H3.4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
@@ -41,21 +45,28 @@ let tSalvar; function salvar(n = nota, ja) { if (!temAlgo(n)) return; notas.set(
 
 // ---------- estrutura ----------
 const mesa = h('main', { id: 'mesa' }), tela = h('section', { id: 'leitura', hidden: true }), abas = h('nav', { class: 'abas', hidden: true });
+const espiral = h('div', { class: 'espiral' }), pilha = h('div', { class: 'pilha' });
 const dica = h('p', { class: 'dica', hidden: true }, 'Toque na anotação para ouvir aquele minuto.');
 const elHora = h('span', { class: 'hora' }), elCrono = h('span', { class: 'crono' });
 const bMic = h('button', { class: 'mic', 'aria-label': 'Gravar', html: IC.mic, onclick: alternarMic }), bStop = h('button', { class: 'stop', 'aria-label': 'Encerrar a reunião', onclick: encerrar }, 'stop');
 const bSw = h('button', { class: 'chave', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Trocar entre lápis e teclado', html: `<b></b><span>${IC.lapis}</span><span>${IC.tecl}</span>`, onclick: () => modo(!lapisOn) });
 const bPapel = h('button', { class: 'chave', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Trocar entre linhas e quadriculado', html: `<b></b><span>${IC.linhas}</span><span>${IC.quad}</span>`, onclick: () => { nota.papel = nota.papel === 'quad' ? 'linhas' : 'quad'; localStorage.setItem('scopo.papel', nota.papel); tatil(8); papel(); salvar(); } });
 const papel = () => { const q = nota.papel === 'quad'; mesa.dataset.papel = q ? 'quad' : 'linhas'; bPapel.setAttribute('aria-checked', String(q)); };
+const bTema = h('button', { onclick: () => { const t = ehEscuro() ? 'claro' : 'escuro'; localStorage.setItem('scopo.tema', t); tatil(8); pintarTema(t); } });
+function pintarTema(t) {
+  const mudou = raiz.dataset.tema !== t; raiz.dataset.tema = t; $('meta[name=theme-color]').content = t === 'escuro' ? '#000000' : '#ffffff';
+  bTema.innerHTML = t === 'escuro' ? IC.sol : IC.lua; bTema.setAttribute('aria-label', t === 'escuro' ? 'Usar tela clara' : 'Usar tela escura'); if (nativo) Promise.resolve(chamar('tema', { escuro: t === 'escuro' })).catch(() => { });
+  if (mudou && nota) { if (aba === 'caderno') els.forEach(P => P?.pint && pintar(P)); else pintarLeitura(); }
+}
 const fArq = h('input', { type: 'file', multiple: true, hidden: true, onchange: e => { anexar([...e.target.files]); e.target.value = ''; } });
-const pe = h('footer', { class: 'pe' }, h('button', { 'aria-label': 'Fotografar documento', html: IC.cam, onclick: abrirCamera }), bSw, bPapel, h('button', { 'aria-label': 'Anexar arquivo', html: IC.clipe, onclick: () => fArq.click() }), fArq);
+const pe = h('footer', { class: 'pe' }, h('button', { 'aria-label': 'Fotografar documento', html: IC.cam, onclick: abrirCamera }), bSw, bPapel, bTema, h('button', { 'aria-label': 'Anexar arquivo', html: IC.clipe, onclick: () => fArq.click() }), fArq);
 const gaveta = h('aside', { class: 'gaveta', 'aria-label': 'Notas' }), veu = h('div', { class: 'veu', onclick: () => abrirGaveta(false) });
-$('#app').append(h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop)), abas, dica, mesa, tela, pe, veu, gaveta);
+$('#app').append(h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop)), abas, dica, espiral, mesa, pilha, tela, pe, veu, gaveta);
 
 // ---------- papel ----------
 function geometria() {
-  const w = mesa.clientWidth, a = mesa.clientHeight; book = w > a && w >= 540;
-  const H = nota.linhas * L; esc = book ? Math.min(w / 2 / nota.W, a / H) : Math.min(w, 900) / nota.W;
+  espiral.hidden = pilha.hidden = false; const w = mesa.clientWidth; book = w > innerHeight - 100 && w >= 540;
+  espiral.hidden = pilha.hidden = book; const a = mesa.clientHeight, H = nota.linhas * L; esc = book ? Math.min((w - 16) / 2 / nota.W, (a - 12) / H) : Math.min(w, 900) / nota.W;
 }
 const obs = new IntersectionObserver(es => es.forEach(e => { const p = e.target._p; if (e.isIntersecting) pintar(p); else if (p) { p.cv.width = 0; p.pint = false; } }), { root: mesa, rootMargin: '60% 0px' });
 function criarPag(i) {
@@ -68,7 +79,7 @@ function criarPag(i) {
     const lo = h('input', { placeholder: 'Local', 'aria-label': 'Local', value: nota.local, oninput: e => { nota.local = e.target.value; salvar(); } });
     el.append(h('div', { class: 'cab' }, t, h('div', { class: 'meta' }, h('span', {}, `${ex.dia(nota.criada)}  ${ex.hora(nota.criada)}`), lo)));
   }
-  const mid = h('div', { class: 'midias' }); el.append(ta, mid, cv); const P = { i, el, cv, ta, mid, pint: false }; el._p = P; midias(P); return P;
+  const mid = h('div', { class: 'midias' }); el.append(ta, mid, cv); if (book) el.append(h('span', { class: 'num' }, i + 1)); const P = { i, el, cv, ta, mid, pint: false }; el._p = P; midias(P); return P;
 }
 const noTitulo = t => t.p[1] < L * 2.15;
 function midias(P) {
@@ -88,30 +99,60 @@ function pintar(P, area) {
 function limites(p) { const b = { x: 1e9, y: 1e9, X: -1e9, Y: -1e9 }; for (let i = 0; i < p.length; i += 3) { b.x = Math.min(b.x, p[i]); b.X = Math.max(b.X, p[i]); b.y = Math.min(b.y, p[i + 1]); b.Y = Math.max(b.Y, p[i + 1]); } return b; }
 const garantir = i => { while (nota.paginas.length <= i) nota.paginas.push(pagina()); };
 function montar() {
-  obs.disconnect(); geometria(); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha';
+  folha?.tirar?.(); folha = null; obs.disconnect(); geometria(); altF = mesa.clientHeight; mesa.classList.remove('curta'); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha';
   if (book) { vista = Math.min(vista, (nota.paginas.length - 1) >> 1); mostrarPar(); }
   else { porFolha = Math.max(1, Math.floor((mesa.clientHeight + 2) / (nota.linhas * L * esc))); garantir(porFolha * 2 - 1); while (nota.paginas.length % porFolha) nota.paginas.push(pagina()); nota.paginas.forEach((_, i) => porNaFolha(i)); }
   papel();
 }
 // em pé, cada tela é uma folha inteira; as páginas trocam na vertical, uma por vez
-let porFolha = 1; const altFolha = () => mesa.clientHeight;
-function porNaFolha(i) { const P = criarPag(i); els[i] = P; let f = mesa.lastElementChild; if (i % porFolha === 0) mesa.append(f = h('section', { class: 'folha-v', style: `height:${altFolha()}px;--l:${L * esc}px;--m:${colE(nota) * esc}px;--e:${esc}` }, h('div', { class: 'papel' }))); f.append(P.el); obs.observe(P.el); }
-function irFolha(n, vel) { const a = altFolha(), de = mesa.scrollTop, ate = Math.max(0, n) * a, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 180 + 160 * Math.min(1, Math.abs(ate - de) / a); cancelAnimationFrame(inercia); if (Math.abs(ate - de) > a * .3) tatil(6); const q = t => { const k = Math.min(1, (t - t0) / dur); mesa.scrollTop = de + (ate - de) * (1 - (1 - k) ** 3); if (k < 1) inercia = requestAnimationFrame(q); }; inercia = requestAnimationFrame(q); }
+let porFolha = 1, altF = 1; const altFolha = () => altF, folhaAtual = () => Math.round(mesa.scrollTop / altF);
+function porNaFolha(i) { const P = criarPag(i); els[i] = P; let f = mesa.lastElementChild; if (i % porFolha === 0) mesa.append(f = h('section', { class: 'folha-v', style: `height:${altFolha()}px;--l:${L * esc}px;--m:${colE(nota) * esc}px;--e:${esc}` }, h('div', { class: 'papel' }), h('span', { class: 'num' }, i / porFolha + 1))); f.append(P.el); obs.observe(P.el); }
+function irFolha(n) { n = Math.max(0, n); const d = n - folhaAtual(); cancelAnimationFrame(inercia); if (Math.abs(d) === 1 && !folha) { pegarFolha(d); if (folha) { soltarFolha(9); return; } } mesa.scrollTop = n * altF; }
 const par = i => { garantir(i); if (!els[i]) els[i] = criarPag(i); if (!els[i].pint) pintar(els[i]); return els[i].el; };
 function mostrarPar() { mesa.replaceChildren(h('div', { class: 'aberto' }, par(vista * 2), par(vista * 2 + 1), h('i', { class: 'lombada' }))); }
 function crescer(i) { if (book || i < nota.paginas.length - porFolha) return; for (let k = 0; k < porFolha; k++) { const n = nota.paginas.length; garantir(n); porNaFolha(n); } }
-// virar a folha acompanhando o dedo
-let folha = null;
-function pegarFolha(d) {
-  if (folha || (d < 0 && !vista)) return; const a = vista * 2, ab = mesa.firstElementChild, w = nota.W * esc;
-  const [frente, verso, baixo] = d > 0 ? [par(a + 1), par(a + 2), par(a + 3)] : [par(a), par(a - 1), par(a - 2)];
-  const f = h('div', { class: 'virando ' + (d > 0 ? 'vai' : 'vem'), style: `width:${w}px` }, h('div', {}, frente), h('div', {}, verso));
-  d > 0 ? ab.append(baixo) : ab.prepend(baixo); ab.append(f); if (d > 0) baixo.style.order = 1; folha = { d, f, w, p: 0 }; girar(0);
+// virar a folha acompanhando o dedo: a borda sobe primeiro e a dobra corre até a lombada (deitado) ou até a espiral (em pé)
+let folha = null; const TIRAS = 12;
+function copiar(el, eixo, de, tam) {
+  const c = el.cloneNode(true), R = el.getBoundingClientRect(), A = el.querySelectorAll('canvas'), B = c.querySelectorAll('canvas'), v = eixo === 'y'; c.style.order = '';
+  A.forEach((a, k) => {
+    const r = a.getBoundingClientRect(), T = v ? r.height : r.width, o = v ? r.top - R.top : r.left - R.left, i = Math.max(0, de - o), f = Math.min(T, de + tam - o), b = B[k]; if (!a.width || f - i < .5) return b.remove();
+    const q = (v ? a.height : a.width) / T, x = Math.floor(i * q), n = Math.ceil(f * q) - x; b.width = v ? a.width : n; b.height = v ? n : a.height; b.getContext('2d').drawImage(a, v ? 0 : -x, v ? -x : 0);
+    b.style.cssText = v ? `inset:auto;left:0;width:100%;top:${x / q}px;height:${n / q}px` : `inset:auto;top:0;height:100%;left:${x / q}px;width:${n / q}px`;
+  });
+  const t = el.querySelectorAll('textarea,input'); c.querySelectorAll('textarea,input').forEach((e, k) => { e.value = t[k].value; e.tabIndex = -1; }); return c;
 }
-function girar(p) { folha.p = Math.max(0, Math.min(1, p)); folha.f.style.transform = `rotateY(${-folha.d * 180 * folha.p}deg)`; folha.f.style.setProperty('--s', Math.sin(folha.p * Math.PI) * .5); }
+function encurvar(frente, verso, eixo, sinal, w, a) {
+  const v = eixo === 'y', S = v ? a : w, s = S / TIRAS, raizF = h('div', { class: 'virando', 'aria-hidden': true }), ts = [];
+  for (let k = 0; k < TIRAS; k++) {
+    const perto = k * s, longe = S - (k + 1) * s, fd = v || sinal > 0 ? perto : longe, vd = sinal > 0 ? longe : perto, g = s + 1, para = v ? ['to bottom', 'to top'] : sinal > 0 ? ['to right', 'to left'] : ['to left', 'to right'];
+    const lado = v ? `left:0;width:${w}px;height:${g}px;top:0;transform-origin:50% 0` : sinal > 0 ? `top:0;height:${a}px;width:${g}px;left:0;transform-origin:0 50%` : `top:0;height:${a}px;width:${g}px;right:0;transform-origin:100% 50%`;
+    const desloca = (d, dir) => v ? `left:0;top:${-d}px;width:${w}px;height:${a}px` : `top:0;width:${w}px;height:${a}px;` + (dir ? `left:${-d}px` : `left:${-d + 1}px`);
+    const t = h('div', { class: 'tira' + (k === TIRAS - 1 ? ' ponta' : ''), style: lado }, h('div', { class: 'face', style: `--para:${para[0]}` }, h('div', { style: desloca(fd, sinal > 0) }, copiar(frente, eixo, fd - 1, g + 2))),
+      h('div', { class: 'face', style: `--para:${para[1]};transform:scale${v ? 'Y' : 'X'}(-1)` }, verso ? h('div', { style: desloca(vd, sinal < 0) }, copiar(verso, eixo, vd - 1, g + 2)) : null));
+    raizF.append(t); ts.push(t);
+  }
+  const C = .6; return { el: raizF, girar(p) { let a0 = 0, z = 0; const onde = k => { const q = Math.max(0, Math.min(1, p * (1 + C) - C * (1 - Math.max(0, Math.min(1, k / (TIRAS - 1)))))); return q * q * (3 - 2 * q); }; ts.forEach((t, k) => { const A = 180 * onde(k), luz = x => Math.sin(onde(x) * Math.PI).toFixed(3); t.style.transform = `translate3d(${v ? 0 : a0 * sinal}px,${v ? a0 : 0}px,${z}px) rotate${v ? 'X' : 'Y'}(${A * (v ? 1 : -sinal)}deg)`; a0 += Math.cos(A * Math.PI / 180) * s; z += Math.sin(A * Math.PI / 180) * s; t.children[0].style.display = A < 90 ? '' : 'none'; t.children[1].style.display = A < 90 ? 'none' : ''; t.style.setProperty('--s0', luz(k - .5)); t.style.setProperty('--s1', luz(k + .5)); }); } };
+}
+function pegarFolha(d) {
+  if (folha) return; if (!book) return pegarBloco(d); if (d < 0 && !vista) return; const a = vista * 2, ab = mesa.firstElementChild, w = nota.W * esc, H = nota.linhas * L * esc;
+  const [frente, verso, baixo] = d > 0 ? [par(a + 1), par(a + 2), par(a + 3)] : [par(a), par(a - 1), par(a - 2)];
+  // o verso precisa estar na tela para ser copiado; entra fora da vista
+  const fora = h('div', { style: 'position:absolute;visibility:hidden;left:0;top:0' }, verso); ab.append(fora); const c = encurvar(frente, verso, 'x', d, w, H); fora.remove();
+  const som = h('i', { class: 'baixo' }); frente.replaceWith(baixo); baixo.append(som); ab.append(c.el);
+  folha = { d, w: w * 1.5, p: 0, girar: p => { c.girar(p); som.style.opacity = .11 * Math.sin(p * Math.PI) * (1 - p * .5); }, tirar: () => { som.remove(); c.el.remove(); }, fim: vai => { if (vai) vista += d; mostrarPar(); } }; girar(0);
+}
+function pegarBloco(d) {
+  const n = folhaAtual(); if (n + d < 0) return; if (n + d >= mesa.children.length) crescer(nota.paginas.length - 1); const sai = mesa.children[d > 0 ? n : n - 1]; if (!sai || !mesa.children[n + d]) return;
+  sai.querySelectorAll('.pag').forEach(e => e._p.pint || pintar(e._p)); const r = mesa.getBoundingClientRect(), c = encurvar(sai, null, 'y', 1, r.width, altF), som = h('i', { class: 'baixo' });
+  const cx = h('div', { class: 'bloco', 'data-papel': mesa.dataset.papel, style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, som, c.el);
+  folha = { d, w: altF * .8, p: 0, girar: p => { const q = d > 0 ? p : 1 - p; c.girar(q); som.style.opacity = .13 * (1 - q) * Math.min(1, q * 6); }, tirar: () => cx.remove(), fim: vai => { mesa.scrollTop = (n + (vai ? d : 0)) * altF; cx.remove(); } }; girar(0);
+  $('#app').append(cx); if (d > 0) mesa.scrollTop = (n + 1) * altF;
+}
+function girar(p) { folha.p = Math.max(0, Math.min(1, p)); folha.girar(folha.p); }
 function soltarFolha(vel = 0) {
-  if (!folha) return; const F = folha, vai = F.p > .4 || vel > .35, de = F.p, ate = vai ? 1 : 0, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 120 + 300 * Math.abs(ate - de);
-  const q = t => { const k = Math.min(1, (t - t0) / dur), s = 1 - (1 - k) ** 3; girar(de + (ate - de) * s); if (k < 1) requestAnimationFrame(q); else { folha = null; els.forEach(P => P && (P.el.style.order = '')); if (vai) { vista += F.d; tatil(6); } mostrarPar(); } }; requestAnimationFrame(q);
+  if (!folha || folha.solta) return; const F = folha; F.solta = true; const vai = F.p > .3 || vel > .35, de = F.p, ate = vai ? 1 : 0, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 160 + 440 * Math.abs(ate - de);
+  const q = t => { if (folha !== F) return; const k = Math.max(0, Math.min(1, (t - t0) / dur)), s = de > .05 ? 1 - (1 - k) ** 2 : k * k * (3 - 2 * k); girar(de + (ate - de) * s); if (k < 1) requestAnimationFrame(q); else { folha = null; if (vai) tatil(6); F.tirar(); F.fim(vai); } }; requestAnimationFrame(q);
 }
 function virar(d) { fecharPalavra(); pegarFolha(d); if (folha) { folha.p = .01; soltarFolha(1); } }
 
@@ -121,7 +162,7 @@ const alvo = e => { const el = document.elementsFromPoint(e.clientX, e.clientY).
 function pressao(e, v) { return e.pointerType === 'pen' && e.pressure ? .15 + e.pressure * .85 : Math.max(.3, .72 - v * .16); }
 mesa.addEventListener('pointerdown', e => {
   if (folha && !pan) return; dedos.set(e.pointerId, e); if (e.pointerType === 'pen') penVista = true;
-  if (!lapisOn) { if (book && e.pointerType === 'touch') pan = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.timeStamp, tecl: true }; return; }
+  if (!lapisOn) { if (!mesa.classList.contains('curta') && e.pointerType === 'touch') pan = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.timeStamp, tecl: true }; return; }
   if (e.button > 0) return; e.preventDefault(); document.activeElement?.blur?.();
   const a = alvo(e), r = mesa.getBoundingClientRect(), dedo = e.pointerType === 'touch';
   const borda = dedo && a && (book ? (a.P.i % 2 ? a.r.right - e.clientX < 26 : e.clientX - a.r.left < Math.max(22, MARGEM * esc * .7)) : e.clientX - r.left < Math.max(22, MARGEM * esc * .8));
@@ -145,8 +186,8 @@ mesa.addEventListener('pointermove', e => {
   if (dedos.has(e.pointerId)) dedos.set(e.pointerId, e);
   if (vivo?.id === e.pointerId) { const c = e.getCoalescedEvents?.(); for (const q of c?.length ? c : [e]) ponto(q); return; }
   if (!pan || !dedos.has(e.pointerId)) return; const m = centro();
-  if (book) { const dx = m.x - pan.x; if (!folha && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(m.y - pan.y)) { fecharPalavra(); pegarFolha(dx < 0 ? 1 : -1); } if (folha) girar(-folha.d * dx / (folha.w * 1.5)); pan.vx = Math.abs(dx) / Math.max(1, e.timeStamp - pan.t); }
-  else { const y = pan.sy + pan.y - m.y; const dt = e.timeStamp - (pan.tm || pan.t); if (dt > 5) { pan.v = Math.max(-3, Math.min(3, (y - (pan.ys ?? pan.sy)) / dt)); pan.tm = e.timeStamp; pan.ys = y; } mesa.scrollTop = y; }
+  if (book) { const dx = m.x - pan.x; if (!folha && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(m.y - pan.y)) { fecharPalavra(); pegarFolha(dx < 0 ? 1 : -1); } if (folha) girar(-folha.d * dx / folha.w); pan.vx = Math.abs(dx) / Math.max(1, e.timeStamp - pan.t); }
+  else { const dy = m.y - pan.y; if (!folha && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(m.x - pan.x)) { fecharPalavra(); pegarFolha(dy < 0 ? 1 : -1); } if (folha) girar(-folha.d * dy / folha.w); pan.vx = -(folha?.d || 1) * dy / Math.max(1, e.timeStamp - pan.t); }
 });
 let inercia = 0;
 const soltou = e => {
@@ -158,13 +199,13 @@ const soltou = e => {
     const b = limites(t.p); if (!palavra) palavra = { P: V.P, t: [], b }; else palavra.b = { x: Math.min(palavra.b.x, b.x), y: Math.min(palavra.b.y, b.y), X: Math.max(palavra.b.X, b.X), Y: Math.max(palavra.b.Y, b.Y) }; palavra.t.push(t);
     clearTimeout(tPal); tPal = setTimeout(fecharPalavra, 900); crescer(V.P.i); salvar(); return;
   }
-  if (pan && !dedos.size) { const q = pan; pan = null; if (folha) return soltarFolha(q.vx || 0); if (!book && !q.tecl) { const al = altFolha(), n0 = Math.round(q.sy / al), d = mesa.scrollTop - q.sy; irFolha(n0 + (Math.abs(d) > al * .14 || (Math.abs(q.v) > .35 && Math.abs(d) > 12) ? Math.sign(d) : 0)); } }
+  if (pan && !dedos.size) { const q = pan; pan = null; if (folha) return soltarFolha(q.vx || 0); }
 };
 mesa.addEventListener('pointerup', soltou); mesa.addEventListener('pointercancel', e => { if (vivo?.id === e.pointerId) { vivo = null; redesenharVivo(); } soltou(e); });
 mesa.addEventListener('scroll', () => { const u = els[els.length - 1]; if (!book && u && mesa.scrollTop + mesa.clientHeight * 1.6 > mesa.scrollHeight) crescer(nota.paginas.length - 1);   if (!lapisOn && !book && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { clearTimeout(tParou); tParou = setTimeout(() => { if (!pan && !dedos.size) irFolha(Math.round(mesa.scrollTop / altFolha())); }, 140); }
 }, { passive: true }); let tParou;
 addEventListener('keydown', e => { if (book && aba === 'caderno' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { if (e.key === 'ArrowRight') virar(1); if (e.key === 'ArrowLeft') virar(-1); } });
-let tRoda = 0; mesa.addEventListener('wheel', e => { if (!book) { e.preventDefault(); if (e.timeStamp - tRoda > 420 && Math.abs(e.deltaY) > 8) { tRoda = e.timeStamp; irFolha(Math.round(mesa.scrollTop / altFolha()) + Math.sign(e.deltaY)); } return; } if (book && !folha && Math.abs(e.deltaX) > 24) virar(e.deltaX > 0 ? 1 : -1); }, { passive: false });
+let tRoda = 0; mesa.addEventListener('wheel', e => { if (!book) { e.preventDefault(); if (e.timeStamp - tRoda > 420 && Math.abs(e.deltaY) > 8) { tRoda = e.timeStamp; if (!folha) irFolha(folhaAtual() + Math.sign(e.deltaY)); } return; } if (book && !folha && Math.abs(e.deltaX) > 24) virar(e.deltaX > 0 ? 1 : -1); }, { passive: false });
 function fecharPalavra() {
   clearTimeout(tPal); const w = palavra; palavra = null; if (!w) return; const r = cal.corrigir(w.t.map(t => t.p), L); if (!r) return;
   w.t.forEach((t, i) => { t.p = r.tracos[i]; t.b = null; }); const n = w.t.map(t => limites(t.p)), a = { x: Math.min(w.b.x, ...n.map(b => b.x)) - 4, y: Math.min(w.b.y, ...n.map(b => b.y)) - 4, X: Math.max(w.b.X, ...n.map(b => b.X)) + 4, Y: Math.max(w.b.Y, ...n.map(b => b.Y)) + 4 };
@@ -285,13 +326,13 @@ function listar() {
   const ns = [...notas.values()].filter(temAlgo).sort((a, b) => b.criada - a.criada);
   gaveta.replaceChildren(h('div', { class: 'g-topo' }, h('button', { class: 'indice', 'aria-label': 'Fechar o índice de notas', html: IC.lista, onclick: () => abrirGaveta(false) }), h('strong', {}, 'Scopo'), h('button', { class: 'nova', onclick: async () => { if (grav.ativo) return aviso('Encerre a gravação antes de abrir outra nota.'); abrir(nova()); abrirGaveta(false); } }, 'Nova nota')),
     h('div', { class: 'g-lista' }, ns.length ? ns.map(n => { const s = situacao(n); const cx = h('div', { class: 'arqs', hidden: !abertos.has(n.id) }); if (abertos.has(n.id)) desdobrar(n, cx); return h('div', { class: 'item' + (n.id === nota.id ? ' aqui' : '') }, h('button', { class: 'nome', onclick: () => { if (grav.ativo && n.id !== nota.id) return aviso('Encerre a gravação antes de abrir outra nota.'); if (n.estado === 'erro' && !anda[n.id]) { n.estado = 'fila'; processar(n); } abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); abrirGaveta(false); } }, miniTitulo(n) || h('b', {}, ex.nomeDa(n)), h('small', {}, [`${ex.dia(n.criada)} ${ex.hora(n.criada)}`, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', ')), s ? h('small', { class: 'sit' }, s) : null), temArquivos(n) ? h('button', { class: 'clipe', 'aria-label': 'Ver os arquivos da nota', 'aria-expanded': String(abertos.has(n.id)), html: IC.clipe, onclick: e => { const on = !abertos.has(n.id); abertos[on ? 'add' : 'delete'](n.id); cx.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) desdobrar(n, cx); } }) : null, cx); }) : h('p', {}, 'Suas reuniões aparecem aqui quando você encerrar a primeira.')),
-    h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }))); progressoTexto();
+    h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }), h('button', { onclick: () => { abrirGaveta(false); if (grav.ativo) return aviso('Encerre a gravação para ver as dicas.'); if (nota.estado !== 'aberta') abrir(nova()); dicas(); } }, 'Ver as dicas'))); progressoTexto();
 }
 function progressoTexto() { const b = $('.baixa'); if (b) b.textContent = baixou ? 'IA do aparelho pronta. Funciona sem internet.' : baixa ? `Baixando a IA do aparelho, ${Math.round(baixa * 100)}%` : 'A IA do aparelho ainda não foi baixada (cerca de 90 MB).'; }
 function abrir(n, ab = 'caderno') { fecharPalavra(); tocador?.parar(); if (nota?.id !== n.id) { vista = 0; tocador = null; } nota = n; aba = n.estado === 'aberta' ? 'caderno' : ab; els = []; pintarAbas(); if (aba === 'caderno') { montar(); mesa.scrollTop = 0; } else pintarLeitura(); cabeca(); }
 const ABAS = { caderno: 'Caderno', resumo: 'Resumo', transcricao: 'Transcrição', relatorio: 'Relatório' };
 function pintarAbas() {
-  const tem = nota.estado !== 'aberta'; abas.hidden = !tem; document.body.classList.toggle('com-abas', tem); const cad = aba === 'caderno'; mesa.hidden = !cad; pe.hidden = !cad; tela.hidden = cad; dica.hidden = !(cad && nota.estado === 'pronta' && anotacoes(nota).length);
+  const tem = nota.estado !== 'aberta'; abas.hidden = !tem; document.body.classList.toggle('com-abas', tem); const cad = aba === 'caderno'; mesa.hidden = !cad; pe.hidden = !cad; if (!cad) espiral.hidden = pilha.hidden = true; tela.hidden = cad; dica.hidden = !(cad && nota.estado === 'pronta' && anotacoes(nota).length);
   if (tem) abas.replaceChildren(...Object.entries(ABAS).map(([k, t]) => h('button', { 'aria-current': k === aba ? 'page' : false, onclick: () => { aba = k; pintarAbas(); if (k === 'caderno') montar(); else { pintarLeitura(); tela.scrollTop = 0; } } }, t)));
 }
 
@@ -307,12 +348,17 @@ function anotacaoEm(i, x, y) {
 function abrirMomento(a) {
   document.querySelector('.momento')?.remove(); const n = nota, t = a.rt / 1000, de = Math.max(0, t - ANTES), ate = Math.min(n.dur / 1000, t + DEPOIS), fs = n.falas.filter(f => f.e > de && f.s < ate);
   const hora = fs.filter(f => f.s <= t + 1).pop(), temas = analisar({ falas: fs, vozes: n.vozes }).temas.slice(0, 4), nm = f => n.vozes[f.v]?.nome || f.v; tatil(8); tocador ||= new Tocador(n);
-  const fechar = () => { tocador?.parar(); veuM.remove(); }, b = h('button', { class: 'cheio', onclick: () => { if (b.dataset.on) return tocador.parar(); b.dataset.on = 1; b.textContent = 'Parar'; tocador.aoParar = () => { delete b.dataset.on; b.textContent = rot; }; tocador.tocar(de, ate); } }), rot = t > ANTES ? 'Ouvir desde 1 minuto antes' : 'Ouvir desde o começo'; b.textContent = rot;
+  let anda; const fechar = () => { clearInterval(anda); if (tocador) tocador.aoParar = null; tocador?.parar(); veuM.remove(); };
+  const fio = h('input', { type: 'range', min: de, max: ate, step: .1, value: de, 'aria-label': 'Linha do tempo da anotação', oninput: () => { ligado = null; ir(+fio.value); } }), pc = s => (s - de) / Math.max(1, ate - de) * 100; let ligado = null;
+  const marca = () => { bs.forEach(b => b.classList.toggle('tocando', b === ligado)); const p = +fio.value; veuM.querySelectorAll('.fala-lista .fala').forEach((e, i) => e.classList.toggle('agora', !tocador.a.paused ? p >= fs[i].s && p < fs[i].e : fs[i] === hora)); };
+  const ir = s => { tocador.aoParar = () => { clearInterval(anda); ligado = null; marca(); }; clearInterval(anda); tocador.tocar(s, ate).then(() => { clearInterval(anda); anda = setInterval(() => { fio.value = tocador.pos(); marca(); }, 200); marca(); }); };
+  const bs = (t < 3 ? [] : t <= 30 ? [[t, 'Ouvir desde o começo']] : [[30, '30 segundos antes'], [Math.min(60, t), t >= 60 ? '1 minuto antes' : 'Desde o começo']]).map(([q, tx]) => { const b = h('button', { onclick: () => { if (ligado === b) return tocador.parar(); if (!tocador.a.paused) tocador.parar(); ligado = b; fio.value = Math.max(0, t - q); ir(Math.max(0, t - q)); } }, tx); return b; });
+  if (!bs.length) bs.push(h('button', { onclick: () => { if (ligado) return tocador.parar(); ligado = bs[0]; ir(0); } }, 'Ouvir'));
   const veuM = h('div', { class: 'momento', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'O momento da anotação', onclick: e => { if (e.target === veuM) fechar(); } }, h('div', {},
     h('header', {}, h('strong', {}, `Você anotou aos ${ex.tempo(t)}`), h('button', { onclick: fechar }, 'Fechar')), a.texto ? h('p', { class: 'mao' }, a.texto) : a.midia ? h('p', {}, a.midia.nome) : recorte(a.tracos),
-    hora ? h('p', { class: 'contexto' }, t - hora.e > 4 ? `Pouco antes, ${nm(hora)} disse: ` : `Nessa hora, ${nm(hora)} dizia: `, h('q', {}, hora.texto)) : h('p', { class: 'nada' }, 'Ninguém falou no minuto anterior.'), temas.length ? h('p', { class: 'nada' }, 'Assunto: ' + temas.join(', ')) : null, b,
-    h('div', { class: 'fala-lista' }, fs.map(f => h('div', { class: 'fala' + (f === hora ? ' agora' : '') }, h('button', { class: 'ouvir', onclick: () => tocador.tocar(f.s, ate) }, ex.tempo(f.s)), h('div', {}, h('b', {}, nm(f)), h('p', {}, f.texto)))))));
-  document.body.append(veuM); b.focus();
+    hora ? h('p', { class: 'contexto' }, t - hora.e > 4 ? `Pouco antes, ${nm(hora)} disse: ` : `Nessa hora, ${nm(hora)} dizia: `, h('q', {}, hora.texto)) : h('p', { class: 'nada' }, 'Ninguém falou no minuto anterior.'), temas.length ? h('p', { class: 'nada' }, 'Assunto: ' + temas.join(', ')) : null, h('div', { class: 'volta' }, bs), h('div', { class: 'fio' }, fio, h('i', { style: `left:${pc(t)}%` }), h('small', {}, t > de + 8 ? ex.tempo(de) : ''), h('small', { class: 'aqui', style: `left:${Math.max(12, Math.min(88, pc(t)))}%` }, 'você anotou')),
+    h('div', { class: 'fala-lista' }, fs.map(f => h('div', { class: 'fala' + (f === hora ? ' agora' : '') }, h('button', { class: 'ouvir', onclick: () => { ligado = null; ir(f.s); } }, ex.tempo(f.s)), h('div', {}, h('b', {}, nm(f)), h('p', {}, f.texto)))))));
+  document.body.append(veuM); bs[0].focus();
 }
 
 // ---------- leitura da reunião ----------
@@ -375,38 +421,44 @@ function fundo(n, r) {
 const LOGIN = document.querySelector('meta[name=scopo-login]')?.content || '';
 const entrou = () => !LOGIN || !!localStorage.getItem('scopo.conta');
 const CAIXA = 'scopo@uservinci.com';
-const FALHA = { codigo: 'O código não confere. Digite os 6 dígitos do último e-mail.', vencido: 'Esse código venceu ou já foi usado. Mande outro e-mail para receber um novo.', senha: 'E-mail ou senha não conferem.', espere: 'Muitas tentativas. Espere uma hora.', email: 'Confira o e-mail digitado.' };
+const FALHA = { codigo: 'O código não confere. Digite os 6 dígitos do último e-mail.', vencido: 'Esse código venceu ou já foi usado. Mande outro e-mail para receber um novo.', senha: 'E-mail ou senha não conferem.', espere: 'Muitas tentativas. Espere uma hora.', email: 'Confira o e-mail digitado.', calma: 'Acabei de mandar um código. Confira o seu e-mail ou espere alguns segundos.' };
 // a senha é embaralhada aqui, no aparelho; o servidor nunca a recebe
 async function embaralhar(email, senha) { const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(senha), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode('scopo|' + email.trim().toLowerCase()), iterations: 600000 }, k, 256))].map(x => x.toString(16).padStart(2, '0')).join(''); }
-async function pedirLogin(rota, { email, senha, codigo }) { let r; const chave = await embaralhar(email, senha); try { r = await fetch(LOGIN + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, chave, codigo }) }); } catch { throw new Error('Sem internet. O login precisa dela só desta vez.'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(FALHA[j.erro] || 'Não deu certo. Tente de novo.'); }
+async function pedirLogin(rota, { email, senha, codigo }) { let r; const chave = senha ? await embaralhar(email, senha) : undefined; try { r = await fetch(LOGIN + rota, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, chave, codigo }) }); } catch { throw new Error('Sem internet. O login precisa dela só desta vez.'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(FALHA[j.erro] || 'Não deu certo. Tente de novo.'), { cod: j.erro }); }
 function login() {
   return new Promise(ok => {
     let email = '', nova = false; const cx = h('div'), d = h('div', { class: 'consente login', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Entrar no Scopo' }, cx), erro = h('p', { class: 'erro', role: 'alert' });
     const campo = (a, t) => h('label', {}, t, h('input', { required: true, ...a })), link = (t, f) => h('button', { class: 'link', onclick: f }, t);
-    const form = (tit, campos, botao, envia, ...pe) => { erro.textContent = ''; const b = h('button', { class: 'cheio', type: 'submit' }, botao); cx.replaceChildren(h('h1', {}, tit), h('form', { onsubmit: async e => { e.preventDefault(); b.disabled = true; erro.textContent = ''; try { await envia(Object.fromEntries(new FormData(e.target))); localStorage.setItem('scopo.conta', email); d.remove(); ok(); } catch (x) { erro.textContent = x.message; b.disabled = false; } } }, campos, erro, b), ...pe); };
-    const pedir = () => cx.replaceChildren(h('h1', {}, nova ? 'Crie outra senha' : 'Crie o seu acesso'), h('p', {}, 'Mande um e-mail para ', h('b', {}, CAIXA), '. Pode ser em branco. Você recebe de volta um código de 6 dígitos.'), h('a', { class: 'cheio', href: `mailto:${CAIXA}?subject=${encodeURIComponent('Quero o meu código do Scopo')}&body=${encodeURIComponent('Quero o meu código.')}` }, 'Mandar o e-mail'), h('button', { class: 'borda', onclick: criar }, 'Já recebi o código'), link('Já tenho senha', entrar));
-    const criar = () => form('Digite o código', [campo({ name: 'email', type: 'email', autocomplete: 'username', value: email, autocapitalize: 'off' }, 'O e-mail que você usou'), campo({ name: 'codigo', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, class: 'seis' }, 'Código de 6 dígitos'), campo({ name: 'senha', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Crie uma senha, com 8 caracteres ou mais'), campo({ name: 'outra', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Repita a senha')], 'Confirmar e abrir', async v => { if (v.senha !== v.outra) throw new Error('As duas senhas estão diferentes.'); email = v.email.trim(); await pedirLogin('/criar', { email, senha: v.senha, codigo: v.codigo }); }, link('Não recebi o código', pedir));
-    const entrar = () => form('Entrar', [campo({ name: 'email', type: 'email', autocomplete: 'username', value: email, autocapitalize: 'off' }, 'E-mail'), campo({ name: 'senha', type: 'password', autocomplete: 'current-password' }, 'Senha')], 'Entrar', async v => { email = v.email.trim(); await pedirLogin('/entrar', { email, senha: v.senha }); }, link('Esqueci a senha', () => { nova = true; pedir(); }), link('Criar acesso', () => { nova = false; pedir(); }));
+    const entra = () => { localStorage.setItem('scopo.conta', email); d.remove(); ok(); };
+    const form = (tit, intro, campos, botao, envia, ...pe) => { erro.textContent = ''; const b = h('button', { class: 'cheio', type: 'submit' }, botao); cx.replaceChildren(h('h1', {}, tit), ...(intro ? [h('p', {}, intro)] : []), h('form', { onsubmit: async e => { e.preventDefault(); b.disabled = true; b.textContent = 'Um instante'; erro.textContent = ''; try { await envia(Object.fromEntries(new FormData(e.target))); } catch (x) { erro.textContent = x.message; } b.disabled = false; b.textContent = botao; } }, campos, erro, b), ...pe); cx.querySelector('input')?.focus(); };
+    const cEmail = () => campo({ name: 'email', type: 'email', autocomplete: 'username', value: email, autocapitalize: 'off', spellcheck: 'false' }, 'Seu e-mail');
+    const pedir = () => form(nova ? 'Crie outra senha' : 'Crie o seu acesso', 'Você recebe por e-mail um código de 6 dígitos para confirmar que ele é seu.', [cEmail()], 'Confirmar meu e-mail', async v => { email = v.email.trim(); try { await pedirLogin('/codigo', { email }); } catch (x) { if (x.cod === 'envio') return pelaCaixa(); if (x.cod !== 'calma') throw x; } codigo(); }, link(nova ? 'Lembrei a senha' : 'Já tenho senha', entrar));
+    const codigo = () => { form('Digite o código', ['Mandei para ', h('b', {}, email), '. Se não chegar em um minuto, olhe no spam.'], [campo({ name: 'codigo', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, class: 'seis' }, 'Código de 6 dígitos')], 'Validar', async v => { await pedirLogin('/conferir', { email, codigo: v.codigo }); senha(v.codigo); }, link('Mandar outro código', pedir)); const i = cx.querySelector('.seis'); i.oninput = () => { i.value = i.value.replace(/\D/g, ''); if (i.value.length === 6) i.form.requestSubmit(); }; };
+    const senha = cod => form('E-mail confirmado', 'Agora crie a sua senha.', [h('input', { type: 'email', name: 'email', autocomplete: 'username', value: email, readonly: true, 'aria-label': 'E-mail', class: 'fixo' }), campo({ name: 'senha', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Senha, com 8 caracteres ou mais'), campo({ name: 'outra', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Repita a senha')], 'Criar senha e abrir', async v => { if (v.senha !== v.outra) throw new Error('As duas senhas estão diferentes.'); await pedirLogin('/criar', { email, senha: v.senha, codigo: cod }); entra(); }, link('Começar de novo', pedir));
+    const entrar = () => form('Entrar', '', [cEmail(), campo({ name: 'senha', type: 'password', autocomplete: 'current-password' }, 'Senha')], 'Entrar', async v => { email = v.email.trim(); await pedirLogin('/entrar', { email, senha: v.senha }); entra(); }, link('Esqueci a senha', () => { nova = true; pedir(); }), link('Criar acesso', () => { nova = false; pedir(); }));
+    // o envio automático está fora: a pessoa manda um e-mail e o código volta na resposta
+    const pelaCaixa = () => cx.replaceChildren(h('h1', {}, 'Só mais um toque'), h('p', {}, 'Mande este e-mail para ', h('b', {}, CAIXA), ', do endereço ', h('b', {}, email), '. O código volta na resposta.'), h('a', { class: 'cheio', href: `mailto:${CAIXA}?subject=${encodeURIComponent('Quero o meu código do Scopo')}&body=${encodeURIComponent('Quero o meu código.')}` }, 'Mandar o e-mail'), h('button', { class: 'borda', onclick: codigo }, 'Já recebi o código'), link('Trocar o e-mail', pedir));
     document.body.append(d); pedir();
   });
 }
 
 // ---------- começo ----------
+const dicas = () => mostrarDicas({ h, IC, tatil, corTinta, glifos, L }).then(() => localStorage.setItem('scopo.dicas', '1'));
 function consentimento() {
   const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'c-t' }, h('div', {}, h('h1', { id: 'c-t' }, 'Antes da primeira página'),
     h('ul', {}, h('li', {}, h('b', {}, 'Microfone. '), 'Grava só quando você toca nele. Enquanto grava, ele fica cinza, com o cronômetro e o stop ao lado.'), h('li', {}, h('b', {}, 'Câmera. '), 'É nossa e fotografa documentos. Abrir a câmera não interrompe o áudio.'), h('li', {}, h('b', {}, 'Tudo no aparelho. '), 'Áudio, notas e transcrição não saem daqui, a menos que você mande.'), h('li', {}, h('b', {}, 'Quem está na sala. '), 'Avisar os participantes da gravação é responsabilidade sua.'), h('li', {}, h('b', {}, 'Virar a página. '), 'Arraste pela margem ou com dois dedos.')),
-    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { if (nativo) await chamar('permitir'); const f = await navigator.mediaDevices.getUserMedia(nativo ? { video: true } : { audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); if (!nativo) trabalhador().postMessage({ t: 'carregar' }); } }, 'Concordo, abrir o caderno'), nativo ? null : h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
+    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { if (nativo) await chamar('permitir'); const f = await navigator.mediaDevices.getUserMedia(nativo ? { video: true } : { audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); if (!nativo) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas')) dicas(); } }, 'Concordo, abrir o caderno'), nativo ? null : h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
   document.body.append(d); d.querySelector('button').focus();
 }
-let larg = innerWidth; addEventListener('resize', () => { const teclado = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && innerWidth === larg; larg = innerWidth; if (teclado || aba !== 'caderno' || !nota) return; fecharPalavra(); vivo = null; const eb = book, i = eb ? vista * 2 : Math.round(mesa.scrollTop / altFolha()) * porFolha; vista = i >> 1; montar(); if (!book) mesa.scrollTop = Math.floor(i / porFolha) * altFolha(); });
-escuro.addEventListener('change', () => { if (aba === 'caderno') els.forEach(P => P?.pint && pintar(P)); else pintarLeitura(); });
+let larg = innerWidth; addEventListener('resize', () => { const teclado = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && innerWidth === larg; larg = innerWidth; mesa.classList.toggle('curta', teclado && !book && mesa.clientHeight < altF - 60); if (teclado || aba !== 'caderno' || !nota) return; fecharPalavra(); vivo = null; const eb = book, i = eb ? vista * 2 : Math.round(mesa.scrollTop / altFolha()) * porFolha; vista = i >> 1; montar(); if (!book) mesa.scrollTop = Math.floor(i / porFolha) * altFolha(); });
+sistema.addEventListener('change', () => { if (!localStorage.getItem('scopo.tema')) pintarTema(sistema.matches ? 'escuro' : 'claro'); });
 addEventListener('pagehide', () => { if (nota) salvar(nota, true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && nota) { fecharPalavra(); salvar(nota, true); } });
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false }); // sem zoom, regra dos apps
 addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false }); addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault());
 // O service worker guarda o app para uso sem internet e libera vários núcleos para a transcrição.
 if (!nativo && 'serviceWorker' in navigator) { try { await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)); if (!crossOriginIsolated && !sessionStorage.getItem('codice.r')) { sessionStorage.setItem('codice.r', '1'); await Promise.race([navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller || new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok))), new Promise(ok => setTimeout(ok, 5000))]); location.reload(); await new Promise(() => { }); } } catch { } }
-cal.preparar(await (await fetch(new URL('./glifos.json', import.meta.url))).json());
+const glifos = await (await fetch(new URL('./glifos.json', import.meta.url))).json(); cal.preparar(glifos); pintarTema(raiz.dataset.tema);
 for (const n of await todos('notas')) notas.set(n.id, n);
 if (!entrou()) await login();
 gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length).sort((a, b) => b.criada - a.criada)[0] || nova());
-if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila').forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); }
+if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila').forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas') && nota.estado === 'aberta' && !nota.audio.length) dicas(); }

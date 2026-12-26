@@ -1,5 +1,5 @@
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/';
-const V = 'codice-4', F = ['./', 'estilo.css', 'icone.png', 'js/app.js', 'js/tinta.js', 'js/caligrafia.js', 'js/banco.js', 'js/audio.js', 'js/analise.js', 'js/camera.js', 'js/exportar.js', 'js/nativo.js', 'js/ouvido.js', 'js/glifos.json', 'fontes/shantell-sans-latin-wght-normal.woff2', 'fontes/hanken-grotesk-latin-wght-normal.woff2', 'vendor/ort-wasm-simd-threaded.asyncify.mjs', 'vendor/ort-wasm-simd-threaded.asyncify.wasm'];
+const V = 'codice-5', F = ['./', 'estilo.css', 'icone.png', 'js/app.js', 'js/tinta.js', 'js/caligrafia.js', 'js/banco.js', 'js/audio.js', 'js/analise.js', 'js/camera.js', 'js/dicas.js', 'js/exportar.js', 'js/nativo.js', 'js/ouvido.js', 'js/glifos.json', 'fontes/shantell-sans-latin-wght-normal.woff2', 'fontes/hanken-grotesk-latin-wght-normal.woff2', 'vendor/ort-wasm-simd-threaded.asyncify.mjs', 'vendor/ort-wasm-simd-threaded.asyncify.wasm'];
 // vendor é grande: entra no cache na primeira vez que a IA é usada
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.filter(x => !x.startsWith('vendor')))).then(() => skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('codice-') && k !== V).map(k => caches.delete(k)))).then(() => clients.claim())));
