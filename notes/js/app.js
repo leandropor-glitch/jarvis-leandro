@@ -35,13 +35,14 @@ let tSalvar; function salvar(n = nota, ja) { if (!temAlgo(n)) return; notas.set(
 
 // ---------- estrutura ----------
 const mesa = h('main', { id: 'mesa' }), tela = h('section', { id: 'leitura', hidden: true }), abas = h('nav', { class: 'abas', hidden: true });
+const dica = h('p', { class: 'dica', hidden: true }, 'Toque na anotação para ouvir aquele minuto.');
 const elHora = h('span', { class: 'hora' }), elCrono = h('span', { class: 'crono' });
 const bMic = h('button', { class: 'mic', 'aria-label': 'Gravar', html: IC.mic, onclick: alternarMic }), bStop = h('button', { class: 'stop', 'aria-label': 'Encerrar a reunião', onclick: encerrar }, h('i'), 'stop');
 const bSw = h('button', { class: 'chave', role: 'switch', 'aria-checked': 'false', 'aria-label': 'Trocar entre lápis e teclado', html: `<b></b><span>${IC.lapis}</span><span>${IC.tecl}</span>`, onclick: () => modo(!lapisOn) });
 const fArq = h('input', { type: 'file', multiple: true, hidden: true, onchange: e => { anexar([...e.target.files]); e.target.value = ''; } });
 const pe = h('footer', { class: 'pe' }, h('button', { 'aria-label': 'Fotografar documento', html: IC.cam, onclick: abrirCamera }), bSw, h('button', { 'aria-label': 'Anexar arquivo', html: IC.clipe, onclick: () => fArq.click() }), fArq);
 const gaveta = h('aside', { class: 'gaveta', 'aria-label': 'Notas' }), veu = h('div', { class: 'veu', onclick: () => abrirGaveta(false) });
-$('#app').append(h('header', { class: 'topo' }, h('button', { 'aria-label': 'Suas notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop)), abas, mesa, tela, pe, veu, gaveta);
+$('#app').append(h('header', { class: 'topo' }, h('button', { 'aria-label': 'Suas notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop)), abas, dica, mesa, tela, pe, veu, gaveta);
 
 // ---------- papel ----------
 function geometria() {
@@ -138,7 +139,9 @@ let inercia = 0;
 const soltou = e => {
   dedos.delete(e.pointerId);
   if (vivo?.id === e.pointerId) {
-    const V = vivo; vivo = null; V.lp.fim(); const t = { p: V.p, rt: V.rt }, pg = nota.paginas[V.P.i]; pg.tracos.push(t); if (!V.P.i && noTitulo(t)) { const i = V.P.el.querySelector('.titulo'); if (i) i.placeholder = ''; }
+    const V = vivo;
+    if (nota.estado === 'pronta' && e.timeStamp - V.t < 350 && Math.hypot(V.u[0] - V.p[0], V.u[1] - V.p[1]) < 6) { const a = anotacaoEm(V.P.i, V.p[0], V.p[1]); if (a) { vivo = null; pintar(V.P); abrirMomento(a); return; } }
+    vivo = null; V.lp.fim(); const t = { p: V.p, rt: V.rt }, pg = nota.paginas[V.P.i]; pg.tracos.push(t); if (!V.P.i && noTitulo(t)) { const i = V.P.el.querySelector('.titulo'); if (i) i.placeholder = ''; }
     const b = limites(t.p); if (!palavra) palavra = { P: V.P, t: [], b }; else palavra.b = { x: Math.min(palavra.b.x, b.x), y: Math.min(palavra.b.y, b.y), X: Math.max(palavra.b.X, b.X), Y: Math.max(palavra.b.Y, b.Y) }; palavra.t.push(t);
     clearTimeout(tPal); tPal = setTimeout(fecharPalavra, 900); crescer(V.P.i); salvar(); return;
   }
@@ -255,8 +258,28 @@ function progressoTexto() { const b = $('.baixa'); if (b) b.textContent = baixou
 function abrir(n, ab = 'caderno') { fecharPalavra(); tocador?.parar(); if (nota?.id !== n.id) { vista = 0; tocador = null; } nota = n; aba = n.estado === 'aberta' ? 'caderno' : ab; els = []; pintarAbas(); if (aba === 'caderno') { montar(); mesa.scrollTop = 0; } else pintarLeitura(); cabeca(); }
 const ABAS = { caderno: 'Caderno', resumo: 'Resumo', transcricao: 'Transcrição', relatorio: 'Relatório' };
 function pintarAbas() {
-  const tem = nota.estado !== 'aberta'; abas.hidden = !tem; document.body.classList.toggle('com-abas', tem); const cad = aba === 'caderno'; mesa.hidden = !cad; pe.hidden = !cad; tela.hidden = cad;
+  const tem = nota.estado !== 'aberta'; abas.hidden = !tem; document.body.classList.toggle('com-abas', tem); const cad = aba === 'caderno'; mesa.hidden = !cad; pe.hidden = !cad; tela.hidden = cad; dica.hidden = !(cad && nota.estado === 'pronta' && anotacoes(nota).length);
   if (tem) abas.replaceChildren(...Object.entries(ABAS).map(([k, t]) => h('button', { 'aria-current': k === aba ? 'page' : false, onclick: () => { aba = k; pintarAbas(); if (k === 'caderno') montar(); else { pintarLeitura(); tela.scrollTop = 0; } } }, t)));
+}
+
+// ---------- o momento: do rabisco para a conversa ----------
+const ANTES = 60, DEPOIS = 15;
+function anotacaoEm(i, x, y) {
+  const p = nota.paginas[i]; let m = 13, a = null;
+  for (const t of p.tracos) { if (t.rt == null) continue; for (let k = 0; k < t.p.length; k += 3) { const d = Math.hypot(t.p[k] - x, t.p[k + 1] - y); if (d < m) { m = d; a = t; } } }
+  if (a) { const c = q => { const b = limites(q.p); return (b.y + b.Y) / 2; }, y0 = c(a), mesma = p.tracos.filter(t => t.rt != null && Math.abs(c(t) - y0) < L * .8 && Math.abs(t.rt - a.rt) < 20000).sort((u, v) => u.rt - v.rt); return { rt: mesma[0].rt, tracos: mesma.map(t => t.p) }; }
+  const f = p.midias.find(q => q.rt != null && x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h); if (f) return { rt: f.rt, midia: f };
+  const l = Math.floor(y / L) - (i ? 0 : 3), tx = p.texto.split('\n')[l]; return tx?.trim() && p.tl[l] != null && x > colE(nota) ? { rt: p.tl[l], texto: tx } : null;
+}
+function abrirMomento(a) {
+  document.querySelector('.momento')?.remove(); const n = nota, t = a.rt / 1000, de = Math.max(0, t - ANTES), ate = Math.min(n.dur / 1000, t + DEPOIS), fs = n.falas.filter(f => f.e > de && f.s < ate);
+  const hora = fs.filter(f => f.s <= t + 1).pop(), temas = analisar({ falas: fs, vozes: n.vozes }).temas.slice(0, 4), nm = f => n.vozes[f.v]?.nome || f.v; tatil(8); tocador ||= new Tocador(n);
+  const fechar = () => { tocador?.parar(); veuM.remove(); }, b = h('button', { class: 'cheio', onclick: () => { if (b.dataset.on) return tocador.parar(); b.dataset.on = 1; b.textContent = 'Parar'; tocador.aoParar = () => { delete b.dataset.on; b.textContent = rot; }; tocador.tocar(de, ate); } }), rot = t > ANTES ? 'Ouvir desde 1 minuto antes' : 'Ouvir desde o começo'; b.textContent = rot;
+  const veuM = h('div', { class: 'momento', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'O momento da anotação', onclick: e => { if (e.target === veuM) fechar(); } }, h('div', {},
+    h('header', {}, h('strong', {}, `Você anotou aos ${ex.tempo(t)}`), h('button', { onclick: fechar }, 'Fechar')), a.texto ? h('p', { class: 'mao' }, a.texto) : a.midia ? h('p', {}, a.midia.nome) : recorte(a.tracos),
+    hora ? h('p', { class: 'contexto' }, t - hora.e > 4 ? `Pouco antes, ${nm(hora)} disse: ` : `Nessa hora, ${nm(hora)} dizia: `, h('q', {}, hora.texto)) : h('p', { class: 'nada' }, 'Ninguém falou no minuto anterior.'), temas.length ? h('p', { class: 'nada' }, 'Assunto: ' + temas.join(', ')) : null, b,
+    h('div', { class: 'fala-lista' }, fs.map(f => h('div', { class: 'fala' + (f === hora ? ' agora' : '') }, h('button', { class: 'ouvir', onclick: () => tocador.tocar(f.s, ate) }, ex.tempo(f.s)), h('div', {}, h('b', {}, nm(f)), h('p', {}, f.texto)))))));
+  document.body.append(veuM); b.focus();
 }
 
 // ---------- leitura da reunião ----------
@@ -274,7 +297,7 @@ async function pintarLeitura() {
   let c;
   if (aba === 'transcricao') {
     const an = anotacoes(n), it = [...n.falas.map(f => ({ s: f.s, f })), ...an.map(a => ({ s: a.rt / 1000, a }))].sort((a, b) => a.s - b.s);
-    c = [h('div', { class: 'fala-lista' }, it.map(({ f, a }) => f ? h('div', { class: 'fala' + (n.vozes[f.v]?.eu ? ' eu' : '') }, ouvir(f.s), h('div', {}, h('b', {}, n.vozes[f.v]?.nome || f.v), h('p', {}, f.texto))) : h('div', { class: 'fala anotou' }, ouvir(a.rt / 1000), h('div', {}, h('b', {}, 'No caderno'), a.texto ? h('p', { class: 'mao' }, a.texto) : a.midia ? h('p', {}, a.midia.nome) : recorte(a.tracos))))), n.falas.length ? null : h('p', { class: 'nada' }, 'Nenhuma fala foi reconhecida nesta gravação.')];
+    c = [h('div', { class: 'fala-lista' }, it.map(({ f, a }) => f ? h('div', { class: 'fala' + (n.vozes[f.v]?.eu ? ' eu' : '') }, ouvir(f.s), h('div', {}, h('b', {}, n.vozes[f.v]?.nome || f.v), h('p', {}, f.texto))) : h('div', { class: 'fala anotou' }, ouvir(a.rt / 1000), h('div', {}, h('button', { class: 'ouvir ver', onclick: () => abrirMomento(a) }, 'Ver o momento'), h('b', {}, 'No caderno'), a.texto ? h('p', { class: 'mao' }, a.texto) : a.midia ? h('p', {}, a.midia.nome) : recorte(a.tracos))))), n.falas.length ? null : h('p', { class: 'nada' }, 'Nenhuma fala foi reconhecida nesta gravação.')];
   } else if (aba === 'resumo') {
     const tx = h('textarea', { class: 'resumo', 'aria-label': 'Resumo da reunião', oninput: e => { n.resumo = e.target.value; n.resumoEditado = true; n.validada = false; alt(tx); salvar(n); } }); tx.value = n.resumo;
     c = [pergunta, sec('Resumo', tx, n.validada ? null : h('button', { class: 'cheio', onclick: () => { n.validada = true; n.resumoValidado = n.resumo; n.obs = false; tatil(); salvar(n, true); pintarLeitura(); } }, 'Validar resumo')),

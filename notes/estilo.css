@@ -134,3 +134,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .consente h1{font:600 30px/1.2 Mao;margin:0 0 12px}.consente ul{list-style:none;padding:0;margin:0 0 20px}.consente li{padding:9px 0;border-bottom:1px solid var(--pauta)}.consente small{display:block;margin-top:12px;color:var(--fraco)}.consente .cheio{width:100%;min-height:50px}
 .aviso{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,14px);max-width:min(420px,90vw);background:var(--tinta);color:var(--papel);padding:11px 16px;border-radius:6px;font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:30}.aviso.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.fim circle,.fim path{animation-duration:.01ms;animation-delay:0s}}
+
+/* o momento da anotação */
+.dica{flex:none;margin:0;padding:7px 14px;font-size:14px;color:var(--fraco);text-align:center}
+.momento{position:fixed;inset:0;background:#0009;z-index:12;display:flex;align-items:flex-end;justify-content:center}
+.momento>div{width:100%;max-width:620px;max-height:82dvh;overflow:auto;background:var(--face);padding:8px 18px calc(22px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}
+.momento header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-8px;background:var(--face);padding:4px 0}.momento header button{min-height:44px;padding-left:20px;color:var(--fraco)}
+.momento p{margin:8px 0}.momento .contexto{font-size:18px;line-height:1.45}.momento .cheio{width:100%;margin:10px 0 12px}.momento .mao{font-size:20px}
+.agora{border-left:3px solid var(--marca);padding-left:10px;margin-left:-13px}.ver{float:right}
