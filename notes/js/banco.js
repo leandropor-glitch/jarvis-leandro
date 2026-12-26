@@ -9,3 +9,5 @@ const op = async (loja, modo, f) => { const d = await abrir(); return new Promis
 export const ler = (l, k) => op(l, 'readonly', s => s.get(k));
 export const todos = l => op(l, 'readonly', s => s.getAll());
 export const gravar = (l, v, k) => op(l, 'readwrite', s => k === undefined ? s.put(v) : s.put(v, k));
+// apaga a nota e tudo o que é dela (áudio, fotos e anexos) de uma vez só: ou some tudo, ou nada
+export const apagarTudo = async (id, chaves, gravacoes) => { const d = await abrir(); return new Promise((ok, no) => { const t = d.transaction(['notas', 'arquivos'], 'readwrite'), a = t.objectStore('arquivos'); t.objectStore('notas').delete(id); chaves.forEach(k => a.delete(k)); gravacoes.forEach(g => a.delete(IDBKeyRange.bound(g + ':', g + ';'))); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); }); };

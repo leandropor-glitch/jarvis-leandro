@@ -15,7 +15,7 @@ android {
         applicationId = "com.vinci.scopo"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
+        versionCode = 4
         versionName = "1.0.0"
     }
     signingConfigs {

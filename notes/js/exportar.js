@@ -2,7 +2,7 @@ const p2 = n => String(n).padStart(2, '0');
 export const tempo = s => { s = Math.max(0, s | 0); return s >= 3600 ? `${s / 3600 | 0}:${p2(s % 3600 / 60 | 0)}:${p2(s % 60)}` : `${p2(s / 60 | 0)}:${p2(s % 60)}`; };
 export const dia = t => { const d = new Date(t); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`; };
 export const hora = (t, seg) => { const d = new Date(t); return `${p2(d.getHours())}:${p2(d.getMinutes())}` + (seg ? ':' + p2(d.getSeconds()) : ''); };
-export const nomeDa = n => n.titulo?.trim() || `Reunião de ${dia(n.criada)}, ${hora(n.criada)}`;
+export const nomeDa = n => n.nome || n.titulo?.trim() || `${n.audio.length ? 'Reunião' : 'Nota'} de ${dia(n.criada)}, ${hora(n.criada)}`;
 export const arquivoDa = n => nomeDa(n).replace(/[\\/:*?"<>|#^[\]]+/g, '-').trim();
 const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
 const aspas = t => JSON.stringify(t || '');

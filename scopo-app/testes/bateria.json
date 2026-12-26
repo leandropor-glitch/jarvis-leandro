@@ -108,14 +108,26 @@ true,
 ""
 ],
 [
-"Escrita",
-"chave de linhas e quadriculado",
+"Folha",
+"papel linha larga",
 true,
 ""
 ],
 [
-"Escrita",
-"volta para linhas",
+"Folha",
+"papel quadriculado",
+true,
+""
+],
+[
+"Folha",
+"papel sem nada",
+true,
+""
+],
+[
+"Folha",
+"papel linha",
 true,
 ""
 ],
@@ -130,6 +142,576 @@ true,
 "caneta azul no claro",
 true,
 "#1f3f9f"
+],
+[
+"Borracha",
+"iPhone pequeno: chavinha com três posições inteira na tela",
+true,
+"40x44 40x44 40x44"
+],
+[
+"Borracha",
+"iPhone pequeno: gesto do sistema no meio não apaga",
+true,
+"(1100, 1103)"
+],
+[
+"Borracha",
+"iPhone pequeno: apaga só onde passou e deixa o resto",
+true,
+"([[105, 341.3, None]], [[105, 213.3, None], [232.9, 341.3, None]])"
+],
+[
+"Borracha",
+"iPhone pequeno: apaga tudo e continua apagado ao reabrir",
+true,
+""
+],
+[
+"Borracha",
+"iPhone pequeno: nada volta depois de fechar",
+true,
+""
+],
+[
+"Borracha",
+"iPhone em pé: chavinha com três posições inteira na tela",
+true,
+"43x44 43x44 43x44"
+],
+[
+"Borracha",
+"iPhone em pé: gesto do sistema no meio não apaga",
+true,
+"(1939, 1948)"
+],
+[
+"Borracha",
+"iPhone em pé: apaga só onde passou e deixa o resto",
+true,
+"([[86.2, 355.4, None]], [[86.2, 211.4, None], [230.1, 355.4, None]])"
+],
+[
+"Borracha",
+"iPhone em pé: apaga tudo e continua apagado ao reabrir",
+true,
+""
+],
+[
+"Borracha",
+"iPhone em pé: nada volta depois de fechar",
+true,
+""
+],
+[
+"Borracha",
+"iPhone deitado: chavinha com três posições inteira na tela",
+true,
+"39x40 39x40 39x40"
+],
+[
+"Borracha",
+"iPhone deitado: gesto do sistema no meio não apaga",
+true,
+"(1818, 1816)"
+],
+[
+"Borracha",
+"iPhone deitado: apaga só onde passou e deixa o resto",
+true,
+"([[88.5, 353.6, None]], [[88.5, 211.9, None], [231.1, 353.6, None]])"
+],
+[
+"Borracha",
+"iPhone deitado: apaga tudo e continua apagado ao reabrir",
+true,
+""
+],
+[
+"Borracha",
+"iPhone deitado: nada volta depois de fechar",
+true,
+""
+],
+[
+"Borracha",
+"iPad deitado: chavinha com três posições inteira na tela",
+true,
+"43x44 43x44 43x44"
+],
+[
+"Borracha",
+"iPad deitado: gesto do sistema no meio não apaga",
+true,
+"(2452, 2452)"
+],
+[
+"Borracha",
+"iPad deitado: apaga só onde passou e deixa o resto",
+true,
+"([[104.3, 641.8, None]], [[104.3, 363.3, None], [382.7, 641.8, None]])"
+],
+[
+"Borracha",
+"iPad deitado: apaga tudo e continua apagado ao reabrir",
+true,
+""
+],
+[
+"Borracha",
+"iPad deitado: nada volta depois de fechar",
+true,
+""
+],
+[
+"Borracha",
+"apagar durante a gravação não interrompe e mantém o minuto da anotação",
+true,
+""
+],
+[
+"Borracha",
+"volta para o lápis e escreve",
+true,
+"(15, 19, [[75.9, 84.4, 1201], [70.8, 82.4, 1413], [104.7, 107, 1865], [101, 106, 1913], [101.1, 107.7, 1913], [116.8, 117.6, 2364], [116.9, 124.5, 2414], [141, "
+],
+[
+"Papel",
+"iPhone pequeno: quadro com as quatro folhas inteiro na tela",
+true,
+""
+],
+[
+"Papel",
+"iPhone pequeno: linha larga não perde texto nem rabisco",
+true,
+"[5, 3]"
+],
+[
+"Papel",
+"iPhone pequeno: espaço 1,5 vez maior e texto em cima da linha",
+true,
+"[[1.4999999999999998, 0.0002872242647056211, 3], [1.4999999999999998, 0, 0]]"
+],
+[
+"Papel",
+"iPhone pequeno: girar com linha larga não perde texto",
+true,
+"63"
+],
+[
+"Papel",
+"iPhone pequeno: a folha escolhida vale para as próximas notas",
+true,
+""
+],
+[
+"Papel",
+"iPhone em pé: quadro com as quatro folhas inteiro na tela",
+true,
+""
+],
+[
+"Papel",
+"iPhone em pé: linha larga não perde texto nem rabisco",
+true,
+"[6, 2, 0, 0]"
+],
+[
+"Papel",
+"iPhone em pé: espaço 1,5 vez maior e texto em cima da linha",
+true,
+"[[1.5, 0.00023567119155365468, 3], [1.5, 0.0002828054298653626, 0]]"
+],
+[
+"Papel",
+"iPhone em pé: girar com linha larga não perde texto",
+true,
+"63"
+],
+[
+"Papel",
+"iPhone em pé: a folha escolhida vale para as próximas notas",
+true,
+""
+],
+[
+"Papel",
+"iPhone deitado: quadro com as quatro folhas inteiro na tela",
+true,
+""
+],
+[
+"Papel",
+"iPhone deitado: linha larga não perde texto nem rabisco",
+true,
+"[5, 3]"
+],
+[
+"Papel",
+"iPhone deitado: espaço 1,5 vez maior e texto em cima da linha",
+true,
+"[[1.4999999999999998, 0.00021572978303718848, 3], [1.4999999999999998, 0, 0]]"
+],
+[
+"Papel",
+"iPhone deitado: girar com linha larga não perde texto",
+true,
+"63"
+],
+[
+"Papel",
+"iPhone deitado: a folha escolhida vale para as próximas notas",
+true,
+""
+],
+[
+"Papel",
+"iPad deitado: quadro com as quatro folhas inteiro na tela",
+true,
+""
+],
+[
+"Papel",
+"iPad deitado: linha larga não perde texto nem rabisco",
+true,
+"[16, 8]"
+],
+[
+"Papel",
+"iPad deitado: espaço 1,5 vez maior e texto em cima da linha",
+true,
+"[[1.5, 8.87784090906063e-05, 2], [1.5, 0, 0]]"
+],
+[
+"Papel",
+"iPad deitado: girar com linha larga não perde texto",
+true,
+"206"
+],
+[
+"Papel",
+"iPad deitado: a folha escolhida vale para as próximas notas",
+true,
+""
+],
+[
+"Papel",
+"iPad em pé: quadro com as quatro folhas inteiro na tela",
+true,
+""
+],
+[
+"Papel",
+"iPad em pé: linha larga não perde texto nem rabisco",
+true,
+"[16, 8]"
+],
+[
+"Papel",
+"iPad em pé: espaço 1,5 vez maior e texto em cima da linha",
+true,
+"[[1.5, 0.00017934002869424148, 4], [1.5, 0, 0]]"
+],
+[
+"Papel",
+"iPad em pé: girar com linha larga não perde texto",
+true,
+"206"
+],
+[
+"Papel",
+"iPad em pé: a folha escolhida vale para as próximas notas",
+true,
+""
+],
+[
+"Pontado",
+"iPhone pequeno, claro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[5, True, True]"
+],
+[
+"Pontado",
+"iPhone pequeno, escuro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[5, True, True]"
+],
+[
+"Pontado",
+"iPhone em pé, claro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[4, True, True]"
+],
+[
+"Pontado",
+"iPhone em pé, escuro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[4, True, True]"
+],
+[
+"Pontado",
+"iPhone deitado, claro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[8, True, True]"
+],
+[
+"Pontado",
+"iPhone deitado, escuro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[8, True, True]"
+],
+[
+"Pontado",
+"iPad deitado, claro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[8, True, True]"
+],
+[
+"Pontado",
+"iPad deitado, escuro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[8, True, True]"
+],
+[
+"Pontado",
+"iPad em pé, claro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[4, True, True]"
+],
+[
+"Pontado",
+"iPad em pé, escuro: furos fora do texto, nada perdido, quadro inteiro",
+true,
+"[4, True, True]"
+],
+[
+"Pontado",
+"vira a página",
+true,
+""
+],
+[
+"Apagar",
+"claro: puxar pouco volta e não abre a nota",
+true,
+""
+],
+[
+"Apagar",
+"claro: rolar a lista não abre o botão",
+true,
+""
+],
+[
+"Apagar",
+"claro: deslizar para a esquerda mostra Apagar e nada foi apagado ainda",
+true,
+"[2, 5]"
+],
+[
+"Apagar",
+"claro: tocar na nota fecha o botão sem abrir a nota",
+true,
+""
+],
+[
+"Apagar",
+"claro: some a nota certa com áudio, foto e anexo",
+true,
+"([2, 5], [1, 1])"
+],
+[
+"Apagar",
+"claro: apagar a última zera tudo e nada volta ao reabrir",
+true,
+"[0, 0]"
+],
+[
+"Apagar",
+"escuro: puxar pouco volta e não abre a nota",
+true,
+""
+],
+[
+"Apagar",
+"escuro: rolar a lista não abre o botão",
+true,
+""
+],
+[
+"Apagar",
+"escuro: deslizar para a esquerda mostra Apagar e nada foi apagado ainda",
+true,
+"[2, 5]"
+],
+[
+"Apagar",
+"escuro: tocar na nota fecha o botão sem abrir a nota",
+true,
+""
+],
+[
+"Apagar",
+"escuro: some a nota certa com áudio, foto e anexo",
+true,
+"([2, 5], [1, 1])"
+],
+[
+"Apagar",
+"escuro: apagar a última zera tudo e nada volta ao reabrir",
+true,
+"[0, 0]"
+],
+[
+"Apagar",
+"não apaga a reunião que está gravando",
+true,
+""
+],
+[
+"Apagar",
+"apagar durante a transcrição não traz a nota de volta",
+true,
+"[0, 0]"
+],
+[
+"Sem áudio",
+"claro: um rabisco qualquer fica salvo e volta aberto",
+true,
+""
+],
+[
+"Sem áudio",
+"claro: aparece na lista como salva",
+true,
+""
+],
+[
+"Lateral",
+"claro: renomear muda na lista e no caderno",
+true,
+""
+],
+[
+"Lateral",
+"claro: nota nova não troca a anterior",
+true,
+""
+],
+[
+"Lateral",
+"claro: subgrupo criado e nota dentro dele",
+true,
+"['Ideias da varanda', 'Trabalho', 'Obras', 'Reunião do João', 'Pessoal']"
+],
+[
+"Lateral",
+"claro: grupo fecha e continua fechado ao reabrir",
+true,
+""
+],
+[
+"Lateral",
+"claro: arquivar tira da lista e guarda em Arquivadas",
+true,
+""
+],
+[
+"Lateral",
+"claro: tirar do arquivo devolve",
+true,
+""
+],
+[
+"Lateral",
+"claro: apagar o grupo não apaga nota",
+true,
+"['Ideias da varanda', 'Pessoal', 'Obras', 'Reunião do João']"
+],
+[
+"Lateral",
+"claro: apagar pelo menu pede confirmação e apaga só aquela",
+true,
+""
+],
+[
+"Lateral",
+"claro: nada passa da largura",
+true,
+""
+],
+[
+"Sem áudio",
+"escuro: um rabisco qualquer fica salvo e volta aberto",
+true,
+""
+],
+[
+"Sem áudio",
+"escuro: aparece na lista como salva",
+true,
+""
+],
+[
+"Lateral",
+"escuro: renomear muda na lista e no caderno",
+true,
+""
+],
+[
+"Lateral",
+"escuro: nota nova não troca a anterior",
+true,
+""
+],
+[
+"Lateral",
+"escuro: subgrupo criado e nota dentro dele",
+true,
+"['Ideias da varanda', 'Trabalho', 'Obras', 'Reunião do João', 'Pessoal']"
+],
+[
+"Lateral",
+"escuro: grupo fecha e continua fechado ao reabrir",
+true,
+""
+],
+[
+"Lateral",
+"escuro: arquivar tira da lista e guarda em Arquivadas",
+true,
+""
+],
+[
+"Lateral",
+"escuro: tirar do arquivo devolve",
+true,
+""
+],
+[
+"Lateral",
+"escuro: apagar o grupo não apaga nota",
+true,
+"['Ideias da varanda', 'Pessoal', 'Obras', 'Reunião do João']"
+],
+[
+"Lateral",
+"escuro: apagar pelo menu pede confirmação e apaga só aquela",
+true,
+""
+],
+[
+"Lateral",
+"escuro: nada passa da largura",
+true,
+""
+],
+[
+"Lateral",
+"renomear nota com título à mão não escreve por cima do rabisco",
+true,
+""
 ],
 [
 "Folha",
@@ -441,7 +1023,7 @@ true,
 "Gravação",
 "hora exata aparece com segundos",
 true,
-"16:14:23"
+"19:54:19"
 ],
 [
 "Gravação",
@@ -657,7 +1239,7 @@ true,
 "Carga",
 "200 notas: abre, lista e entra numa nota de 40 páginas",
 true,
-"abrir 0.4s, índice 0.1s, nota 2.4s"
+"abrir 0.4s, índice 0.2s, nota 2.4s"
 ],
 [
 "Sem internet",
