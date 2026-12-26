@@ -74,3 +74,22 @@ export function escrever(glifos, texto, x, y, alt, semente = 1) {
   }
   return { tracos: out, fim: x };
 }
+// Borracha: tira só a tinta por onde ela passou (de a até b) e parte o traço em pedaços, sem perder o minuto de cada um.
+export function apagar(tracos, a, b, r) {
+  const vx = b[0] - a[0], vy = b[1] - a[1], vv = vx * vx + vy * vy, dist = (x, y) => { const k = vv ? Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / vv)) : 0; return Math.hypot(x - a[0] - vx * k, y - a[1] - vy * k); };
+  let mudou = false; const out = [];
+  for (const t of tracos) {
+    const p = t.p, partes = []; let atual = [], tocou = false;
+    const poe = (x, y, q) => { if (dist(x, y) < r) { tocou = true; if (atual.length) partes.push(atual); atual = []; } else atual.push(x, y, q); };
+    for (let i = 0; i < p.length; i += 3) {
+      if (i) { // só perto da borracha o trecho entre dois pontos é conferido de perto
+        const d = Math.hypot(p[i] - p[i - 3], p[i + 1] - p[i - 2]), n = dist((p[i] + p[i - 3]) / 2, (p[i + 1] + p[i - 2]) / 2) < r + d / 2 ? Math.ceil(d / 2) : 1;
+        for (let k = 1; k < n; k++) { const u = k / n; poe(+(p[i - 3] + (p[i] - p[i - 3]) * u).toFixed(1), +(p[i - 2] + (p[i + 1] - p[i - 2]) * u).toFixed(1), +(p[i - 1] + (p[i + 2] - p[i - 1]) * u).toFixed(2)); }
+      }
+      poe(p[i], p[i + 1], p[i + 2]);
+    }
+    if (!tocou) { out.push(t); continue; }
+    mudou = true; if (atual.length) partes.push(atual); for (const q of partes) if (q.length > 6) out.push({ ...t, p: q, b: null }); // farelo de um ou dois pontos some
+  }
+  return mudou ? out : null;
+}
