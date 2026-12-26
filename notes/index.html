@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Códice Notes, três layouts</title>
+<title>Codice, três layouts</title>
 <link rel="icon" href="icone.png">
 <link rel="stylesheet" href="estilo.css">
 <style>
@@ -23,12 +23,12 @@ main>p{max-width:52ch;margin:4px 0 30px;color:var(--fraco)}
 </head>
 <body>
 <main>
-<h1 aria-label="Códice Notes"><canvas id="logo" width="1020" height="288"></canvas></h1>
+<h1 aria-label="Codice"><canvas id="logo" width="1020" height="288"></canvas></h1>
 <p>Um caderno que escuta a reunião. Os três layouts fazem tudo igual e guardam as mesmas notas. O que muda é o papel.</p>
 <div class="tres">
 <a href="1/"><div class="amostra" data-l="pauta"></div><h2>1. Pauta</h2><p>Caderno pautado com margem dupla. O mais neutro na mesa.</p><b>Abrir o Pauta</b></a>
 <a href="2/"><div class="amostra" data-l="bloco"></div><h2>2. Bloco</h2><p>Quadriculado com espiral. Melhor para croqui e medida.</p><b>Abrir o Bloco</b></a>
-<a href="3/"><div class="amostra" data-l="codice"></div><h2>3. Códice</h2><p>Margem larga para desenho ao lado do texto, como nos cadernos do Leonardo.</p><b>Abrir o Códice</b></a>
+<a href="3/"><div class="amostra" data-l="codice"></div><h2>3. Codice</h2><p>Margem larga para desenho ao lado do texto, como nos cadernos do Leonardo.</p><b>Abrir o Codice</b></a>
 </div>
 </main>
 <script type="module">
@@ -39,7 +39,7 @@ const reta = (a, b, c, d) => { const p = []; for (let i = 0; i <= 14; i++) p.pus
 function planta(x, y, e) { const r = (...v) => reta(...v.map((n, i) => (i % 2 ? y : x) + n * e)); const arc = []; for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI / 2; arc.push(x + (44 + 22 * Math.cos(t)) * e, y + (78 - 22 * Math.sin(t)) * e, .4); } return [r(0, 0, 118, 1), r(118, 0, 117, 78), r(118, 78, 66, 78), r(44, 78, 0, 77), r(0, 78, 1, 0), r(58, 0, 58, 44), r(44, 78, 44, 56), arc, r(8, 8, 40, 8), r(8, 8, 8, 24), r(40, 8, 40, 24), r(8, 24, 40, 24)]; }
 function desenha() {
   const cor = dk.matches ? '#e9efee' : '#2c2e31', lg = document.getElementById('logo').getContext('2d'); lg.clearRect(0, 0, 1020, 288);
-  const f = escrever(G.r, 'Códice', 6, 70, 46, 5); f.tracos.forEach(t => traco(lg, t, cor, 3, 2.9)); escrever(G.r, 'Notes', f.fim + 12, 70, 19, 3).tracos.forEach(t => traco(lg, t, cor, 3, 1.6)); traco(lg, reta(8, 82, f.fim, 80), dk.matches ? '#d6ff1a' : '#2c2e31', 3, 2.2);
+  const f = escrever(G.r, 'Codice', 6, 70, 46, 5); f.tracos.forEach(t => traco(lg, t, cor, 3, 2.9)); traco(lg, reta(8, 82, f.fim, 80), dk.matches ? '#d6ff1a' : '#2c2e31', 3, 2.2);
   for (const a of document.querySelectorAll('.amostra')) {
     const k = a.dataset.l, m = k === 'codice' ? 105 : k === 'pauta' ? 44 : 22, esc = Math.max(.7, a.clientWidth / W), n = document.createElement('div'); n.dataset.layout = k;
     n.innerHTML = `<div class="pag capa" style="width:${W * esc}px;height:${L * 18 * esc}px;--l:${L * esc}px;--m:${m * esc}px;--e:${esc}"><div class="papel"></div><div class="cab"><div class="meta"><span>26/12/2026  15:00</span><span>Ipanema</span></div></div><canvas width="${W * esc * 2}" height="${L * 18 * esc * 2}"></canvas></div>`; a.replaceChildren(n);
