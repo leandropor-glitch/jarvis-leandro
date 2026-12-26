@@ -4,8 +4,9 @@ export default async function () {
   const o = {}, T = async (n, f) => { try { o[n] = await f(); } catch (e) { o[n] = 'FALHA ' + (e?.message || e); } };
   if (!sessionStorage.getItem('fase')) { sessionStorage.setItem('fase', '1'); o.telaLogin = !!$('.login'); localStorage.setItem('scopo.conta', 'teste'); localStorage.setItem('codice.ok', '1'); localStorage.setItem('scopo.dicas2', '1'); setTimeout(() => location.reload(), 300); return JSON.stringify(o); }
   for (let i = 0; i < 40 && !$('.capa'); i++) await dorme(100);
-  o.aparelho = [navigator.userAgent.match(/OS [\d_]+/)?.[0], innerWidth + 'x' + innerHeight, 'isolado ' + crossOriginIsolated].join(', ');
-  const nat = m => webkit.messageHandlers.scopo.postMessage(m);
+  o.aparelho = [navigator.userAgent.match(/OS [\d_]+|Android \d+|Chrome\/\d+/g)?.join(' '), innerWidth + 'x' + innerHeight, 'isolado ' + crossOriginIsolated].join(', ');
+  const { chamar, nativo } = await import('./js/nativo.js'), nat = ({ acao, ...d }) => chamar(acao, d); o.aparelho = nativo + ' ' + o.aparelho;
+  await T('permissaoDoMicrofone', () => Promise.race([nat({ acao: 'permitir' }), dorme(45000).then(() => { throw new Error('ninguém respondeu ao pedido na tela'); })]));
   await T('servidorDeLogin', async () => { const r = await fetch($('meta[name=scopo-login]').content + '/entrar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'ninguem@exemplo.com', chave: 'a'.repeat(64) }) }); return r.status; });
   await T('chaveDaSenha', async () => { const t = performance.now(), k = await crypto.subtle.importKey('raw', new TextEncoder().encode('caderno123'), 'PBKDF2', false, ['deriveBits']); await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(16), iterations: 600000 }, k, 256); return Math.round(performance.now() - t) + ' ms'; });
   await T('botoesNaTela', () => $$('.pe button,.topo button').filter(e => e.offsetParent).every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));

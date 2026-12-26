@@ -11,7 +11,8 @@ import wave
 o=wave.open('/tmp/fs.wav','wb');o.setnchannels(1);o.setsampwidth(2);o.setframerate(16000)
 for i in (0,1): w=wave.open(f'/tmp/fs{i}.wav');o.writeframes(w.readframes(w.getnframes()));o.writeframes(b'\0'*24000)
 o.close()"
-afconvert -f m4af -d aac /tmp/fs.wav web/teste.m4a; cp testar-ipad.js web/teste.js
+afconvert -f m4af -d aac /tmp/fs.wav web/teste.m4a; cp testar-aparelho.js web/teste.js
 cd apple && xcodegen generate -q && xcodebuild build -project Scopo.xcodeproj -scheme Scopo -configuration Debug -destination "id=$D" -derivedDataPath build/ipad -allowProvisioningUpdates -quiet 2>&1 | grep -E 'error' ; rm -f ../web/teste.m4a ../web/teste.js
 xcrun devicectl device install app --device $D build/ipad/Build/Products/Debug-iphoneos/Scopo.app 2>&1 | grep -iE "error|installed|bundleID" | head -5
-(xcrun devicectl device process launch --device $D --terminate-existing --console --environment-variables '{"SCOPO_TESTE":"return (await import(\"./teste.js\")).default()"}' com.vinci.scopo > /tmp/scopo-ipad.log 2>&1 &); for k in $(seq 90); do grep -q 'FEITO\|failed\|ERROR\|error:' /tmp/scopo-ipad.log && break; sleep 2; done; cut -c1-3500 /tmp/scopo-ipad.log; echo FIM
+export DEVICECTL_CHILD_SCOPO_TESTE='return (await import("./teste.js")).default()'
+(xcrun devicectl device process launch --device $D --terminate-existing --console com.vinci.scopo > /tmp/scopo-ipad.log 2>&1 &); for k in $(seq 120); do grep -q 'FEITO\|ERROR' /tmp/scopo-ipad.log && break; sleep 2; done; pkill -f "devicectl device process launch"; cut -c1-3500 /tmp/scopo-ipad.log; echo FIM
