@@ -1,6 +1,9 @@
+self.guardadas = []; self.onmessage = e => self.guardadas.push(e); // pedidos que chegam enquanto a biblioteca carrega
 // Transcrição e separação de vozes no próprio aparelho. Os modelos são baixados uma vez e ficam guardados.
-import { pipeline, AutoModel, AutoProcessor, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-env.allowLocalModels = false; env.useBrowserCache = true;
+// No app das lojas tudo vem dentro do pacote (?local); na web, vem uma vez da internet e fica guardado.
+const LOCAL = location.search === '?local';
+const { pipeline, AutoModel, AutoProcessor, env } = await import(LOCAL ? '../vendor/transformers.min.js' : 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
+env.allowLocalModels = LOCAL; env.allowRemoteModels = !LOCAL; env.useBrowserCache = !LOCAL; if (LOCAL) env.localModelPath = new URL('../modelos/', import.meta.url).href;
 const V = new URL('../vendor/', import.meta.url).href;
 env.backends.onnx.wasm.wasmPaths = { mjs: V + 'ort-wasm-simd-threaded.asyncify.mjs', wasm: V + 'ort-wasm-simd-threaded.asyncify.wasm' };
 env.backends.onnx.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
@@ -68,4 +71,5 @@ function juntar(id) {
   postMessage({ t: 'transcrito', id, falas });
 }
 let fila = Promise.resolve();
-onmessage = ({ data: d }) => { fila = fila.then(() => d.t === 'carregar' ? carregar() : d.t === 'parte' ? parte(d) : juntar(d.id)).catch(e => { abertas.delete(d.id); postMessage({ t: 'erro', id: d.id, m: String(e?.message || e) }); }); };
+const tratar = ({ data: d }) => { fila = fila.then(() => d.t === 'carregar' ? carregar() : d.t === 'parte' ? parte(d) : juntar(d.id)).catch(e => { abertas.delete(d.id); postMessage({ t: 'erro', id: d.id, m: String(e?.message || e) }); }); };
+onmessage = tratar; self.guardadas?.forEach(tratar);

@@ -58,7 +58,6 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 @media (prefers-color-scheme:dark){:root{--sombra:255 255 255}.lombada{opacity:.45}.virando>div::after{background:#fff;opacity:calc(var(--s,0)*.14)}}
 
 /* papel: linhas ou quadriculado */
-[data-papel=linhas] .papel::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--m) - 5px*var(--e));width:calc(3px*var(--e));border:solid var(--forte);border-width:0 1px}
 [data-papel=linhas] .capa .papel{background-image:linear-gradient(var(--papel),var(--papel)),linear-gradient(to top,var(--pauta) 1px,transparent 1px);background-size:100% calc(var(--l) - 1px),100% var(--l);background-repeat:no-repeat,repeat}
 [data-papel=quad] .papel{background-image:linear-gradient(to top,var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:100% calc(var(--l)/2),calc(var(--l)/2) 100%}
 [data-papel=quad] .capa .cab::before{content:"";position:absolute;inset:0 -12px 0 calc(var(--m)*-1 - 6px*var(--e));background:var(--papel);border-bottom:1px solid var(--forte)}
@@ -82,7 +81,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .g-topo{display:flex;align-items:center;gap:8px;padding:1px 14px 8px 6px}.g-topo .nova{margin-left:auto}.g-topo strong{font:600 25px/1.2 Mao}
 .g-topo .nova,.cheio{background:var(--limao);color:#000;font-weight:600;padding:0 16px;min-height:44px;border-radius:6px}
 .g-lista{flex:1;overflow:auto}.g-lista p{padding:0 18px;color:var(--fraco)}
-.g-lista button{display:block;width:100%;text-align:left;padding:11px 18px;min-height:60px}.g-lista .aqui{background:var(--papel)}
+.item{display:grid;grid-template-columns:1fr auto}.g-lista .nome{text-align:left;padding:11px 0 11px 18px;min-height:60px;min-width:0;overflow:hidden}.g-lista .aqui{background:var(--papel)}
 .g-lista b{display:block;font-weight:600;line-height:1.35}.g-lista small,.g-pe small{display:block;color:var(--fraco);font-size:13px}.g-lista .sit{color:var(--marca)}
 .mini{display:block;width:230px;height:34px}
 .g-pe{padding:12px 18px;border-top:1px solid var(--pauta)}.g-pe a{display:inline-block;padding:10px 0;color:inherit;font-size:14px}
@@ -132,3 +131,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .momento p{margin:8px 0}.momento .contexto{font-size:18px;line-height:1.45}.momento .cheio{width:100%;margin:10px 0 12px}.momento .mao{font-size:20px}
 .agora{border-left:3px solid var(--marca);padding-left:10px;margin-left:-13px}.ver{float:right}
 .g-topo .nova{min-height:34px;font-size:15px}
+
+/* arquivos da nota */
+html,body{touch-action:pan-x pan-y}
+.clipe{width:52px;color:var(--fraco);display:grid;place-items:center}.clipe svg{width:22px}.clipe[aria-expanded=true]{color:var(--marca)}
+.arqs{grid-column:1/-1;padding:0 14px 10px 18px;animation:abre .2s ease-out;transform-origin:0 0}@keyframes abre{from{opacity:0;transform:translateY(-6px)}}
+.arqs button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;text-align:left}.arqs span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arqs small{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.grupo i{width:30px}.grupo svg{width:30px;stroke-width:1.2}.itens-arq{padding-left:42px}.itens-arq img{width:38px;height:38px;object-fit:cover}
+.arqs .total{display:flex;margin:4px 0 0;padding:9px 0 2px;border-top:1px solid var(--pauta);color:var(--tinta);font-weight:600}.arqs .total span:last-child{flex:none}
+.visor{position:fixed;inset:0;background:#000;color:#fff;z-index:25;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.visor header{display:flex;justify-content:space-between;align-items:center;padding:0 16px;min-height:52px}.visor header button{min-height:44px;font-weight:600}.visor img,.visor video{flex:1;min-height:0;width:100%;object-fit:contain}.visor audio{margin:auto;width:min(92%,480px)}

@@ -5,8 +5,9 @@ import { Gravador, Tocador, blobDe, pcm16k } from './audio.js';
 import { analisar, sugerirNomes } from './analise.js';
 import { fotografar } from './camera.js';
 import * as ex from './exportar.js';
+import { nativo, chamar, GravadorNativo, entregar } from './nativo.js';
 
-const L = 34, MARGEM = 44;
+const L = 34, MARGEM = 14;
 const colE = () => MARGEM; // onde começa a coluna de escrita
 const escuro = matchMedia('(prefers-color-scheme: dark)');
 const corTinta = () => escuro.matches ? '#e9efee' : '#2c2e31';
@@ -15,6 +16,10 @@ const $ = s => document.querySelector(s);
 const IC = {
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="4.6" width="6" height="9.6" rx="3"/><path d="M6.6 11.6a5.4 5.4 0 0 0 10.8 0M12 17v2.6"/></svg>',
   lista: '<svg viewBox="0 0 24 24"><path d="M5.5 9.4h13M5.5 14.6h8"/></svg>',
+  foto: '<svg viewBox="0 0 24 24"><path d="M3.4 8.2h4l1.7-2.7h5.8l1.7 2.7h4v10.4H3.4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+  fita: '<svg viewBox="0 0 24 24"><rect x="2.6" y="5.4" width="18.8" height="13.2" rx="1.6"/><path d="M5.4 8h13.2v5.6H5.4zM6.6 18.6l1.3-2.6h8.2l1.3 2.6M10.4 10.8h3.2"/><circle cx="8.7" cy="10.8" r="1.7"/><circle cx="15.3" cy="10.8" r="1.7"/></svg>',
+  video: '<svg viewBox="0 0 24 24"><rect x="3" y="6.4" width="12.4" height="11.2" rx="1.6"/><path d="M15.4 10.8l5.4-3v8.4l-5.4-3z"/></svg>',
+  doc: '<svg viewBox="0 0 24 24"><path d="M6 3.6h8l4 4v12.8H6zM14 3.6v4h4M9 12h6M9 15.4h6"/></svg>',
   linhas: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   quad: '<svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15zM9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15"/></svg>',
   lapis: '<svg viewBox="0 0 24 24"><path d="M4.4 19.6l1-4.4L16.2 4.5l3.3 3.3L8.8 18.6zM14 6.8l3.2 3.2M5.4 15.2l3.4 3.4"/></svg>',
@@ -24,7 +29,7 @@ const IC = {
 };
 // Só toque tátil, nunca som.
 const swi = h('label', { class: 'tatil', 'aria-hidden': true, html: '<input type="checkbox" switch tabindex="-1">' }); document.body.append(swi);
-function tatil(ms = 12) { if (navigator.vibrate) navigator.vibrate(ms); else swi.click(); }
+function tatil(ms = 12) { if (nativo) chamar('tatil', { forte: ms > 14 }); else if (navigator.vibrate) navigator.vibrate(ms); else swi.click(); }
 let tAviso; function aviso(t) { let a = $('.aviso') || document.body.appendChild(h('div', { class: 'aviso', role: 'status' })); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 4200); }
 
 let nota, lapisOn = true, penVista = false, aba = 'caderno', book = false, esc = 1, vista = 0, els = [], tocador;
@@ -68,7 +73,7 @@ function criarPag(i) {
 const noTitulo = t => t.p[1] < L * 2.15;
 function midias(P) {
   P.mid.replaceChildren(...nota.paginas[P.i].midias.map(m => {
-    const e = h('button', { class: 'midia ' + (m.foto ? 'foto' : 'doc'), 'aria-label': m.nome, style: `left:${m.x * esc}px;top:${m.y * esc}px;width:${m.w * esc}px;height:${m.h * esc}px`, onclick: async () => { const b = await ler('arquivos', m.arq); if (b) window.open(URL.createObjectURL(b)); } });
+    const e = h('button', { class: 'midia ' + (m.foto ? 'foto' : 'doc'), 'aria-label': m.nome, style: `left:${m.x * esc}px;top:${m.y * esc}px;width:${m.w * esc}px;height:${m.h * esc}px`, onclick: async () => { const b = await ler('arquivos', m.arq); if (b) verArquivo(nota, m.foto ? 'foto' : /^video/.test(b.type) ? 'video' : /^audio/.test(b.type) ? 'fita' : 'doc', { nome: m.nome, b }); } });
     if (m.foto) ler('arquivos', m.arq).then(b => b && e.append(h('img', { alt: m.nome, src: URL.createObjectURL(b) }))); else e.append(h('span', { html: IC.clipe }), m.nome); return e;
   }));
 }
@@ -177,7 +182,7 @@ function digitou(i, ta) {
 }
 
 // ---------- gravação ----------
-const grav = new Gravador(est => { if (est === 'caiu') aviso('O sistema tomou o microfone. Toque nele para continuar gravando.'); cabeca(); });
+const grav = new (nativo ? GravadorNativo : Gravador)(est => { if (est === 'caiu') aviso('O sistema tomou o microfone. Toque nele para continuar gravando.'); cabeca(); });
 function cabeca() {
   const g = grav.ativo, tem = nota.estado === 'aberta' && nota.audio.length > 0; document.body.classList.toggle('gravando', g); bMic.setAttribute('aria-label', g ? 'Gravando. Toque para parar de gravar' : 'Gravar'); bMic.setAttribute('aria-pressed', String(g));
   elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; relogio();
@@ -187,7 +192,7 @@ setInterval(relogio, 250);
 let ocupado = false;
 async function alternarMic() {
   if (ocupado) return; ocupado = true; tatil();
-  try { if (grav.ativo) await grav.pausar(); else { if (!window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); } } catch { aviso('O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
+  try { if (grav.ativo) await grav.pausar(); else { if (!nativo && !window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); } } catch { aviso('O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
 }
 async function encerrar() {
   if (ocupado) return; ocupado = true; tatil(18); fecharPalavra(); const n = nota;
@@ -197,9 +202,9 @@ async function encerrar() {
 }
 
 // ---------- IA no aparelho ----------
-let ouvido, espera = {}, baixou = localStorage.getItem('codice.modelo') === '1', baixa = 0; const anda = {};
+let ouvido, espera = {}, baixou = !!nativo || localStorage.getItem('codice.modelo') === '1', baixa = 0; const anda = {};
 function trabalhador() {
-  if (ouvido) return ouvido; ouvido = new Worker(new URL('./ouvido.js', import.meta.url), { type: 'module' });
+  if (ouvido) return ouvido; ouvido = new Worker(new URL('./ouvido.js' + (nativo ? '?local' : ''), import.meta.url), { type: 'module' });
   ouvido.onmessage = ({ data: d }) => {
     if (d.t === 'baixando') { baixa = Math.min(.99, d.feito / d.total); progresso(); }
     else if (d.t === 'pronto') { baixou = true; localStorage.setItem('codice.modelo', '1'); progresso(); }
@@ -225,7 +230,7 @@ async function processarJa(n) {
 }
 function situacao(n) {
   const a = anda[n.id]; if (a) return !baixou ? `Baixando a IA do aparelho, ${Math.round(baixa * 100)}%` : `Transcrevendo, ${Math.min(99, Math.round((a.k + a.p) / a.n * 100))}%`;
-  return n.estado === 'fila' ? 'Na fila para transcrever' : n.estado === 'erro' ? 'A transcrição falhou. Toque para tentar de novo' : n.estado === 'pronta' ? (n.validada ? 'Resumo validado' : 'Resumo pronto para validar') : n.audio.length ? 'Gravação aberta' : '';
+  return n.estado === 'fila' ? 'Na fila para transcrever' : n.estado === 'erro' ? 'A transcrição falhou. Toque para tentar de novo' : n.estado === 'pronta' ? (n.validada ? 'Resumo validado' : 'Resumo pronto para validar') : '';
 }
 function progresso() { if (gaveta.classList.contains('on')) listar(); if (nota && nota.estado !== 'aberta' && nota.estado !== 'pronta') pintarLeitura(); const b = $('.baixa'); if (b) b.textContent = baixou ? 'IA do aparelho pronta. Funciona sem internet.' : baixa ? `Baixando a IA do aparelho, ${Math.round(baixa * 100)}%` : 'A IA do aparelho ainda não foi baixada (cerca de 90 MB).'; }
 function anotacoes(n) {
@@ -257,10 +262,29 @@ async function anexar(fs) {
 // ---------- notas guardadas ----------
 function abrirGaveta(on) { if (on) { fecharPalavra(); listar(); } gaveta.classList.toggle('on', on); veu.classList.toggle('on', on); gaveta.inert = !on; }
 function miniTitulo(n) { const ts = n.paginas[0].tracos.filter(noTitulo); if (n.titulo || !ts.length) return null; const c = h('canvas', { class: 'mini', width: 460, height: 68 }), b = ts.map(t => limites(t.p)), x = Math.min(...b.map(q => q.x)) - 3, y = Math.min(...b.map(q => q.y)) - 3, X = Math.max(...b.map(q => q.X)), Y = Math.max(...b.map(q => q.Y)), k = Math.min(1.9, 440 / (X - x + 3), 62 / (Y - y + 3)), g = c.getContext('2d'); g.translate(-x * k, -y * k); ts.forEach(t => traco(g, t.p, corTinta(), k, 2.8)); return c; }
+// ---------- arquivos da nota ----------
+const peso = b => b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} KB` : `${(b / 1e6).toFixed(1).replace('.', ',')} MB`;
+const temArquivos = n => n.audio.length || n.paginas.some(p => p.midias.length);
+async function arquivosDe(n) {
+  const g = { foto: [], fita: [], video: [], doc: [] }; let k = 0;
+  for (const s of n.audio) if (!s.arquivo) { const b = await blobDe(s); g.fita.push({ nome: `Parte ${++k}`, b, dur: s.dur, ini: s.ini }); }
+  for (const p of n.paginas) for (const m of p.midias) { const b = await ler('arquivos', m.arq); if (!b) continue; const a = n.audio.find(x => x.arquivo === m.arq); g[m.foto ? 'foto' : /^video/.test(b.type) ? 'video' : /^audio/.test(b.type) ? 'fita' : 'doc'].push({ nome: m.nome, b, dur: a?.dur, ini: a?.ini }); }
+  if (k === 1) g.fita.find(a => a.nome === 'Parte 1').nome = 'Gravação'; return g;
+}
+function verArquivo(n, tipo, a) {
+  if (tipo === 'doc' && nativo) return void entregar([new File([a.b], a.nome, { type: a.b.type })]); const u = URL.createObjectURL(a.b); if (tipo === 'doc') return void window.open(u);
+  const m = tipo === 'foto' ? h('img', { src: u, alt: a.nome }) : tipo === 'video' ? h('video', { src: u, controls: true, playsinline: true }) : h('audio', { src: u, controls: true }), v = h('div', { class: 'visor', role: 'dialog', 'aria-label': a.nome }, h('header', {}, h('span', {}, a.nome), h('button', { onclick: () => { m.pause?.(); URL.revokeObjectURL(u); v.remove(); } }, 'Fechar')), m); document.body.append(v); m.play?.().catch(() => { });
+}
+const abertos = new Set();
+async function desdobrar(n, cx) {
+  const g = await arquivosDe(n), T = Object.values(g).flat().reduce((s, a) => s + a.b.size, 0), pl = (q, um, mais) => `${q} ${q > 1 ? mais : um}`;
+  const rot = { foto: q => pl(q.length, 'foto', 'fotos'), fita: q => `${q.length > 1 && q.some(a => !/^(Parte|Gravação)/.test(a.nome)) ? pl(q.length, 'gravação', 'gravações') : 'Gravação'}, ${ex.tempo(q.reduce((s, a) => s + (a.dur || 0), 0) / 1000)}`, video: q => pl(q.length, 'vídeo', 'vídeos'), doc: q => pl(q.length, 'arquivo', 'arquivos') };
+  cx.replaceChildren(...Object.entries(g).filter(([, q]) => q.length).map(([t, q]) => { const dentro = h('div', { class: 'itens-arq', hidden: true }, q.map(a => h('button', { onclick: () => verArquivo(n, t, a) }, t === 'foto' ? h('img', { alt: '', src: URL.createObjectURL(a.b) }) : null, h('span', {}, a.nome), h('small', {}, [a.dur ? ex.tempo(a.dur / 1000) : '', peso(a.b.size)].filter(Boolean).join(', '))))); return h('div', {}, h('button', { class: 'grupo', onclick: () => { if (q.length === 1) verArquivo(n, t, q[0]); else dentro.hidden = !dentro.hidden; } }, h('i', { html: IC[t] }), h('span', {}, rot[t](q)), h('small', {}, peso(q.reduce((s, a) => s + a.b.size, 0)))), dentro); }), h('p', { class: 'total' }, h('span', {}, 'Total da nota'), h('span', {}, peso(T))));
+}
 function listar() {
   const ns = [...notas.values()].filter(temAlgo).sort((a, b) => b.criada - a.criada);
   gaveta.replaceChildren(h('div', { class: 'g-topo' }, h('button', { class: 'indice', 'aria-label': 'Fechar o índice de notas', html: IC.lista, onclick: () => abrirGaveta(false) }), h('strong', {}, 'Scopo'), h('button', { class: 'nova', onclick: async () => { if (grav.ativo) return aviso('Encerre a gravação antes de abrir outra nota.'); abrir(nova()); abrirGaveta(false); } }, 'Nova nota')),
-    h('div', { class: 'g-lista' }, ns.length ? ns.map(n => { const s = situacao(n); return h('button', { class: n.id === nota.id ? 'aqui' : '', onclick: () => { if (grav.ativo && n.id !== nota.id) return aviso('Encerre a gravação antes de abrir outra nota.'); if (n.estado === 'erro' && !anda[n.id]) { n.estado = 'fila'; processar(n); } abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); abrirGaveta(false); } }, miniTitulo(n) || h('b', {}, ex.nomeDa(n)), h('small', {}, [`${ex.dia(n.criada)} ${ex.hora(n.criada)}`, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', ')), s ? h('small', { class: 'sit' }, s) : null); }) : h('p', {}, 'Suas reuniões aparecem aqui quando você encerrar a primeira.')),
+    h('div', { class: 'g-lista' }, ns.length ? ns.map(n => { const s = situacao(n); const cx = h('div', { class: 'arqs', hidden: !abertos.has(n.id) }); if (abertos.has(n.id)) desdobrar(n, cx); return h('div', { class: 'item' + (n.id === nota.id ? ' aqui' : '') }, h('button', { class: 'nome', onclick: () => { if (grav.ativo && n.id !== nota.id) return aviso('Encerre a gravação antes de abrir outra nota.'); if (n.estado === 'erro' && !anda[n.id]) { n.estado = 'fila'; processar(n); } abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); abrirGaveta(false); } }, miniTitulo(n) || h('b', {}, ex.nomeDa(n)), h('small', {}, [`${ex.dia(n.criada)} ${ex.hora(n.criada)}`, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', ')), s ? h('small', { class: 'sit' }, s) : null), temArquivos(n) ? h('button', { class: 'clipe', 'aria-label': 'Ver os arquivos da nota', 'aria-expanded': String(abertos.has(n.id)), html: IC.clipe, onclick: e => { const on = !abertos.has(n.id); abertos[on ? 'add' : 'delete'](n.id); cx.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) desdobrar(n, cx); } }) : null, cx); }) : h('p', {}, 'Suas reuniões aparecem aqui quando você encerrar a primeira.')),
     h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }))); progressoTexto();
 }
 function progressoTexto() { const b = $('.baixa'); if (b) b.textContent = baixou ? 'IA do aparelho pronta. Funciona sem internet.' : baixa ? `Baixando a IA do aparelho, ${Math.round(baixa * 100)}%` : 'A IA do aparelho ainda não foi baixada (cerca de 90 MB).'; }
@@ -334,7 +358,7 @@ async function desenhos(n) {
   } return o ? `\n## Páginas do caderno\n${o}` : '';
 }
 const montarMd = async (n, r) => ex.obsidian(n, r) + await desenhos(n);
-const descer = (b, nome) => { const a = h('a', { href: URL.createObjectURL(b), download: nome }); document.body.append(a); a.click(); a.remove(); };
+const descer = (b, nome) => { if (nativo) return entregar([new File([b], nome, { type: b.type })]); const a = h('a', { href: URL.createObjectURL(b), download: nome }); document.body.append(a); a.click(); a.remove(); };
 async function paraObsidian(n, r) { try { const p = montarMd(n, r); if (window.ClipboardItem && navigator.clipboard?.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(t => new Blob([t], { type: 'text/plain' })) })]); else await navigator.clipboard.writeText(await p); } catch { return baixar(null, n, r); } n.obs = 'sim'; salvar(n, true); location.href = `obsidian://new?file=${encodeURIComponent('Reuniões/' + ex.arquivoDa(n))}&clipboard=true`; pintarLeitura(); }
 async function baixar(_, n, r) { descer(new Blob([await montarMd(n, r)], { type: 'text/markdown' }), ex.arquivoDa(n) + '.md'); n.obs = 'sim'; salvar(n, true); pintarLeitura(); }
 const ext = t => /mp4|m4a|aac/.test(t) ? 'm4a' : /webm/.test(t) ? 'webm' : /wav/.test(t) ? 'wav' : /mpeg|mp3/.test(t) ? 'mp3' : 'bin';
@@ -342,7 +366,7 @@ async function sons(n) { const o = []; for (const [i, s] of n.audio.entries()) {
 function fundo(n, r) {
   const cola = h('textarea', { placeholder: 'Cole aqui a resposta da sua IA', 'aria-label': 'Resposta da sua IA', rows: 3 });
   return h('section', { class: 'fundo' }, h('h2', {}, 'Aprofundar com a sua IA'), h('p', {}, 'Manda o áudio, a transcrição e o pedido pronto. A resposta volta para cá e melhora o perfil de cada participante.'),
-    h('div', { class: 'botoes' }, h('button', { class: 'cheio', onclick: async () => { const fs = [new File([ex.pacoteIA(n, r)], ex.arquivoDa(n) + ' - pedido.txt', { type: 'text/plain' }), ...await sons(n)]; if (navigator.canShare?.({ files: fs })) { try { await navigator.share({ files: fs, title: ex.nomeDa(n) }); return; } catch (e) { if (e.name === 'AbortError') return; } } fs.forEach((f, i) => setTimeout(() => descer(f, f.name), i * 400)); aviso('Baixei o pedido e o áudio. Anexe os dois na sua IA.'); } }, 'Mandar áudio e transcrição'), h('button', { onclick: async () => { try { await navigator.clipboard.writeText(ex.pacoteIA(n, r)); aviso('Pedido copiado com a transcrição. Cole na sua IA.'); } catch { aviso('O navegador bloqueou a cópia.'); } } }, 'Copiar só o texto')),
+    h('div', { class: 'botoes' }, h('button', { class: 'cheio', onclick: async () => { const fs = [new File([ex.pacoteIA(n, r)], ex.arquivoDa(n) + ' - pedido.txt', { type: 'text/plain' }), ...await sons(n)]; if (nativo) return entregar(fs); if (navigator.canShare?.({ files: fs })) { try { await navigator.share({ files: fs, title: ex.nomeDa(n) }); return; } catch (e) { if (e.name === 'AbortError') return; } } fs.forEach((f, i) => setTimeout(() => descer(f, f.name), i * 400)); aviso('Baixei o pedido e o áudio. Anexe os dois na sua IA.'); } }, 'Mandar áudio e transcrição'), h('button', { onclick: async () => { try { await navigator.clipboard.writeText(ex.pacoteIA(n, r)); aviso('Pedido copiado com a transcrição. Cole na sua IA.'); } catch { aviso('O navegador bloqueou a cópia.'); } } }, 'Copiar só o texto')),
     cola, h('button', { onclick: async () => { let j; try { j = ex.lerResposta(cola.value); } catch { return aviso('Não achei o bloco de resposta. Copie a resposta inteira da IA e cole de novo.'); } n.fundo = j; if (j.resumo) n.resumo = j.resumo; n.validada = false; n.obs = false; for (const p of j.participantes) if (p.padroes.length) { const a = await ler('pessoas', p.nome); await gravar('pessoas', { nome: p.nome, padroes: [...new Set([...p.padroes, ...(a?.padroes || [])])].slice(0, 12), em: Date.now() }); } await salvar(n, true); aba = 'resumo'; pintarAbas(); await pintarLeitura(); tela.scrollTop = 0; aviso('Leitura aprofundada. Confira e valide o resumo.'); } }, 'Ler a resposta'));
 }
 
@@ -350,15 +374,16 @@ function fundo(n, r) {
 function consentimento() {
   const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'c-t' }, h('div', {}, h('h1', { id: 'c-t' }, 'Antes da primeira página'),
     h('ul', {}, h('li', {}, h('b', {}, 'Microfone. '), 'Grava só quando você toca nele. Enquanto grava, ele fica cinza, com o cronômetro e o stop ao lado.'), h('li', {}, h('b', {}, 'Câmera. '), 'É nossa e fotografa documentos. Abrir a câmera não interrompe o áudio.'), h('li', {}, h('b', {}, 'Tudo no aparelho. '), 'Áudio, notas e transcrição não saem daqui, a menos que você mande.'), h('li', {}, h('b', {}, 'Quem está na sala. '), 'Avisar os participantes da gravação é responsabilidade sua.'), h('li', {}, h('b', {}, 'Virar a página. '), 'Arraste pela margem ou com dois dedos.')),
-    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { const f = await navigator.mediaDevices.getUserMedia({ audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); trabalhador().postMessage({ t: 'carregar' }); } }, 'Concordo, abrir o caderno'), h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
+    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { if (nativo) await chamar('permitir'); const f = await navigator.mediaDevices.getUserMedia(nativo ? { video: true } : { audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); if (!nativo) trabalhador().postMessage({ t: 'carregar' }); } }, 'Concordo, abrir o caderno'), nativo ? null : h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
   document.body.append(d); d.querySelector('button').focus();
 }
 let larg = innerWidth; addEventListener('resize', () => { const teclado = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && innerWidth === larg; larg = innerWidth; if (teclado || aba !== 'caderno' || !nota) return; fecharPalavra(); vivo = null; const eb = book, i = eb ? vista * 2 : Math.round(mesa.scrollTop / altFolha()) * porFolha; vista = i >> 1; montar(); if (!book) mesa.scrollTop = Math.floor(i / porFolha) * altFolha(); });
 escuro.addEventListener('change', () => { if (aba === 'caderno') els.forEach(P => P?.pint && pintar(P)); else pintarLeitura(); });
 addEventListener('pagehide', () => { if (nota) salvar(nota, true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && nota) { fecharPalavra(); salvar(nota, true); } });
-document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false }); // sem zoom, regra dos apps
+addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false }); addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault());
 // O service worker guarda o app para uso sem internet e libera vários núcleos para a transcrição.
-if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)); if (!crossOriginIsolated && !sessionStorage.getItem('codice.r')) { sessionStorage.setItem('codice.r', '1'); await Promise.race([navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller || new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok))), new Promise(ok => setTimeout(ok, 5000))]); location.reload(); await new Promise(() => { }); } } catch { } }
+if (!nativo && 'serviceWorker' in navigator) { try { await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)); if (!crossOriginIsolated && !sessionStorage.getItem('codice.r')) { sessionStorage.setItem('codice.r', '1'); await Promise.race([navigator.serviceWorker.ready.then(() => navigator.serviceWorker.controller || new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok))), new Promise(ok => setTimeout(ok, 5000))]); location.reload(); await new Promise(() => { }); } } catch { } }
 cal.preparar(await (await fetch(new URL('./glifos.json', import.meta.url))).json());
 for (const n of await todos('notas')) notas.set(n.id, n);
 gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length).sort((a, b) => b.criada - a.criada)[0] || nova());
