@@ -26,6 +26,7 @@ const IC = {
   quad: '<svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15zM9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15"/></svg>',
   sol: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2M6.1 6.1l1.4 1.4M16.5 16.5l1.4 1.4M17.9 6.1l-1.4 1.4M7.5 16.5l-1.4 1.4"/></svg>',
   lua: '<svg viewBox="0 0 24 24"><path d="M19.2 14.3A7.8 7.8 0 0 1 9.7 4.8a7.8 7.8 0 1 0 9.5 9.5z"/></svg>',
+  vira: '<svg viewBox="0 0 24 24"><path d="M19.5 17.5C19 10.5 13.5 7 5 8.6M9.6 4.4 4.6 8.7l5.2 3.9"/></svg>',
   lapis: '<svg viewBox="0 0 24 24"><path d="M4.4 19.6l1-4.4L16.2 4.5l3.3 3.3L8.8 18.6zM14 6.8l3.2 3.2M5.4 15.2l3.4 3.4"/></svg>',
   tecl: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.4" rx="1.6"/><path d="M6 9.8h.1M9 9.8h.1M12 9.8h.1M15 9.8h.1M18 9.8h.1M6 12.4h.1M9 12.4h.1M12 12.4h.1M15 12.4h.1M18 12.4h.1M8 15.2h8"/></svg>',
   cam: '<svg viewBox="0 0 24 24"><path d="M3.4 8.2h4l1.7-2.7h5.8l1.7 2.7h4v10.4H3.4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
@@ -69,6 +70,9 @@ function geometria() {
   espiral.hidden = pilha.hidden = book; const a = mesa.clientHeight, H = nota.linhas * L; esc = book ? Math.min((w - 16) / 2 / nota.W, (a - 12) / H) : Math.min(w, 900) / nota.W;
 }
 const obs = new IntersectionObserver(es => es.forEach(e => { const p = e.target._p; if (e.isIntersecting) pintar(p); else if (p) { p.cv.width = 0; p.pint = false; } }), { root: mesa, rootMargin: '60% 0px' });
+// a setinha de virar: toque ou arraste a partir dela. Fica longe da borda, onde começam os gestos do aparelho
+const vira = d => h('button', { class: 'vira' + (d < 0 ? ' atras' : ''), 'data-d': d, 'aria-label': d > 0 ? 'Virar página' : 'Voltar página', onclick: e => { if (!e.detail) virar(d); } }, h('span', { html: IC.vira }), d > 0 ? 'virar página' : 'voltar página');
+const naBorda = e => e.clientX < 30 || e.clientX > innerWidth - 30 || e.clientY < 30 || e.clientY > innerHeight - 30;
 function criarPag(i) {
   const p = nota.paginas[i], w = nota.W * esc, H = nota.linhas * L * esc, m = colE(nota) * esc + 6 * esc, topo = i ? 0 : 3;
   const cv = h('canvas'), ta = h('textarea', { 'aria-label': `Página ${i + 1}`, spellcheck: 'true', style: `top:${topo * L * esc}px;left:${m}px;width:${w - m - 12 * esc}px;height:${(nota.linhas - topo) * L * esc}px` });
@@ -79,7 +83,7 @@ function criarPag(i) {
     const lo = h('input', { placeholder: 'Local', 'aria-label': 'Local', value: nota.local, oninput: e => { nota.local = e.target.value; salvar(); } });
     el.append(h('div', { class: 'cab' }, t, h('div', { class: 'meta' }, h('span', {}, `${ex.dia(nota.criada)}  ${ex.hora(nota.criada)}`), lo)));
   }
-  const mid = h('div', { class: 'midias' }); el.append(ta, mid, cv); if (book) el.append(h('span', { class: 'num' }, i + 1)); const P = { i, el, cv, ta, mid, pint: false }; el._p = P; midias(P); return P;
+  const mid = h('div', { class: 'midias' }); el.append(ta, mid, cv); if (book) { el.append(h('span', { class: 'num' }, i + 1)); if (i % 2) el.append(vira(1)); else if (i) el.append(vira(-1)); } const P = { i, el, cv, ta, mid, pint: false }; el._p = P; midias(P); return P;
 }
 const noTitulo = t => t.p[1] < L * 2.15;
 function midias(P) {
@@ -106,7 +110,7 @@ function montar() {
 }
 // em pé, cada tela é uma folha inteira; as páginas trocam na vertical, uma por vez
 let porFolha = 1, altF = 1; const altFolha = () => altF, folhaAtual = () => Math.round(mesa.scrollTop / altF);
-function porNaFolha(i) { const P = criarPag(i); els[i] = P; let f = mesa.lastElementChild; if (i % porFolha === 0) mesa.append(f = h('section', { class: 'folha-v', style: `height:${altFolha()}px;--l:${L * esc}px;--m:${colE(nota) * esc}px;--e:${esc}` }, h('div', { class: 'papel' }), h('span', { class: 'num' }, i / porFolha + 1))); f.append(P.el); obs.observe(P.el); }
+function porNaFolha(i) { const P = criarPag(i); els[i] = P; let f = mesa.lastElementChild; if (i % porFolha === 0) mesa.append(f = h('section', { class: 'folha-v', style: `height:${altFolha()}px;--l:${L * esc}px;--m:${colE(nota) * esc}px;--e:${esc}` }, h('div', { class: 'papel' }), h('span', { class: 'num' }, i / porFolha + 1), i ? vira(-1) : null, vira(1))); f.append(P.el); obs.observe(P.el); }
 function irFolha(n) { n = Math.max(0, n); const d = n - folhaAtual(); cancelAnimationFrame(inercia); if (Math.abs(d) === 1 && !folha) { pegarFolha(d); if (folha) { soltarFolha(9); return; } } mesa.scrollTop = n * altF; }
 const par = i => { garantir(i); if (!els[i]) els[i] = criarPag(i); if (!els[i].pint) pintar(els[i]); return els[i].el; };
 function mostrarPar() { mesa.replaceChildren(h('div', { class: 'aberto' }, par(vista * 2), par(vista * 2 + 1), h('i', { class: 'lombada' }))); }
@@ -151,7 +155,7 @@ function pegarBloco(d) {
 }
 function girar(p) { folha.p = Math.max(0, Math.min(1, p)); folha.girar(folha.p); }
 function soltarFolha(vel = 0) {
-  if (!folha || folha.solta) return; const F = folha; F.solta = true; const vai = F.p > .3 || vel > .35, de = F.p, ate = vai ? 1 : 0, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 160 + 440 * Math.abs(ate - de);
+  if (!folha || folha.solta) return; const F = folha; F.solta = true; const vai = !F.volta && (F.p > .3 || vel > .35), de = F.p, ate = vai ? 1 : 0, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 160 + 440 * Math.abs(ate - de);
   const q = t => { if (folha !== F) return; const k = Math.max(0, Math.min(1, (t - t0) / dur)), s = de > .05 ? 1 - (1 - k) ** 2 : k * k * (3 - 2 * k); girar(de + (ate - de) * s); if (k < 1) requestAnimationFrame(q); else { folha = null; if (vai) tatil(6); F.tirar(); F.fim(vai); } }; requestAnimationFrame(q);
 }
 function virar(d) { fecharPalavra(); pegarFolha(d); if (folha) { folha.p = .01; soltarFolha(1); } }
@@ -162,11 +166,12 @@ const alvo = e => { const el = document.elementsFromPoint(e.clientX, e.clientY).
 function pressao(e, v) { return e.pointerType === 'pen' && e.pressure ? .15 + e.pressure * .85 : Math.max(.3, .72 - v * .16); }
 mesa.addEventListener('pointerdown', e => {
   if (folha && !pan) return; dedos.set(e.pointerId, e); if (e.pointerType === 'pen') penVista = true;
-  if (!lapisOn) { if (!mesa.classList.contains('curta') && e.pointerType === 'touch') pan = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.timeStamp, tecl: true }; return; }
+  const seta = e.target.closest?.('.vira'); if (seta && !vivo && !pan && e.button <= 0) { e.preventDefault(); fecharPalavra(); pan = { x: e.clientX, y: e.clientY, t: e.timeStamp, seta: +seta.dataset.d }; mesa.setPointerCapture(e.pointerId); return; }
+  if (!lapisOn) { if (!mesa.classList.contains('curta') && e.pointerType === 'touch' && !naBorda(e)) pan = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.timeStamp, tecl: true }; return; }
   if (e.button > 0) return; e.preventDefault(); document.activeElement?.blur?.();
   const a = alvo(e), r = mesa.getBoundingClientRect(), dedo = e.pointerType === 'touch';
-  const borda = dedo && a && (book ? (a.P.i % 2 ? a.r.right - e.clientX < 26 : e.clientX - a.r.left < Math.max(22, MARGEM * esc * .7)) : e.clientX - r.left < Math.max(22, MARGEM * esc * .8));
-  if (dedo && (dedos.size > 1 || penVista || borda || !a)) { if (vivo) { vivo = null; if (els[pan?.pag]) 0; redesenharVivo(); } const m = centro(); pan = { x: m.x, y: m.y, t: e.timeStamp, sy: mesa.scrollTop, v: 0 }; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); return; }
+  if (dedo && !a && naBorda(e)) { dedos.delete(e.pointerId); return; } // começou na borda: é gesto do aparelho
+  if (dedo && (dedos.size > 1 || penVista || !a)) { if (vivo) { vivo = null; if (els[pan?.pag]) 0; redesenharVivo(); } const m = centro(); pan = { x: m.x, y: m.y, t: e.timeStamp, sy: mesa.scrollTop, v: 0 }; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); return; }
   if (!a || pan) return; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); comecar(e, a);
 });
 const centro = () => { const v = [...dedos.values()]; return { x: v.reduce((s, e) => s + e.clientX, 0) / v.length, y: v.reduce((s, e) => s + e.clientY, 0) / v.length }; };
@@ -185,7 +190,7 @@ function ponto(e) {
 mesa.addEventListener('pointermove', e => {
   if (dedos.has(e.pointerId)) dedos.set(e.pointerId, e);
   if (vivo?.id === e.pointerId) { const c = e.getCoalescedEvents?.(); for (const q of c?.length ? c : [e]) ponto(q); return; }
-  if (!pan || !dedos.has(e.pointerId)) return; const m = centro();
+  if (!pan || !dedos.has(e.pointerId)) return; const m = centro(); pan.foi = Math.max(pan.foi || 0, Math.hypot(m.x - pan.x, m.y - pan.y));
   if (book) { const dx = m.x - pan.x; if (!folha && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(m.y - pan.y)) { fecharPalavra(); pegarFolha(dx < 0 ? 1 : -1); } if (folha) girar(-folha.d * dx / folha.w); pan.vx = Math.abs(dx) / Math.max(1, e.timeStamp - pan.t); }
   else { const dy = m.y - pan.y; if (!folha && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(m.x - pan.x)) { fecharPalavra(); pegarFolha(dy < 0 ? 1 : -1); } if (folha) girar(-folha.d * dy / folha.w); pan.vx = -(folha?.d || 1) * dy / Math.max(1, e.timeStamp - pan.t); }
 });
@@ -199,7 +204,7 @@ const soltou = e => {
     const b = limites(t.p); if (!palavra) palavra = { P: V.P, t: [], b }; else palavra.b = { x: Math.min(palavra.b.x, b.x), y: Math.min(palavra.b.y, b.y), X: Math.max(palavra.b.X, b.X), Y: Math.max(palavra.b.Y, b.Y) }; palavra.t.push(t);
     clearTimeout(tPal); tPal = setTimeout(fecharPalavra, 900); crescer(V.P.i); salvar(); return;
   }
-  if (pan && !dedos.size) { const q = pan; pan = null; if (folha) return soltarFolha(q.vx || 0); }
+  if (pan && !dedos.size) { const q = pan; pan = null; if (folha) { if (e.type === 'pointercancel') { folha.volta = true; } return soltarFolha(q.vx || 0); } if (q.seta && e.type === 'pointerup' && (q.foi || 0) < 10) virar(q.seta); }
 };
 mesa.addEventListener('pointerup', soltou); mesa.addEventListener('pointercancel', e => { if (vivo?.id === e.pointerId) { vivo = null; redesenharVivo(); } soltou(e); });
 mesa.addEventListener('scroll', () => { const u = els[els.length - 1]; if (!book && u && mesa.scrollTop + mesa.clientHeight * 1.6 > mesa.scrollHeight) crescer(nota.paginas.length - 1);   if (!lapisOn && !book && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { clearTimeout(tParou); tParou = setTimeout(() => { if (!pan && !dedos.size) irFolha(Math.round(mesa.scrollTop / altFolha())); }, 140); }
@@ -443,11 +448,11 @@ function login() {
 }
 
 // ---------- começo ----------
-const dicas = () => mostrarDicas({ h, IC, tatil, corTinta, glifos, L }).then(() => localStorage.setItem('scopo.dicas', '1'));
+const dicas = () => mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira, deitado: book }).then(() => localStorage.setItem('scopo.dicas2', '1'));
 function consentimento() {
   const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'c-t' }, h('div', {}, h('h1', { id: 'c-t' }, 'Antes da primeira página'),
-    h('ul', {}, h('li', {}, h('b', {}, 'Microfone. '), 'Grava só quando você toca nele. Enquanto grava, ele fica cinza, com o cronômetro e o stop ao lado.'), h('li', {}, h('b', {}, 'Câmera. '), 'É nossa e fotografa documentos. Abrir a câmera não interrompe o áudio.'), h('li', {}, h('b', {}, 'Tudo no aparelho. '), 'Áudio, notas e transcrição não saem daqui, a menos que você mande.'), h('li', {}, h('b', {}, 'Quem está na sala. '), 'Avisar os participantes da gravação é responsabilidade sua.'), h('li', {}, h('b', {}, 'Virar a página. '), 'Arraste pela margem ou com dois dedos.')),
-    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { if (nativo) await chamar('permitir'); const f = await navigator.mediaDevices.getUserMedia(nativo ? { video: true } : { audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); if (!nativo) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas')) dicas(); } }, 'Concordo, abrir o caderno'), nativo ? null : h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
+    h('ul', {}, h('li', {}, h('b', {}, 'Microfone. '), 'Grava só quando você toca nele. Enquanto grava, ele fica cinza, com o cronômetro e o stop ao lado.'), h('li', {}, h('b', {}, 'Câmera. '), 'É nossa e fotografa documentos. Abrir a câmera não interrompe o áudio.'), h('li', {}, h('b', {}, 'Tudo no aparelho. '), 'Áudio, notas e transcrição não saem daqui, a menos que você mande.'), h('li', {}, h('b', {}, 'Quem está na sala. '), 'Avisar os participantes da gravação é responsabilidade sua.'), h('li', {}, h('b', {}, 'Virar a página. '), 'Toque na setinha, arraste a partir dela ou use dois dedos.')),
+    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { if (nativo) await chamar('permitir'); const f = await navigator.mediaDevices.getUserMedia(nativo ? { video: true } : { audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); if (!nativo) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas2')) dicas(); } }, 'Concordo, abrir o caderno'), nativo ? null : h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
   document.body.append(d); d.querySelector('button').focus();
 }
 let larg = innerWidth; addEventListener('resize', () => { const teclado = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && innerWidth === larg; larg = innerWidth; mesa.classList.toggle('curta', teclado && !book && mesa.clientHeight < altF - 60); if (teclado || aba !== 'caderno' || !nota) return; fecharPalavra(); vivo = null; const eb = book, i = eb ? vista * 2 : Math.round(mesa.scrollTop / altFolha()) * porFolha; vista = i >> 1; montar(); if (!book) mesa.scrollTop = Math.floor(i / porFolha) * altFolha(); });
@@ -461,4 +466,4 @@ const glifos = await (await fetch(new URL('./glifos.json', import.meta.url))).js
 for (const n of await todos('notas')) notas.set(n.id, n);
 if (!entrou()) await login();
 gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length).sort((a, b) => b.criada - a.criada)[0] || nova());
-if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila').forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas') && nota.estado === 'aberta' && !nota.audio.length) dicas(); }
+if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila').forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas2') && nota.estado === 'aberta' && !nota.audio.length) dicas(); }
