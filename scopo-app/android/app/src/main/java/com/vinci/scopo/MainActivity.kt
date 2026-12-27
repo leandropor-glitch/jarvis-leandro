@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(b)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         web = WebView(this); setContentView(web)
-        ViewCompat.setOnApplyWindowInsetsListener(web) { v, i -> val s = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); (v.parent as? android.view.View)?.setBackgroundColor(if (escuro ?: (resources.configuration.uiMode and 48 == 32)) 0xFF080A0D.toInt() else 0xFFFAF9F6.toInt()); WindowInsetsCompat.CONSUMED }
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, i -> val s = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); (v.parent as? android.view.View)?.setBackgroundColor(if (escuro ?: (resources.configuration.uiMode and 48 == 32)) 0xFF000000.toInt() else 0xFFFAF9F6.toInt()); WindowInsetsCompat.CONSUMED }
         val pacote = WebViewAssetLoader.Builder().addPathHandler("/_gravacao/") { p -> trecho(p.removeSuffix(".m4a")).takeIf { it.exists() }?.let { WebResourceResponse("audio/mp4", null, FileInputStream(it)) } }.addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false; allowFileAccess = false; allowContentAccess = false; setSupportZoom(false); textZoom = 100 }
         web.webViewClient = object : WebViewClient() {

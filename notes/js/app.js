@@ -43,6 +43,7 @@ const IC = {
   quad: '<svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15zM9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15"/></svg>',
   sol: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2M6.1 6.1l1.4 1.4M16.5 16.5l1.4 1.4M17.9 6.1l-1.4 1.4M7.5 16.5l-1.4 1.4"/></svg>',
   lua: '<svg viewBox="0 0 24 24"><path d="M19.2 14.3A7.8 7.8 0 0 1 9.7 4.8a7.8 7.8 0 1 0 9.5 9.5z"/></svg>',
+  dedo: '<svg viewBox="0 0 24 24"><path d="M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.500V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-5.990-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820L7 15"/></svg>',
   vira: '<svg viewBox="0 0 24 24"><path d="M5 18.500h5a5 5 0 0 0 5-5V5.200M10.400 9.600L15 5l4.600 4.600"/></svg>',
   lapis: '<svg viewBox="0 0 24 24"><path d="M4.4 19.6l1-4.4L16.2 4.5l3.3 3.3L8.8 18.6zM14 6.8l3.2 3.2M5.4 15.2l3.4 3.4"/></svg>',
   borr: '<svg viewBox="0 0 24 24"><path d="M8.6 19.2l-4-4a1.6 1.6 0 0 1 0-2.3l8.3-8.3a1.6 1.6 0 0 1 2.3 0l4.2 4.2a1.6 1.6 0 0 1 0 2.3l-8.1 8.1zM8.8 8.7l6.5 6.5M8.6 19.2h11"/></svg>',
@@ -88,7 +89,7 @@ const papel = () => { const q = PAPEIS.find(p => p[0] === nota.papel) || PAPEIS[
 function trocarPapel(v) { abrirPapeis(false); if (v === nota.papel) return; fecharPalavra(); const n = book ? 0 : folhaAtual(); nota.papel = v; localStorage.setItem('scopo.papel', v); tatil(8); montar(); if (!book) mesa.scrollTop = n * altF; salvar(); }
 const bTema = h('button', { onclick: () => { const t = ehEscuro() ? 'claro' : 'escuro'; localStorage.setItem('scopo.tema', t); tatil(8); pintarTema(t); } });
 function pintarTema(t) {
-  const mudou = raiz.dataset.tema !== t; raiz.dataset.tema = t; $('meta[name=theme-color]').content = t === 'escuro' ? '#080a0d' : '#faf9f6';
+  const mudou = raiz.dataset.tema !== t; raiz.dataset.tema = t; $('meta[name=theme-color]').content = t === 'escuro' ? '#000000' : '#faf9f6';
   bTema.innerHTML = t === 'escuro' ? IC.sol : IC.lua; bTema.setAttribute('aria-label', t === 'escuro' ? 'Usar tela clara' : 'Usar tela escura'); if (nativo) Promise.resolve(chamar('tema', { escuro: t === 'escuro' })).catch(() => { });
   if (mudou && nota) { if (aba === 'caderno') els.forEach(P => P?.pint && pintar(P)); else pintarLeitura(); }
 }
@@ -102,14 +103,16 @@ $('#app').append(topo, abas, dica, mesa, tela, pe, mPapel, veu, gaveta, sonda);
 
 // ---------- papel ----------
 const medida = n => { let X = 60, Y = 60; for (const p of n.paginas) { for (const t of p.tracos) { const b = t.b ||= limites(t.p); X = Math.max(X, b.X - 10); Y = Math.max(Y, b.Y - 10); } for (const m of p.midias) { X = Math.max(X, m.x + m.w); Y = Math.max(Y, m.y + m.h); } } return { X, Y }; };
+// a distância das linhas em pontos exatos da tela: só assim um traço de um ponto sai igual em todas
+const nitido = e => { const d = devicePixelRatio || 1; return Math.max(6, Math.floor(PAUTA * e * d / 6 + .001) * 6) / (PAUTA * d); };
 // a folha vai de borda a borda em qualquer aparelho. Uma nota feita numa tela maior encolhe só o bastante para caber inteira
 function geometria() {
   const w = mesa.clientWidth, c = getComputedStyle(sonda), px = k => parseFloat(c[k]) || 0; book = w > innerHeight - 100 && w >= 540; recuo.e = px('paddingLeft'); recuo.d = px('paddingRight'); recuo.b = px('paddingBottom');
-  LP = book ? w / 2 : w; AP = mesa.clientHeight; const m = medida(nota); esc = Math.min(Math.min(innerWidth, innerHeight) < 600 ? .93 : .82, LP / m.X, AP / m.Y);
+  LP = book ? w / 2 : w; AP = mesa.clientHeight; const m = medida(nota); esc = nitido(Math.min(Math.min(innerWidth, innerHeight) < 600 ? .93 : .82, LP / m.X, AP / m.Y)); raiz.style.setProperty('--px', 1 / (devicePixelRatio || 1) + 'px');
 }
 const obs = new IntersectionObserver(es => es.forEach(e => { const p = e.target._p; if (e.isIntersecting) pintar(p); else if (p) { p.cv.width = 0; p.pint = false; } }), { root: mesa, rootMargin: '60% 0px' });
 // a setinha de virar: toque ou arraste a partir dela. Fica longe da borda, onde começam os gestos do aparelho
-const vira = d => h('button', { class: 'vira' + (d < 0 ? ' atras' : ''), 'data-d': d, 'aria-label': d > 0 ? 'Virar página' : 'Voltar página', onclick: e => { if (!e.detail) virar(d); } }, h('span', { html: IC.vira }), d > 0 ? 'virar página' : 'voltar página');
+const vira = d => h('button', { class: 'vira' + (d < 0 ? ' atras' : ''), 'data-d': d, 'aria-label': d > 0 ? 'Virar página' : 'Voltar página', onclick: e => { if (!e.detail) virar(d); } }, h('i', { class: 'dedinho', html: IC.dedo }), d > 0 ? 'virar página' : 'voltar página', h('span', { html: IC.vira }));
 const reserva = () => 52 + Math.max(14, recuo.b + 8) + (book ? 12 : 48); // a barra de baixo e, em pé, a setinha
 const naBorda = e => e.clientX < 30 || e.clientX > innerWidth - 30 || e.clientY < 30 || e.clientY > innerHeight - 30;
 // o título ocupa duas linhas na primeira página; o texto digitado para antes da barra de baixo
@@ -121,7 +124,7 @@ const encaixa = (m, i, s) => { m.value = s; return m.scrollHeight <= m.clientHei
 // o texto digitado numa tela maior: primeiro diminui um pouco a letra; se ainda não couber, passa para a página seguinte
 function ajustar() {
   const com = nota.paginas.flatMap((p, i) => p.texto ? [i] : []); if (!com.length) return; const e0 = esc; let m;
-  for (const f of [1, .92, .85, .78, .72]) { esc = e0 * f; m?.parentNode.remove(); m = medidor(); if (com.every(i => { m.style.cssText = estiloTexto(i); return encaixa(m, i, nota.paginas[i].texto); })) { m.parentNode.remove(); return; } }
+  for (const f of [1, .92, .85, .78, .72]) { esc = nitido(e0 * f); m?.parentNode.remove(); m = medidor(); if (com.every(i => { m.style.cssText = estiloTexto(i); return encaixa(m, i, nota.paginas[i].texto); })) { m.parentNode.remove(); return; } }
   m.parentNode.remove(); esc = e0; acomodar();
 }
 // com menos linhas por página, o texto digitado que não cabe passa para a página seguinte, com o minuto de cada linha
@@ -174,7 +177,7 @@ function montar() {
 }
 // em pé, cada tela é uma folha inteira; as páginas trocam na vertical, uma por vez
 const porFolha = 1; let altF = 1; const altFolha = () => altF, folhaAtual = () => Math.round(mesa.scrollTop / altF);
-function porNaFolha(i) { const P = criarPag(i); els[i] = P; mesa.append(h('section', { class: 'folha-v', style: `height:${altFolha()}px;${vars(i)}` }, h('div', { class: 'papel' }), P.el, h('span', { class: 'num' }, i + 1), i ? h('i', { class: 'volta-p' }) : null, i ? vira(-1) : null, vira(1))); obs.observe(P.el); }
+function porNaFolha(i) { const P = criarPag(i); els[i] = P; mesa.append(h('section', { class: 'folha-v', style: `height:${altFolha()}px;${vars(i)}` }, h('div', { class: 'papel' }), P.el, h('span', { class: 'num' }, i + 1), i ? vira(-1) : null, vira(1))); obs.observe(P.el); }
 function irFolha(n) { n = Math.max(0, n); const d = n - folhaAtual(); cancelAnimationFrame(inercia); if (Math.abs(d) === 1 && !folha) { pegarFolha(d); if (folha) { soltarFolha(9); return; } } mesa.scrollTop = n * altF; }
 const par = i => { garantir(i); if (!els[i]) els[i] = criarPag(i); if (!els[i].pint) pintar(els[i]); return els[i].el; };
 function mostrarPar() { mesa.replaceChildren(h('div', { class: 'aberto' }, par(vista * 2), par(vista * 2 + 1), h('i', { class: 'lombada' }))); }
