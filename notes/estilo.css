@@ -225,3 +225,4 @@ html,body{touch-action:pan-x pan-y}
 .voz summary{flex-wrap:nowrap!important;gap:10px!important}.voz summary b{flex:none;font-size:14.5px!important}.voz summary span{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#leitura .voz summary .ficha{flex:none;padding:0 12px;font-size:13.5px}.voz summary>i{flex:none;margin-left:-4px}
 body:has(.dicas) .pe{visibility:hidden}
 .demo .caixa{border-top:1px solid var(--forte)}
+.demo .folha-v>.papel::after{width:100%;height:53px;bottom:0}
