@@ -288,7 +288,7 @@ mesa.addEventListener('scroll', () => { const u = els[els.length - 1]; if (!book
 addEventListener('keydown', e => { if (book && aba === 'caderno' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { if (e.key === 'ArrowRight') virar(1); if (e.key === 'ArrowLeft') virar(-1); } });
 let tRoda = 0; mesa.addEventListener('wheel', e => { if (!book) { e.preventDefault(); if (e.timeStamp - tRoda > 420 && Math.abs(e.deltaY) > 8) { tRoda = e.timeStamp; if (!folha) irFolha(folhaAtual() + Math.sign(e.deltaY)); } return; } if (book && !folha && Math.abs(e.deltaX) > 24) virar(e.deltaX > 0 ? 1 : -1); }, { passive: false });
 function fecharPalavra() {
-  clearTimeout(tPal); const w = palavra; palavra = null; if (!w) return; const r = cal.corrigir(w.t.map(t => t.p), PAUTA, nota.papel === 'pontado' ? PAUTA / 2 : nota.papel === 'quad' ? PAUTA / 3 : PAUTA); if (!r) return;
+  clearTimeout(tPal); const w = palavra; palavra = null; if (!w) return; const r = cal.corrigir(w.t.map(t => t.p), PAUTA, nota.papel === 'pontado' || nota.papel === 'quad' ? PAUTA / 2 : PAUTA); if (!r) return;
   w.t.forEach((t, i) => { t.p = r.tracos[i]; t.b = null; }); const n = w.t.map(t => limites(t.p)), a = { x: Math.min(w.b.x, ...n.map(b => b.x)) - 4, y: Math.min(w.b.y, ...n.map(b => b.y)) - 4, X: Math.max(w.b.X, ...n.map(b => b.X)) + 4, Y: Math.max(w.b.Y, ...n.map(b => b.Y)) + 4 };
   if (w.P.pint && els[w.P.i] === w.P) pintar(w.P, a); if (vivo && vivo.P === w.P) { const V = vivo; V.lp = new Lapis(w.P.cv.getContext('2d'), corTinta(), esc * dpr()); for (let i = 0; i < V.p.length; i += 3) V.lp.ponto(V.p[i], V.p[i + 1], V.p[i + 2]); } salvar();
 }

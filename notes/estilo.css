@@ -1,6 +1,6 @@
 @font-face{font-family:Mao;src:url(fontes/shantell-sans-latin-wght-normal.woff2) format("woff2");font-weight:300 800}
 @font-face{font-family:Texto;src:url(fontes/hanken-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
-:root{color-scheme:light;--caneta:#1b3b8c;--papel:#faf9f6;--pauta:#d8d6ce;--grade:#dfddd5;--ponto:#a9a596;--forte:#c9c6bc;--tinta:#111419;--fraco:#525866;--limao:#e0ff00;--sobre:#080a0d;--face:#fff;--verm:#c8261c;--marca:#505c00;--rec:#6b7280;--fio:#e2e0d8;--sombra:0 0 0;--fino:1px;--rp:1px;--rs:.5px;--at:#080a0d;--at-i:#e0ff00;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Texto,system-ui,sans-serif}
+:root{color-scheme:light;--caneta:#1b3b8c;--papel:#faf9f6;--pauta:#d8d6ce;--grade:#dcdcdc;--ponto:#a9a596;--forte:#c9c6bc;--tinta:#111419;--fraco:#525866;--limao:#e0ff00;--sobre:#080a0d;--face:#fff;--verm:#c8261c;--marca:#505c00;--rec:#6b7280;--fio:#e2e0d8;--sombra:0 0 0;--fino:1px;--rp:1px;--rs:.5px;--at:#080a0d;--at-i:#e0ff00;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Texto,system-ui,sans-serif}
 :root[data-tema=escuro]{color-scheme:dark;--caneta:#f4f3ee;--papel:#000;--pauta:rgb(224 255 0/.62);--grade:rgb(255 255 255/.24);--ponto:rgb(255 255 255/.72);--fino:var(--px,.34px);--rp:calc(var(--px,.34px)*.95);--rs:calc(var(--px,.34px)*.5);--forte:#3a424d;--tinta:#f4f3ee;--fraco:#a3abb8;--face:#111419;--verm:#ff6a5f;--marca:#e0ff00;--rec:#8e95a2;--fio:#232833;--at:#e0ff00;--at-i:#080a0d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -71,7 +71,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 [data-papel=pontado] .papel{background:radial-gradient(circle,var(--ponto) var(--rp),transparent calc(var(--rp) + var(--rs))) right 0 top calc(var(--pl)/4)/calc(var(--pl)/2) calc(var(--pl)/2) var(--papel)}
 [data-papel=pontado] .esq .papel{background-position:0 calc(var(--pl)/4)}
 [data-papel=liso] .papel{background:var(--papel)}
-[data-papel=quad] .papel{background:linear-gradient(to top,var(--grade) var(--fino),transparent var(--fino)) 0 0/100% calc(var(--pl)/3),linear-gradient(90deg,var(--grade) var(--fino),transparent var(--fino)) 0 0/calc(var(--pl)/3) 100%,var(--papel)}
+[data-papel=quad] .papel{background:linear-gradient(to top,var(--grade) var(--fino),transparent var(--fino)) 0 0/100% calc(var(--pl)/2),linear-gradient(90deg,var(--grade) var(--fino),transparent var(--fino)) 0 0/calc(var(--pl)/2) 100%,var(--papel)}
 /* em pé: uma folha por tela */
 .folha-v{position:relative;overflow:hidden;background:var(--papel)}.folha-v .pag{background:none;overflow:visible}.folha-v>.pag>.papel{display:none}
 

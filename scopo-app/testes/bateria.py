@@ -124,7 +124,7 @@ with sync_playwright() as p:
     def assenta():
         Q="new Promise(ok=>{const q=indexedDB.open('codice');q.onsuccess=()=>{const t=q.result.transaction('notas').objectStore('notas').getAll();t.onsuccess=()=>ok(t.result[0].paginas.map(p=>p.tracos.map(t=>Math.max(...t.p.filter((_,i)=>i%3==1)))))}})"
         for nome,w,hh,e in (('iPhone em pé',390,844,.93),('iPhone deitado',844,390,.93),('iPad deitado',1180,820,.82)):
-            for v,P in (('linhas',51),('quad',17),('pontado',25.5),('liso',51)):
+            for v,P in (('linhas',51),('quad',25.5),('pontado',25.5),('liso',51)):
                 g,c=novo(w,hh,'light'); g.click('[aria-label="Tipo de folha"][aria-expanded]'); g.click(f'[data-v={v}]'); g.wait_for_timeout(300); r=g.locator('.capa').bounding_box(); ok=[]; prof=[]
                 for q in range(2 if hh<500 else 3):
                     alvo=102+51*(q+1); palavra(g,'azul',r['x']+70*e,r['y']+(alvo-7)*e,24*e,random.Random(q),0); g.wait_for_timeout(1300); y=sorted(g.evaluate(Q)[0][-4:])[-1]; prof.append(round(y-alvo,1)); ok.append(abs(((y+P/2)%P)-P/2)<5 and abs(y-alvo+7)<13)
