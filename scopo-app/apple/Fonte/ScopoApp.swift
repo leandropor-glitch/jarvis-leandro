@@ -1,6 +1,8 @@
 import SwiftUI
 import WebKit
 import AVFoundation
+import PencilKit
+import Vision
 import UniformTypeIdentifiers
 
 @main
@@ -66,6 +68,8 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         switch a {
         case "tatil": ((d["forte"] as? Bool ?? false) ? firme : leve).impactOccurred(); r(true, nil)
         case "tema": web?.window?.overrideUserInterfaceStyle = (d["escuro"] as? Bool ?? true) ? .dark : .light; r(true, nil)
+        case "leitor": r(true, nil)
+        case "ler": let ts = (d["tracos"] as? [[NSNumber]] ?? []).map { $0.map(\.doubleValue) }; Task { let s = await Leitor.ler(ts); await MainActor.run { r(s, nil) } }
         case "permitir": AVAudioApplication.requestRecordPermission { ok in DispatchQueue.main.async { r(ok ? true : nil, ok ? nil : "microfone bloqueado") } }
         case "gravar": do { try grav.gravar(id); UIApplication.shared.isIdleTimerDisabled = true; r(true, nil) } catch { r(nil, error.localizedDescription) }
         case "parar": grav.parar(); UIApplication.shared.isIdleTimerDisabled = false; r(true, nil)
@@ -102,4 +106,36 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
     }
     #endif
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { grav.parar(); w.reload() }
+}
+
+/// Lê a letra da pessoa no próprio aparelho, sem internet. Do iOS 27 em diante, pelos traços; antes disso, pela imagem deles.
+enum Leitor {
+    private static let linguas = ["pt-BR"]
+    static func ler(_ tracos: [[Double]]) async -> String {
+        let ps = tracos.map { t in stride(from: 0, to: t.count - t.count % 3, by: 3).map { (x: t[$0], y: t[$0 + 1]) } }.filter { !$0.isEmpty }
+        guard !ps.isEmpty, ps.reduce(0, { $0 + $1.count }) < 40_000 else { return "" }
+        var t = 0.0
+        let d = PKDrawing(strokes: ps.map { p in
+            let q = p.count > 1 ? p : [p[0], (x: p[0].x + 0.4, y: p[0].y)]
+            let c = q.enumerated().map { i, a in PKStrokePoint(location: CGPoint(x: a.x * 2, y: a.y * 2), timeOffset: Double(i) * 0.01, size: CGSize(width: 4.5, height: 4.5), opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2) }
+            t += Double(q.count) * 0.01 + 0.15
+            return PKStroke(ink: PKInk(.pen, color: .black), path: PKStrokePath(controlPoints: c, creationDate: Date(timeIntervalSince1970: 1_700_000_000 + t)))
+        })
+        if #available(iOS 27.0, *) {
+            let l = PKStrokeRecognizer(preferredLanguages: linguas.map { Locale.Language(identifier: $0) }); await l.updateDrawing(d)
+            if let s = await l.recognizedText(), !s.isEmpty { return s }
+        }
+        return imagem(d)
+    }
+    private static func imagem(_ d: PKDrawing) -> String {
+        let b = d.bounds.insetBy(dx: -40, dy: -40); guard b.width < 6000, b.height < 3000 else { return "" }
+        var tinta: UIImage?; UITraitCollection(userInterfaceStyle: .light).performAsCurrent { tinta = d.image(from: b, scale: 2) }
+        guard let tinta else { return "" }
+        let f = UIGraphicsImageRendererFormat(); f.scale = 2; f.opaque = true
+        let im = UIGraphicsImageRenderer(size: b.size, format: f).image { c in UIColor.white.setFill(); c.fill(CGRect(origin: .zero, size: b.size)); tinta.draw(in: CGRect(origin: .zero, size: b.size)) }
+        guard let cg = im.cgImage else { return "" }
+        let q = VNRecognizeTextRequest(); q.recognitionLevel = .accurate; q.recognitionLanguages = linguas; q.usesLanguageCorrection = true
+        try? VNImageRequestHandler(cgImage: cg).perform([q])
+        return (q.results ?? []).sorted { $0.boundingBox.minX < $1.boundingBox.minX }.compactMap { $0.topCandidates(1).first }.filter { $0.confidence >= 0.3 }.map(\.string).joined(separator: " ")
+    }
 }

@@ -3,7 +3,7 @@ import { corrigir } from './caligrafia.js';
 // Seis dicas na primeira abertura: a tela embaça e cada símbolo aparece apontado, no lugar real dele.
 const TEXTOS = [
   ['Toque e comece a reunião', 'O microfone é discreto de propósito, para não tirar a atenção da conversa. Quando grava, ele fica todo cinza.'],
-  ['Escreva à vontade', 'A gravação e a transcrição não atrapalham a sua nota. Escrever no telefone é mais difícil que no papel: se uma letra sair feia, eu conserto sem perder o seu estilo.'],
+  ['Escreva à vontade', 'A gravação e a transcrição não atrapalham a sua nota. Pode ser garrancho: eu passo a limpo, na letra que você escolher. Toque de novo no lápis para trocar finura e cor.'],
   ['Vire a página', ''],
   ['Acabou? Toque em stop', 'O áudio fica guardado. Pode fechar o aparelho e ir embora tranquilo. A transcrição continua quando você abrir de novo.'],
   ['Tudo fica guardado aqui', 'Mande o arquivo compilado para a IA da sua preferência. Ela devolve o relatório pronto: os participantes, o perfil psicológico de cada um, o que você prometeu e o que prometeram a você.'],

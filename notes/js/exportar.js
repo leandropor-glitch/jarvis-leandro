@@ -1,14 +1,17 @@
+// as palavras escritas à mão que o app passou a limpo, linha por linha
+export const escrito = p => { const g = new Map(); for (const t of p.tracos) if (t.txt != null) g.set(t.g, [...g.get(t.g) || [], t]); return [...g.values()].map(q => q.sort((a, b) => a.x - b.x)).sort((a, b) => a[0].y - b[0].y || a[0].x - b[0].x).map(q => q.map(t => t.txt).join(' ')).join('\n'); };
+export const tituloMao = n => { const ts = n.paginas[0]?.tracos.filter(t => t.p[1] < 68.85) || []; return ts.length && ts.every(t => t.txt != null) ? escrito({ tracos: ts }).replace(/\n/g, ' ') : ''; };
 const p2 = n => String(n).padStart(2, '0');
 export const tempo = s => { s = Math.max(0, s | 0); return s >= 3600 ? `${s / 3600 | 0}:${p2(s % 3600 / 60 | 0)}:${p2(s % 60)}` : `${p2(s / 60 | 0)}:${p2(s % 60)}`; };
 export const dia = t => { const d = new Date(t); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`; };
 export const hora = (t, seg) => { const d = new Date(t); return `${p2(d.getHours())}:${p2(d.getMinutes())}` + (seg ? ':' + p2(d.getSeconds()) : ''); };
-export const nomeDa = n => n.nome || n.titulo?.trim() || `${n.audio.length ? 'Reunião' : 'Nota'} de ${dia(n.criada)}, ${hora(n.criada)}`;
+export const nomeDa = n => n.nome || n.titulo?.trim() || tituloMao(n) || `${n.audio.length ? 'Reunião' : 'Nota'} de ${dia(n.criada)}, ${hora(n.criada)}`;
 export const arquivoDa = n => nomeDa(n).replace(/[\\/:*?"<>|#^[\]]+/g, '-').trim();
 const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
 const aspas = t => JSON.stringify(t || '');
 const lista = (xs, f, vazio) => xs?.length ? xs.map(x => '- ' + f(x)).join('\n') : '- ' + vazio;
 const comp = x => `${x.quem ? `[[${x.quem}]]: ` : ''}${x.texto}${x.quando?.length ? ` (${Array.isArray(x.quando) ? x.quando.join(', ') : x.quando})` : ''}`;
-const textoDigitado = n => n.paginas.map(p => p.texto?.trim()).filter(Boolean).join('\n\n');
+const textoDigitado = n => n.paginas.flatMap(p => [p.texto?.trim(), escrito(p)]).filter(Boolean).join('\n\n');
 export function transcricao(n) { return (n.falas || []).map(f => `[${tempo(f.s)}] ${n.vozes[f.v]?.nome || f.v}: ${f.texto}`).join('\n'); }
 export function obsidian(n, r) {
   const d = n.fundo || {}, ps = r.participantes.map(p => p.nome);
