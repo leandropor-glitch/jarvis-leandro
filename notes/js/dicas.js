@@ -53,7 +53,7 @@ export function mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira
     }
     // a página virando em câmera lenta, com a mesma dobra do caderno: a bolinha é o dedo, a seta é o caminho
     function virada(topo, vale) {
-      const cn = cena(topo), cx = cn.firstChild, R = cn.getBoundingClientRect(), dp = (el, w, a) => { el.style.cssText += `;width:${w}px;height:${a}px;--l:${lin}px;--m:14px;--e:1`; el.prepend(h('div', { class: 'papel' })); return el; }, letra = (el, ls, w, a) => { const m = mao(ls, lin / L * 300, 0, false), D = m.cv.width / parseFloat(m.cv.style.width), cv = h('canvas', { width: w * D, height: a * D }); m.pronta(); cv.getContext('2d').drawImage(m.cv, 12 * D, lin * D); el.append(cv); return el; };
+      const cn = cena(topo), cx = cn.firstChild, R = cn.getBoundingClientRect(), dp = (el, w, a) => { el.style.cssText += `;width:${w}px;height:${a}px;--l:${lin}px;--pl:${lin}px;--m:14px;--e:1`; el.prepend(h('div', { class: 'papel' })); return el; }, letra = (el, ls, w, a) => { const m = mao(ls, lin / L * 300, 0, false), D = m.cv.width / parseFloat(m.cv.style.width), cv = h('canvas', { width: w * D, height: a * D }); m.pronta(); cv.getContext('2d').drawImage(m.cv, 12 * D, lin * D); el.append(cv); return el; };
       const mini = h('div', { class: 'demo', 'data-papel': 'linhas' }), dedo = h('i', { class: 'dedo' }), tr = h('div', { html: '<svg class="traj"><path pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path/></svg>' }).firstChild; const lin = deitado ? 21 : 25; let w, a, frente, verso = null, alvoEl, A, B, curva;
       if (deitado) {
         a = Math.floor(Math.min(252, R.height - 6) / lin) * lin; w = Math.min(205, (R.width - 46) / 2, a * .95); mini.style.width = 2 * w + 2 + 'px';
@@ -62,10 +62,10 @@ export function mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira
       } else {
         a = Math.floor(Math.min(350, R.height - 26) / lin) * lin; w = Math.min(230, R.width - 60, a * .8); mini.style.width = w + 2 + 'px';
         const fl = (n, ls) => { const e = letra(dp(h('section', { class: 'folha-v' }), w, a), ls, w, a); e.append(h('span', { class: 'num' }, n), vira(1)); return e; };
-        frente = fl(1, ['cortina na sala', 'luz do jardim']); alvoEl = h('div', { class: 'caixa' }, frente); alvoEl.style.height = a + 'px'; mini.append(h('div', { class: 'espiral' }), alvoEl); mini._f2 = fl(2, ['proposta']);
+        frente = fl(1, ['cortina na sala', 'luz do jardim']); alvoEl = h('div', { class: 'caixa' }, frente); alvoEl.style.height = a + 'px'; mini.append(alvoEl); mini._f2 = fl(2, ['proposta']);
       }
       mini.append(tr, dedo); cx.style.width = 'auto'; cx.append(mini);
-      const M = mini.getBoundingClientRect(), S = frente.querySelector('.vira').getBoundingClientRect(); A = [S.left - M.left + S.width / 2, S.top - M.top + 24]; B = deitado ? [w * .42, A[1] - 26] : [A[0] - 10, 52];
+      const M = mini.getBoundingClientRect(), S = frente.querySelector('.vira svg').getBoundingClientRect(); A = [S.left - M.left + S.width / 2, S.top - M.top + S.height / 2]; B = deitado ? [w * .42, A[1] - 26] : [A[0] - 10, 52];
       const Q = deitado ? [(A[0] + B[0]) / 2, A[1] - 74] : [A[0] - 46, (A[1] + B[1]) / 2], em = t => [0, 1].map(k => (1 - t) ** 2 * A[k] + 2 * t * (1 - t) * Q[k] + t * t * B[k]);
       const [linha, ponta] = tr.children; linha.setAttribute('d', `M${A}Q${Q} ${B}`);
       const tela = t => { const [x, y] = em(t); dedo.style.transform = `translate(${x}px,${y}px)`; linha.style.strokeDashoffset = 1 - t; linha.style.visibility = t < .02 ? 'hidden' : ''; const [x0, y0] = em(Math.max(0, t - .04)), g = Math.atan2(y - y0, x - x0), pt = q => `${x - 13 * Math.cos(g + q)} ${y - 13 * Math.sin(g + q)}`; ponta.setAttribute('d', t > .06 ? `M${pt(.55)}L${x} ${y}L${pt(-.55)}` : ''); };
@@ -88,7 +88,7 @@ export function mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira
       if (n === 1) { const m = mao(['cortina na sala', 'proposta sexta'], larg, 1); cena(topo, m.cv); if (calmo()) m.pronta(); else m.viva(() => v === vez && d.isConnected); }
       if (n === 2) { tx.textContent = `Comece com o dedo na setinha e arraste para ${deitado ? 'a esquerda' : 'cima'}, ou só toque nela. Ela fica longe da borda para não confundir com os gestos do aparelho.`; virada(topo, () => v === vez && d.isConnected); }
       if (n === 3) { const p = cabecalho(['stop']); apontar([[p.stop, 'Toque aqui para encerrar']]); }
-      if (n === 4) { const b = document.querySelector('.topo .indice'), r = b.getBoundingClientRect(), c = h('div', { class: 'topo', style: `position:absolute;display:block;padding:0;left:${r.left}px;top:${r.top}px;height:auto` }, h('span', { class: 'indice', html: IC.lista })); palco.append(c); const y = apontar([[c.firstChild, 'O índice das suas reuniões']]); cena(y, h('ul', { class: 'tem' }, [['foto', 'Fotos'], ['fita', 'Áudio da reunião'], ['lapis', 'Suas anotações'], ['doc', 'Arquivo para a sua IA']].map(([k, t]) => h('li', { html: IC[k] }, h('span', {}, t))))); }
+      if (n === 4) { const b = document.querySelector('.topo .indice'), r = b.getBoundingClientRect(), c = h('div', { class: 'topo', style: `position:absolute;display:block;padding:0;border:0;left:${r.left}px;top:${r.top}px;height:auto` }, h('span', { class: 'indice', html: IC.lista })); palco.append(c); const y = apontar([[c.firstChild, 'O índice das suas reuniões']]); cena(y, h('ul', { class: 'tem' }, [['foto', 'Fotos'], ['fita', 'Áudio da reunião'], ['lapis', 'Suas anotações'], ['doc', 'Arquivo para a sua IA']].map(([k, t]) => h('li', { html: IC[k] }, h('span', {}, t))))); }
       if (n === 5) { const m = mao(['proposta sexta'], larg, .5); m.pronta(); cena(topo, m.cv, h('div', { class: 'd-fio' }, h('b'), h('small', {}, '1 min antes'), h('small', { style: 'left:44%' }, '30 s'), h('small', { style: 'left:84%' }, 'você anotou')), h('q', {}, 'Me manda a proposta até sexta que eu aprovo.')); }
     }
     document.body.append(d); mostrar(); d.focus({ preventScroll: true });
