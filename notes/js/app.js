@@ -104,11 +104,11 @@ $('#app').append(topo, abas, dica, mesa, tela, pe, mPapel, veu, gaveta, sonda);
 // ---------- papel ----------
 const medida = n => { let X = 60, Y = 60; for (const p of n.paginas) { for (const t of p.tracos) { const b = t.b ||= limites(t.p); X = Math.max(X, b.X - 10); Y = Math.max(Y, b.Y - 10); } for (const m of p.midias) { X = Math.max(X, m.x + m.w); Y = Math.max(Y, m.y + m.h); } } return { X, Y }; };
 // a distância das linhas em pontos exatos da tela: só assim um traço de um ponto sai igual em todas
-const nitido = e => { const d = devicePixelRatio || 1; return Math.max(6, Math.floor(PAUTA * e * d / 6 + .001) * 6) / (PAUTA * d); };
+const nitido = (e, arred = Math.floor) => { const d = devicePixelRatio || 1; return Math.max(6, arred(PAUTA * e * d / 6 + .001) * 6) / (PAUTA * d); };
 // a folha vai de borda a borda em qualquer aparelho. Uma nota feita numa tela maior encolhe só o bastante para caber inteira
 function geometria() {
   const w = mesa.clientWidth, c = getComputedStyle(sonda), px = k => parseFloat(c[k]) || 0; book = w > innerHeight - 100 && w >= 540; recuo.e = px('paddingLeft'); recuo.d = px('paddingRight'); recuo.b = px('paddingBottom');
-  LP = book ? w / 2 : w; AP = mesa.clientHeight; const m = medida(nota); esc = nitido(Math.min(Math.min(innerWidth, innerHeight) < 600 ? .93 : .82, LP / m.X, AP / m.Y)); raiz.style.setProperty('--px', 1 / (devicePixelRatio || 1) + 'px');
+  LP = book ? w / 2 : w; AP = mesa.clientHeight; const m = medida(nota); esc = Math.min(nitido(Math.min(innerWidth, innerHeight) < 600 ? .93 : .82, Math.round), nitido(Math.min(LP / m.X, AP / m.Y))); raiz.style.setProperty('--px', 1 / (devicePixelRatio || 1) + 'px');
 }
 const obs = new IntersectionObserver(es => es.forEach(e => { const p = e.target._p; if (e.isIntersecting) pintar(p); else if (p) { p.cv.width = 0; p.pint = false; } }), { root: mesa, rootMargin: '60% 0px' });
 // a setinha de virar: toque ou arraste a partir dela. Fica longe da borda, onde começam os gestos do aparelho

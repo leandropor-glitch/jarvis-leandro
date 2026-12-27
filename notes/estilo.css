@@ -1,7 +1,7 @@
 @font-face{font-family:Mao;src:url(fontes/shantell-sans-latin-wght-normal.woff2) format("woff2");font-weight:300 800}
 @font-face{font-family:Texto;src:url(fontes/hanken-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
 :root{color-scheme:light;--caneta:#1b3b8c;--papel:#faf9f6;--pauta:#d8d6ce;--grade:#dfddd5;--ponto:#a9a596;--forte:#c9c6bc;--tinta:#111419;--fraco:#525866;--limao:#e0ff00;--sobre:#080a0d;--face:#fff;--verm:#c8261c;--marca:#505c00;--rec:#6b7280;--fio:#e2e0d8;--sombra:0 0 0;--fino:1px;--rp:1px;--rs:.5px;--at:#080a0d;--at-i:#e0ff00;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Texto,system-ui,sans-serif}
-:root[data-tema=escuro]{color-scheme:dark;--caneta:#f4f3ee;--papel:#000;--pauta:rgb(224 255 0/.62);--grade:rgb(255 255 255/.24);--ponto:rgb(255 255 255/.62);--fino:var(--px,.34px);--rp:calc(var(--px,.34px)*.8);--rs:calc(var(--px,.34px)*.5);--forte:#3a424d;--tinta:#f4f3ee;--fraco:#a3abb8;--face:#111419;--verm:#ff6a5f;--marca:#e0ff00;--rec:#8e95a2;--fio:#232833;--at:#e0ff00;--at-i:#080a0d}
+:root[data-tema=escuro]{color-scheme:dark;--caneta:#f4f3ee;--papel:#000;--pauta:rgb(224 255 0/.62);--grade:rgb(255 255 255/.24);--ponto:rgb(255 255 255/.72);--fino:var(--px,.34px);--rp:calc(var(--px,.34px)*.95);--rs:calc(var(--px,.34px)*.5);--forte:#3a424d;--tinta:#f4f3ee;--fraco:#a3abb8;--face:#111419;--verm:#ff6a5f;--marca:#e0ff00;--rec:#8e95a2;--fio:#232833;--at:#e0ff00;--at-i:#080a0d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--papel);color:var(--tinta);font:400 16px/1.5 var(--ui);overscroll-behavior:none}
