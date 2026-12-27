@@ -57,7 +57,8 @@ function letras(tr) {
   return out;
 }
 // tracos: [[x,y,p,...]] em coordenadas do papel. Devolve os traços corrigidos, ou null quando é desenho.
-export function corrigir(tracos, linha) {
+// linha: tamanho de letra esperado; pauta e origem: onde estão as linhas do papel, para assentar a palavra nelas
+export function corrigir(tracos, linha, pauta = linha, origem = 0) {
   let tr = tracos.map(t => { const p = []; for (let i = 0; i < t.length; i += 3) p.push([t[i], t[i + 1], t[i + 2]]); return p; });
   const geral = caixa(tr.flat());
   if (geral.h > linha * 1.9 || (geral.h < linha * .18 && geral.w > linha) || geral.h < 2.5) return null;
@@ -91,7 +92,7 @@ export function corrigir(tracos, linha) {
       const dy = Math.abs(base - m.pe) < m.c.h * .3 ? (base - m.pe) * .85 : 0, k = hx && baixas.includes(m) && Math.abs(m.c.h - hx) < hx * .4 ? 1 + (hx / m.c.h - 1) * .75 : 1;
       for (const i of m.g.i) for (const a of tr[i]) a[1] = m.pe + (a[1] - m.pe) * k + dy;
     }
-    const al = Math.round(base / linha) * linha - 1.5, d = al - base; if (Math.abs(d) < linha * .42) for (const p of tr) for (const a of p) a[1] += d * .9;
+    const al = Math.round((base - origem) / pauta) * pauta + origem - 1.5, d = al - base; if (Math.abs(d) < linha * .42) for (const p of tr) for (const a of p) a[1] += d * .9;
   }
   return { tracos: tr.map(p => p.flatMap(a => [+a[0].toFixed(1), +a[1].toFixed(1), +a[2].toFixed(2)])), letras: info.join('') };
 }

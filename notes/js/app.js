@@ -34,6 +34,12 @@ const IC = {
   vira: '<svg viewBox="0 0 24 24"><path d="M19.5 17.5C19 10.5 13.5 7 5 8.6M9.6 4.4 4.6 8.7l5.2 3.9"/></svg>',
   lapis: '<svg viewBox="0 0 24 24"><path d="M4.4 19.6l1-4.4L16.2 4.5l3.3 3.3L8.8 18.6zM14 6.8l3.2 3.2M5.4 15.2l3.4 3.4"/></svg>',
   borr: '<svg viewBox="0 0 24 24"><path d="M8.6 19.2l-4-4a1.6 1.6 0 0 1 0-2.3l8.3-8.3a1.6 1.6 0 0 1 2.3 0l4.2 4.2a1.6 1.6 0 0 1 0 2.3l-8.1 8.1zM8.8 8.7l6.5 6.5M8.6 19.2h11"/></svg>',
+  fixar: '<svg viewBox="0 0 24 24"><path d="M9 3.6h6v6.6c0 1 1.6 1.6 1.6 3.4 0 1-.8 1.6-1.8 1.6H9.2c-1 0-1.8-.6-1.8-1.6C7.4 11.800 9 11.200 9 10.200zM12 15.200v5.600"/></svg>',
+  certo: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.300 12.300l2.600 2.600 4.900-5.200"/></svg>',
+  vazio: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/></svg>',
+  lixo: '<svg viewBox="0 0 24 24"><path d="M4.600 7.200h14.800M9.400 7V4.600h5.200V7M6.600 7.200l.9 12.600h9l.9-12.600"/></svg>',
+  pasta: '<svg viewBox="0 0 24 24"><path d="M3.600 6.200h6l1.800 2.200h9v10H3.600z"/></svg>',
+  caixa: '<svg viewBox="0 0 24 24"><path d="M3.800 5h16.400v4H3.800zM5.200 9v10h13.600V9M9.800 12.600h4.400"/></svg>',
   pontos: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path stroke-width="2.3" stroke-linecap="round" d="M7.7 12h.01M12 12h.01M16.3 12h.01"/></svg>',
   seta: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   tecl: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.4" rx="1.6"/><path d="M6 9.8h.1M9 9.8h.1M12 9.8h.1M15 9.8h.1M18 9.8h.1M6 12.4h.1M9 12.4h.1M12 12.4h.1M15 12.4h.1M18 12.4h.1M8 15.2h8"/></svg>',
@@ -89,23 +95,26 @@ const obs = new IntersectionObserver(es => es.forEach(e => { const p = e.target.
 // a setinha de virar: toque ou arraste a partir dela. Fica longe da borda, onde começam os gestos do aparelho
 const vira = d => h('button', { class: 'vira' + (d < 0 ? ' atras' : ''), 'data-d': d, 'aria-label': d > 0 ? 'Virar página' : 'Voltar página', onclick: e => { if (!e.detail) virar(d); } }, h('span', { html: IC.vira }), d > 0 ? 'virar página' : 'voltar página');
 const naBorda = e => e.clientX < 30 || e.clientX > innerWidth - 30 || e.clientY < 30 || e.clientY > innerHeight - 30;
-// linha larga: uma vez e meia a comum. O título ocupa sempre a mesma altura e a primeira linha cai logo abaixo dele
-const passo = () => nota.papel === 'largo' || pontado() && nota.W > 500 ? L * 1.5 : L, vars = (i = 0) => `--d:${(dirE(i) - 12) * esc}px;--l:${L * esc}px;--pl:${passo() * esc}px;--m:${colE(i) * esc}px;--e:${esc}`;
+// linha: um espaço a cada dois módulos; linha larga: a cada três. O título ocupa sempre a mesma altura e a primeira linha cai logo abaixo dele
+const passo = () => nota.papel === 'largo' ? L * 3 : ['quad', 'liso'].includes(nota.papel) ? L : pontado() ? (nota.W > 500 ? L * 1.5 : L) : L * 2;
+// na folha do título as linhas começam embaixo dele; nas outras, no alto do papel
+const fase = i => (book ? i === 0 : i < porFolha) ? 3 * L % passo() : 0, letraT = () => Math.min(passo(), L * 1.5), desce = () => (passo() - letraT()) * .5;
+const vars = (i = 0) => `--y0:${fase(i) * esc}px;--lt:${letraT() * esc}px;--d:${(dirE(i) - 12) * esc}px;--l:${L * esc}px;--pl:${passo() * esc}px;--m:${colE(i) * esc}px;--e:${esc}`;
 const furos = i => pontado() ? h('div', { class: 'furos' + (book && !(i % 2) ? ' dir' : ''), 'aria-hidden': 'true' }, [12.8, 34.4, 66.4, 87].map(y => h('i', { style: `top:${y}%` }))) : null;
 const antesDe = i => book ? 0 : (i % porFolha) * nota.linhas * L; // altura de papel acima desta página, na mesma folha
-const iniTexto = i => { const a = antesDe(i), P = passo(); return Math.ceil((a + (i ? 0 : 3 * L)) / P - 1e-6) * P - a; };
-const estiloTexto = i => { const P = passo(), y = iniTexto(i), n = (nota.linhas * L - y) / P, fim = book || i % porFolha === porFolha - 1, m = colE(i) * esc + 6 * esc; return `top:${y * esc}px;left:${m}px;width:${nota.W * esc - m - dirE(i) * esc}px;height:${(fim ? Math.floor(n + 1e-6) : Math.ceil(n - 1e-6)) * P * esc}px`; };
+const iniTexto = i => { const a = antesDe(i), P = passo(), f = fase(i); return Math.ceil((a + (i ? 0 : 3 * L) - f) / P - 1e-6) * P + f - a; };
+const estiloTexto = i => { const P = passo(), y = iniTexto(i), n = (nota.linhas * L - y) / P, fim = book || i % porFolha === porFolha - 1, m = colE(i) * esc + 6 * esc; return `top:${(y + desce()) * esc}px;left:${m}px;width:${nota.W * esc - m - dirE(i) * esc}px;height:${(fim ? Math.floor(n + 1e-6) : Math.ceil(n - 1e-6)) * P * esc}px`; };
 // com menos linhas por página, o texto digitado que não cabe passa para a página seguinte, com o minuto de cada linha
 function acomodar() {
-  let m; for (let i = 0; i < nota.paginas.length; i++) {
+  let m, ate = -1; for (let i = 0; i < nota.paginas.length; i++) {
     const p = nota.paginas[i], tx = p.texto; if (!tx) continue; if (!m) { m = h('textarea', { tabindex: '-1', 'aria-hidden': 'true' }); mesa.append(h('div', { class: 'pag', style: `visibility:hidden;width:${nota.W * esc}px;height:${nota.linhas * L * esc}px;${vars()}` }, m)); }
     m.style.cssText = estiloTexto(i); const cabe = s => { m.value = s; return m.scrollHeight <= m.clientHeight + 6; }; if (cabe(tx)) continue;
     let a = 0, b = tx.length; while (b - a > 1) { const k = (a + b) >> 1; if (cabe(tx.slice(0, k))) a = k; else b = k; }
     const c = Math.max(tx.lastIndexOf(' ', a), tx.lastIndexOf('\n', a)), corte = c > 0 ? c : a, sobra = tx.slice(c > 0 ? c + 1 : a), ult = tx.slice(0, corte).split('\n').length - 1, ini = tx[corte] === '\n' && c > 0 ? ult + 1 : ult, mais = sobra.split('\n').length;
     garantir(i + 1); const q = nota.paginas[i + 1], tl = {}; for (const [k, v] of Object.entries(p.tl)) if (+k >= ini) { tl[k - ini] = v; if (+k > ult) delete p.tl[k]; } for (const [k, v] of Object.entries(q.tl)) tl[+k + mais] = v;
-    q.tl = tl; q.texto = sobra + (q.texto ? '\n' + q.texto : ''); p.texto = tx.slice(0, corte);
+    q.tl = tl; q.texto = sobra + (q.texto ? '\n' + q.texto : ''); p.texto = tx.slice(0, corte); ate = i + 1;
   }
-  m?.parentNode.remove();
+  m?.parentNode.remove(); return ate;
 }
 function criarPag(i) {
   const p = nota.paginas[i], w = nota.W * esc, H = nota.linhas * L * esc;
@@ -138,14 +147,14 @@ function limites(p) { const b = { x: 1e9, y: 1e9, X: -1e9, Y: -1e9 }; for (let i
 const garantir = i => { while (nota.paginas.length <= i) nota.paginas.push(pagina()); };
 function montar() {
   folha?.tirar?.(); folha = null; obs.disconnect(); geometria(); altF = mesa.clientHeight; mesa.classList.remove('curta'); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha';
-  if (!book) porFolha = Math.max(1, Math.floor((mesa.clientHeight + 2) / (nota.linhas * L * esc))); if (nota.papel === 'largo' || pontado()) acomodar();
+  if (!book) porFolha = Math.max(1, Math.floor((mesa.clientHeight + 2) / (nota.linhas * L * esc))); if (passo() > L || pontado()) acomodar();
   if (book) { vista = Math.min(vista, (nota.paginas.length - 1) >> 1); mostrarPar(); }
   else { garantir(porFolha * 2 - 1); while (nota.paginas.length % porFolha) nota.paginas.push(pagina()); nota.paginas.forEach((_, i) => porNaFolha(i)); }
   papel();
 }
 // em pé, cada tela é uma folha inteira; as páginas trocam na vertical, uma por vez
 let porFolha = 1, altF = 1; const altFolha = () => altF, folhaAtual = () => Math.round(mesa.scrollTop / altF);
-function porNaFolha(i) { const P = criarPag(i); els[i] = P; let f = mesa.lastElementChild; if (i % porFolha === 0) mesa.append(f = h('section', { class: 'folha-v', style: `height:${altFolha()}px;${vars()}` }, h('div', { class: 'papel' }), h('span', { class: 'num' }, i / porFolha + 1), i ? vira(-1) : null, vira(1))); f.append(P.el); if (i % porFolha === porFolha - 1 && pontado()) f.append(furos(1)); obs.observe(P.el); }
+function porNaFolha(i) { const P = criarPag(i); els[i] = P; let f = mesa.lastElementChild; if (i % porFolha === 0) mesa.append(f = h('section', { class: 'folha-v', style: `height:${altFolha()}px;${vars(i)}` }, h('div', { class: 'papel' }), h('span', { class: 'num' }, i / porFolha + 1), i ? vira(-1) : null, vira(1))); f.append(P.el); if (i % porFolha === porFolha - 1 && pontado()) f.append(furos(1)); obs.observe(P.el); }
 function irFolha(n) { n = Math.max(0, n); const d = n - folhaAtual(); cancelAnimationFrame(inercia); if (Math.abs(d) === 1 && !folha) { pegarFolha(d); if (folha) { soltarFolha(9); return; } } mesa.scrollTop = n * altF; }
 const par = i => { garantir(i); if (!els[i]) els[i] = criarPag(i); if (!els[i].pint) pintar(els[i]); return els[i].el; };
 function mostrarPar() { mesa.replaceChildren(h('div', { class: 'aberto' }, par(vista * 2), par(vista * 2 + 1), h('i', { class: 'lombada' }))); }
@@ -256,7 +265,7 @@ mesa.addEventListener('scroll', () => { const u = els[els.length - 1]; if (!book
 addEventListener('keydown', e => { if (book && aba === 'caderno' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { if (e.key === 'ArrowRight') virar(1); if (e.key === 'ArrowLeft') virar(-1); } });
 let tRoda = 0; mesa.addEventListener('wheel', e => { if (!book) { e.preventDefault(); if (e.timeStamp - tRoda > 420 && Math.abs(e.deltaY) > 8) { tRoda = e.timeStamp; if (!folha) irFolha(folhaAtual() + Math.sign(e.deltaY)); } return; } if (book && !folha && Math.abs(e.deltaX) > 24) virar(e.deltaX > 0 ? 1 : -1); }, { passive: false });
 function fecharPalavra() {
-  clearTimeout(tPal); const w = palavra; palavra = null; if (!w) return; const r = cal.corrigir(w.t.map(t => t.p), passo()); if (!r) return;
+  clearTimeout(tPal); const w = palavra; palavra = null; if (!w) return; const r = cal.corrigir(w.t.map(t => t.p), letraT(), pontado() ? passo() / 2 : passo(), fase(w.P.i) - antesDe(w.P.i)); if (!r) return;
   w.t.forEach((t, i) => { t.p = r.tracos[i]; t.b = null; }); const n = w.t.map(t => limites(t.p)), a = { x: Math.min(w.b.x, ...n.map(b => b.x)) - 4, y: Math.min(w.b.y, ...n.map(b => b.y)) - 4, X: Math.max(w.b.X, ...n.map(b => b.X)) + 4, Y: Math.max(w.b.Y, ...n.map(b => b.Y)) + 4 };
   if (w.P.pint && els[w.P.i] === w.P) pintar(w.P, a); if (vivo && vivo.P === w.P) { const V = vivo; V.lp = new Lapis(w.P.cv.getContext('2d'), corTinta(), esc * dpr()); for (let i = 0; i < V.p.length; i += 3) V.lp.ponto(V.p[i], V.p[i + 1], V.p[i + 2]); } salvar();
 }
@@ -264,7 +273,11 @@ function fecharPalavra() {
 // ---------- teclado ----------
 function modo(m) { const l = m !== 'teclado'; fecharPalavra(); lapisOn = l; borracha = m === 'borracha'; bSw.dataset.modo = m; for (const b of bSw.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.m === m)); document.body.classList.toggle('teclado', !l); tatil(8); if (l) document.activeElement?.blur?.(); else { const i = book ? vista * 2 : els.findIndex(P => P.el.getBoundingClientRect().bottom > mesa.getBoundingClientRect().top + 60); const ta = els[Math.max(0, i)]?.ta; ta?.focus({ preventScroll: true }); ta?.setSelectionRange(ta.value.length, ta.value.length); } }
 function digitou(i, ta) {
-  const p = nota.paginas[i]; if (ta.scrollHeight > ta.clientHeight + 6 && ta.selectionStart === ta.value.length) {
+  if (!ta.isConnected) return; const p = nota.paginas[i];
+  if (ta.scrollHeight > ta.clientHeight + passo() * esc * 1.5) { // colou um texto maior que a página: distribui pelas seguintes
+    p.texto = ta.value; const j = Math.max(i, acomodar()); if (book) vista = j >> 1; montar(); if (!book) mesa.scrollTop = Math.floor(j / porFolha) * altF; const q = els[j]?.ta; q?.focus({ preventScroll: true }); q?.setSelectionRange(q.value.length, q.value.length); return salvar();
+  }
+  if (ta.scrollHeight > ta.clientHeight + 6 && ta.selectionStart === ta.value.length) {
     let c = Math.max(ta.value.lastIndexOf(' ', ta.value.length - 2), ta.value.lastIndexOf('\n', ta.value.length - 1)); if (c < 0) c = ta.value.length - 1; const sobra = ta.value.slice(c + 1); ta.value = ta.value.slice(0, c); p.texto = ta.value; ta.scrollTop = 0;
     garantir(i + 1); if (book && i % 2) { vista++; mostrarPar(); } else if (!els[i + 1]) { book ? par(i + 1) : crescer(i); } const P = els[i + 1]; P.ta.value = sobra + (P.ta.value ? '\n' + P.ta.value : ''); nota.paginas[i + 1].texto = P.ta.value; P.ta.focus(); P.ta.setSelectionRange(sobra.length, sobra.length); if (!book && innerHeight === visualViewport?.height) irFolha(Math.floor((i + 1) / porFolha)); else P.el.scrollIntoView({ block: 'nearest' });
   } else p.texto = ta.value;
@@ -352,7 +365,7 @@ async function anexar(fs) {
 }
 
 // ---------- notas guardadas ----------
-function abrirGaveta(on) { deslizada = null; if (on) { fecharPalavra(); listar(); } gaveta.classList.toggle('on', on); veu.classList.toggle('on', on); gaveta.inert = !on; }
+function abrirGaveta(on) { deslizada = null; marcadas = null; if (on) { fecharPalavra(); listar(); } gaveta.classList.toggle('on', on); veu.classList.toggle('on', on); gaveta.inert = !on; }
 function miniTitulo(n) { const ts = n.paginas[0].tracos.filter(noTitulo); if (n.nome || n.titulo || !ts.length) return null; const c = h('canvas', { class: 'mini', width: 460, height: 68 }), b = ts.map(t => limites(t.p)), x = Math.min(...b.map(q => q.x)) - 3, y = Math.min(...b.map(q => q.y)) - 3, X = Math.max(...b.map(q => q.X)), Y = Math.max(...b.map(q => q.Y)), k = Math.min(1.9, 440 / (X - x + 3), 62 / (Y - y + 3)), g = c.getContext('2d'); g.translate(-x * k, -y * k); ts.forEach(t => traco(g, t.p, corTinta(), k, 2.8)); return c; }
 // ---------- arquivos da nota ----------
 const peso = b => b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} KB` : `${(b / 1e6).toFixed(1).replace('.', ',')} MB`;
@@ -378,22 +391,23 @@ const ABRE = 92; let puxa = null, deslizada = null, soltouEm = 0;
 function deslizar(item, n) {
   const d = item.firstElementChild, vai = x => { d.style.transform = x ? `translateX(${x}px)` : ''; }, abre = on => { if (on && deslizada && deslizada !== n.id) gaveta.querySelector('.item.puxado')?.fechar(); deslizada = on ? n.id : deslizada === n.id ? null : deslizada; item.classList.toggle('puxado', on); d.style.transition = ''; vai(on ? -ABRE : 0); };
   item.fechar = () => abre(false); if (deslizada === n.id) abre(true);
-  d.addEventListener('pointerdown', e => { if (e.button > 0 || puxa) return; puxa = { id: e.pointerId, x: e.clientX, y: e.clientY, de: deslizada === n.id ? -ABRE : 0, em: 0 }; });
+  d.addEventListener('pointerdown', e => { if (e.button > 0 || puxa) return; puxa = { id: e.pointerId, x: e.clientX, y: e.clientY, de: deslizada === n.id ? -ABRE : 0, em: 0 }; const p = puxa; p.segura = setTimeout(() => { if (puxa !== p || p.foi || deslizada) return; puxa = null; soltouEm = Infinity; d.setPointerCapture(e.pointerId); tatil(18); menuNota(n, item.querySelector('.pontos')); }, 480); });
+  d.addEventListener('contextmenu', e => e.preventDefault());
   d.addEventListener('pointermove', e => {
     if (puxa?.id !== e.pointerId) return; const x = e.clientX - puxa.x, y = e.clientY - puxa.y;
-    if (!puxa.foi) { if (Math.abs(y) > 8 && Math.abs(y) >= Math.abs(x)) { puxa = null; return; } if (Math.abs(x) < 8) return; puxa.foi = true; d.setPointerCapture(e.pointerId); d.style.transition = 'none'; }
+    if (!puxa.foi) { if (Math.abs(y) > 8 && Math.abs(y) >= Math.abs(x)) { clearTimeout(puxa.segura); puxa = null; return; } if (Math.abs(x) < 8) return; clearTimeout(puxa.segura); puxa.foi = true; d.setPointerCapture(e.pointerId); d.style.transition = 'none'; }
     vai(puxa.em = Math.max(-ABRE * 1.3, Math.min(0, puxa.de + x)));
   });
-  const fim = e => { if (puxa?.id !== e.pointerId) return; const p = puxa; puxa = null; if (p.foi) { soltouEm = e.timeStamp; abre(e.type === 'pointerup' ? p.em < -ABRE / 2 : p.de < 0); if (deslizada === n.id) tatil(10); } };
+  const fim = e => { if (soltouEm === Infinity) { soltouEm = e.timeStamp; return; } if (puxa?.id !== e.pointerId) return; const p = puxa; puxa = null; clearTimeout(p.segura); if (p.foi) { soltouEm = e.timeStamp; abre(e.type === 'pointerup' ? p.em < -ABRE / 2 : p.de < 0); if (deslizada === n.id) tatil(10); } };
   d.addEventListener('pointerup', fim); d.addEventListener('pointercancel', fim);
   d.addEventListener('click', e => { if (e.timeStamp - soltouEm < 350 || deslizada) { e.stopPropagation(); e.preventDefault(); if (e.timeStamp - soltouEm >= 350) gaveta.querySelector('.item.puxado')?.fechar(); } }, true);
   item.lastElementChild.addEventListener('focus', e => { if (e.target.matches(':focus-visible')) abre(true); });
 }
 async function apagarNota(n) {
-  if (grav.ativo && grav.nota === n) return aviso('Encerre a gravação antes de apagar esta reunião.');
+  if (grav.ativo && grav.nota === n) return aviso('Encerre a gravação antes de excluir esta reunião.');
   const ms = n.paginas.flatMap(p => p.midias.map(m => m.arq)), sons = n.audio.filter(s => !s.arquivo).map(s => s.id), arqs = [...ms, ...n.audio.map(s => s.arquivo), ...(n.extras || []).map(x => x.arq)].filter(Boolean);
   if (nota === n) { fecharPalavra(); tocador?.parar(); } n.apagada = true;
-  try { await apagarTudo(n.id, arqs, sons); } catch { delete n.apagada; return aviso('Não consegui apagar. Tente de novo.'); }
+  try { await apagarTudo(n.id, arqs, sons); } catch { delete n.apagada; return aviso('Não consegui excluir. Tente de novo.'); }
   tatil(18); notas.delete(n.id); abertos.delete(n.id); deslizada = null; if (nota === n) abrir(nova()); listar();
 }
 // ---------- grupos, menu da nota e arquivo ----------
@@ -403,8 +417,8 @@ const grupoDe = n => grupos.some(g => g.id === n.grupo) ? n.grupo : null, filhos
 const pontos = (rotulo, f) => h('button', { class: 'pontos', 'aria-label': rotulo, 'aria-haspopup': 'menu', html: IC.pontos, onclick: e => { e.stopPropagation(); f(e.currentTarget); } });
 function menu(botao, titulo, itens) {
   document.querySelector('.menu-n')?.remove(); const fundo = h('div', { class: 'menu-n' }), fechar = () => { fundo.remove(); removeEventListener('keydown', tecla); }, tecla = e => { if (e.key === 'Escape') { fechar(); botao.isConnected && botao.focus(); } };
-  const cx = h('div', { role: 'menu', 'aria-label': titulo }, h('p', {}, titulo), itens.map(([nome, f, cls, nivel]) => h('button', { role: 'menuitem', class: cls || false, style: nivel ? `padding-left:${16 + nivel * 16}px` : false, onclick: () => { fechar(); f(); } }, nome)));
-  fundo.append(cx); fundo.onclick = e => { if (e.target === fundo) fechar(); }; addEventListener('keydown', tecla); document.body.append(fundo); const r = botao.getBoundingClientRect(), a = cx.offsetHeight, w = cx.offsetWidth;
+  const cx = h('div', { role: 'menu', 'aria-label': titulo }, h('p', {}, titulo), itens.map(([nome, f, cls, nivel, ic]) => h('button', { role: 'menuitem', class: cls || false, style: nivel ? `padding-left:${16 + nivel * 16}px` : false, onclick: () => { fechar(); f(); } }, ic ? h('i', { html: ic }) : null, nome)));
+  fundo.append(cx); let desceu = false; fundo.onpointerdown = e => { desceu = e.target === fundo; }; fundo.onclick = e => { if (desceu && e.target === fundo) fechar(); }; addEventListener('keydown', tecla); document.body.append(fundo); const r = botao.getBoundingClientRect(), a = cx.offsetHeight, w = cx.offsetWidth;
   cx.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.right - w)) + 'px'; cx.style.top = Math.max(10, r.bottom + 4 + a > innerHeight - 10 ? Math.min(r.top - 4 - a, innerHeight - a - 10) : r.bottom + 4) + 'px'; cx.querySelector('button').focus({ preventScroll: true });
 }
 function perguntar(titulo, valor, ok) {
@@ -415,29 +429,36 @@ function perguntar(titulo, valor, ok) {
 function renomear(n) {
   perguntar('Nome da nota', n.nome || n.titulo || (miniTitulo(n) ? '' : ex.nomeDa(n)), v => { if (n.paginas[0].tracos.some(noTitulo)) n.nome = v; else { n.nome = ''; n.titulo = v; if (nota === n) { const t = els[0]?.el.querySelector('.titulo'); if (t) t.value = v; if (aba !== 'caderno') pintarLeitura(); } } salvar(n, true); listar(); });
 }
-function moverNota(n, b) {
-  const lista = (pai, k) => filhos(pai).flatMap(g => [[(grupoDe(n) === g.id ? '✓ ' : '') + g.nome, () => por(g.id), '', k], ...lista(g.id, Math.min(3, k + 1))]), por = id => { n.grupo = id; if (id) for (let g = grupos.find(x => x.id === id); g; g = grupos.find(x => x.id === g.pai)) g.fechado = false; salvar(n, true); guardarGrupos(); };
-  menu(b, 'Mover para', [...(grupoDe(n) ? [['Sem grupo', () => por(null)]] : []), ...lista(null, 0), ['Novo grupo', () => perguntar('Nome do grupo', '', v => { const g = { id: crypto.randomUUID(), nome: v, pai: null }; grupos.push(g); por(g.id); })]]);
+function moverNota(ns, b) {
+  const n = ns.length === 1 ? ns[0] : {}, lista = (pai, k) => filhos(pai).flatMap(g => [[(grupoDe(n) === g.id ? '✓ ' : '') + g.nome, () => por(g.id), '', k], ...lista(g.id, Math.min(3, k + 1))]), por = id => { for (const q of ns) { q.grupo = id; salvar(q, true); } marcadas = null; if (id) for (let g = grupos.find(x => x.id === id); g; g = grupos.find(x => x.id === g.pai)) g.fechado = false; guardarGrupos(); };
+  menu(b, 'Mover para', [...(ns.some(q => grupoDe(q)) ? [['Sem grupo', () => por(null)]] : []), ...lista(null, 0), ['Novo grupo', () => perguntar('Nome do grupo', '', v => { const g = { id: crypto.randomUUID(), nome: v, pai: null }; grupos.push(g); por(g.id); })]]);
 }
-const menuNota = (n, b) => menu(b, ex.nomeDa(n), [['Renomear', () => renomear(n)], ['Mover para um grupo', () => moverNota(n, b)], [n.arquivada ? 'Tirar do arquivo' : 'Arquivar', () => { n.arquivada = !n.arquivada; salvar(n, true); listar(); aviso(n.arquivada ? 'Nota arquivada. Ela está no fim da lista.' : 'A nota voltou para a lista.'); }],
-  ['Apagar', () => menu(b, 'Apagar de vez? Não dá para desfazer.', [['Cancelar', () => { }], ['Apagar a nota e os arquivos', () => apagarNota(n), 'perigo']]), 'perigo']]);
+const menuNota = (n, b) => menu(b, ex.nomeDa(n), [[n.fixada ? 'Desafixar' : 'Fixar', () => { n.fixada = !n.fixada; salvar(n, true); listar(); }, '', 0, IC.fixar], ['Renomear', () => renomear(n), '', 0, IC.lapis], ['Selecionar', () => { marcadas = new Set([n.id]); listar(); }, '', 0, IC.certo], ['Mover para um grupo', () => moverNota([n], b), '', 0, IC.pasta], [n.arquivada ? 'Tirar do arquivo' : 'Arquivar', () => { n.arquivada = !n.arquivada; salvar(n, true); listar(); aviso(n.arquivada ? 'Nota arquivada. Ela está no fim da lista.' : 'A nota voltou para a lista.'); }, '', 0, IC.caixa],
+  ['Excluir', () => confirmarApagar([n], b), 'perigo', 0, IC.lixo]]);
+const confirmarApagar = (ns, b) => menu(b, 'Excluir de vez? Não dá para desfazer.', [['Cancelar', () => { }], [ns.length > 1 ? `Excluir ${ns.length} notas e os arquivos` : 'Excluir a nota e os arquivos', async () => { for (const n of ns) await apagarNota(n); marcadas = null; listar(); }, 'perigo', 0, IC.lixo]]);
+// escolher várias notas de uma vez
+let marcadas = null;
+function barraMarcadas() {
+  const ns = [...marcadas].map(id => notas.get(id)).filter(Boolean), b = (ic, nome, f) => h('button', { 'aria-label': nome, disabled: !ns.length, onclick: e => f(e.currentTarget) }, h('i', { html: ic }), nome);
+  return h('div', { class: 'g-marca' }, b(IC.pasta, 'Mover', x => moverNota(ns, x)), b(IC.caixa, 'Arquivar', () => { for (const n of ns) { n.arquivada = true; salvar(n, true); } marcadas = null; listar(); aviso(ns.length > 1 ? 'Notas arquivadas. Elas estão no fim da lista.' : 'Nota arquivada. Ela está no fim da lista.'); }), b(IC.lixo, 'Excluir', x => confirmarApagar(ns, x)));
+}
 const menuGrupo = (g, b) => menu(b, g.nome, [['Renomear', () => perguntar('Nome do grupo', g.nome, v => { g.nome = v; guardarGrupos(); })], ['Criar subgrupo', () => perguntar(`Novo grupo em ${g.nome}`, '', v => { g.fechado = false; grupos.push({ id: crypto.randomUUID(), nome: v, pai: g.id }); guardarGrupos(); })],
-  ['Apagar o grupo', () => { for (const n of notas.values()) if (n.grupo === g.id) { n.grupo = g.pai; salvar(n, true); } for (const f of filhos(g.id)) f.pai = g.pai; grupos = grupos.filter(x => x !== g); guardarGrupos(); aviso('Grupo apagado. As notas dele continuam na lista.'); }, 'perigo']]);
+  ['Excluir o grupo', () => { for (const n of notas.values()) if (n.grupo === g.id) { n.grupo = g.pai; salvar(n, true); } for (const f of filhos(g.id)) f.pai = g.pai; grupos = grupos.filter(x => x !== g); guardarGrupos(); aviso('Grupo excluído. As notas dele continuam na lista.'); }, 'perigo']]);
 function itemDe(n, nivel = 0) {
   const s = situacao(n), cx = h('div', { class: 'arqs', hidden: !abertos.has(n.id) }); if (abertos.has(n.id)) desdobrar(n, cx);
-  const it = h('div', { class: 'item' + (n.id === nota.id ? ' aqui' : ''), style: `--n:${nivel}` }, h('div', { class: 'desliza' },
-    h('button', { class: 'nome', onclick: () => { if (grav.ativo && n.id !== nota.id) return aviso('Encerre a gravação antes de abrir outra nota.'); if (n.estado === 'erro' && !anda[n.id]) { n.estado = 'fila'; processar(n); } abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); abrirGaveta(false); } }, miniTitulo(n) || h('b', {}, ex.nomeDa(n)), h('small', {}, [`${ex.dia(n.criada)} ${ex.hora(n.criada)}`, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', ')), s ? h('small', { class: 'sit' }, s) : null),
-    temArquivos(n) ? h('button', { class: 'clipe', 'aria-label': 'Ver os arquivos da nota', 'aria-expanded': String(abertos.has(n.id)), html: IC.clipe, onclick: e => { const on = !abertos.has(n.id); abertos[on ? 'add' : 'delete'](n.id); cx.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) desdobrar(n, cx); } }) : h('i'),
-    pontos(`Opções da nota ${ex.nomeDa(n)}`, b => menuNota(n, b)), cx), h('button', { class: 'apaga', 'aria-label': `Apagar a reunião ${ex.nomeDa(n)}`, onclick: () => apagarNota(n) }, 'Apagar')); deslizar(it, n); return it;
+  const sel = marcadas?.has(n.id), it = h('div', { class: 'item' + (n.id === nota.id ? ' aqui' : '') + (marcadas ? ' marcando' : ''), style: `--n:${nivel}` }, h('div', { class: 'desliza' },
+    h('button', { class: 'nome', 'aria-pressed': marcadas ? String(sel) : null, onclick: () => { if (marcadas) { sel ? marcadas.delete(n.id) : marcadas.add(n.id); tatil(8); return listar(); } if (grav.ativo && n.id !== nota.id) return aviso('Encerre a gravação antes de abrir outra nota.'); if (n.estado === 'erro' && !anda[n.id]) { n.estado = 'fila'; processar(n); } abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); abrirGaveta(false); } }, miniTitulo(n) || h('b', {}, ex.nomeDa(n)), h('small', {}, [`${ex.dia(n.criada)} ${ex.hora(n.criada)}`, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', ')), s ? h('small', { class: 'sit' }, s) : null),
+    n.fixada && !marcadas ? h('i', { class: 'alfinete', role: 'img', 'aria-label': 'Fixada', html: IC.fixar }) : null, marcadas ? h('i', { class: 'marca' + (sel ? ' sim' : ''), html: sel ? IC.certo : IC.vazio }) : temArquivos(n) ? h('button', { class: 'clipe', 'aria-label': 'Ver os arquivos da nota', 'aria-expanded': String(abertos.has(n.id)), html: IC.clipe, onclick: e => { const on = !abertos.has(n.id); abertos[on ? 'add' : 'delete'](n.id); cx.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) desdobrar(n, cx); } }) : h('i'),
+    marcadas ? null : pontos(`Opções da nota ${ex.nomeDa(n)}`, b => menuNota(n, b)), cx), h('button', { class: 'apaga', 'aria-label': `Excluir ${ex.nomeDa(n)}`, onclick: () => apagarNota(n) }, 'Excluir')); if (!marcadas) deslizar(it, n); return it;
 }
 const cabecaRamo = (nome, q, aberto, nivel, abre, menuDele) => h('div', { class: 'ramo', style: `--n:${nivel}` }, h('button', { class: 'abre', 'aria-expanded': String(aberto), onclick: abre }, h('i', { html: IC.seta }), h('span', {}, nome), h('small', {}, q)), menuDele);
 function listar() {
-  const ns = [...notas.values()].filter(temAlgo).sort((a, b) => b.criada - a.criada), vivas = ns.filter(n => !n.arquivada), arq = ns.filter(n => n.arquivada), sy = gaveta.querySelector('.g-lista')?.scrollTop || 0;
+  const ns = [...notas.values()].filter(temAlgo).sort((a, b) => !!b.fixada - !!a.fixada || b.criada - a.criada), vivas = ns.filter(n => !n.arquivada), arq = ns.filter(n => n.arquivada), sy = gaveta.querySelector('.g-lista')?.scrollTop || 0;
   const ramo = (g, k) => { const d = dentroDe(g.id), q = vivas.filter(n => d.includes(grupoDe(n))).length; return [cabecaRamo(g.nome, q, !g.fechado, k, () => { g.fechado = !g.fechado; guardarGrupos(); }, pontos(`Opções do grupo ${g.nome}`, b => menuGrupo(g, b))), ...(g.fechado ? [] : [...vivas.filter(n => grupoDe(n) === g.id).map(n => itemDe(n, k + 1)), ...filhos(g.id).flatMap(f => ramo(f, Math.min(3, k + 1)))])]; };
-  gaveta.replaceChildren(h('div', { class: 'g-topo' }, h('button', { class: 'indice', 'aria-label': 'Fechar o índice de notas', html: IC.lista, onclick: () => abrirGaveta(false) }), h('strong', {}, 'Scopo'), h('button', { class: 'nova', onclick: async () => { if (grav.ativo) return aviso('Encerre a gravação antes de abrir outra nota.'); abrir(nova()); abrirGaveta(false); } }, 'Nova nota')),
+  gaveta.replaceChildren(marcadas ? h('div', { class: 'g-topo' }, h('strong', { class: 'quantas', role: 'status' }, marcadas.size === 1 ? '1 nota' : `${marcadas.size} notas`), h('button', { class: 'pronto', onclick: () => { marcadas = null; listar(); } }, 'Cancelar')) : h('div', { class: 'g-topo' }, h('button', { class: 'indice', 'aria-label': 'Fechar o índice de notas', html: IC.lista, onclick: () => abrirGaveta(false) }), h('strong', {}, 'Scopo'), h('button', { class: 'nova', onclick: async () => { if (grav.ativo) return aviso('Encerre a gravação antes de abrir outra nota.'); abrir(nova()); abrirGaveta(false); } }, 'Nova nota')),
     h('div', { class: 'g-lista' }, ns.length ? null : h('p', {}, 'Suas notas e reuniões ficam guardadas aqui, com ou sem áudio.'), vivas.filter(n => !grupoDe(n)).map(n => itemDe(n)), filhos(null).flatMap(g => ramo(g, 0)),
       h('button', { class: 'mais-grupo', onclick: () => perguntar('Nome do grupo', '', v => { grupos.push({ id: crypto.randomUUID(), nome: v, pai: null }); guardarGrupos(); }) }, 'Novo grupo'), arq.length ? [cabecaRamo('Arquivadas', arq.length, verArquivadas, 0, () => { verArquivadas = !verArquivadas; listar(); }), ...(verArquivadas ? arq.map(n => itemDe(n, 1)) : [])] : null),
-    h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }), LOGIN && localStorage.getItem('scopo.conta') ? h('button', { onclick: () => { abrirGaveta(false); conta(); } }, 'Minha conta') : null, h('button', { onclick: () => { abrirGaveta(false); if (grav.ativo) return aviso('Encerre a gravação para ver as dicas.'); if (nota.estado !== 'aberta') abrir(nova()); dicas(); } }, 'Ver as dicas'))); gaveta.querySelector('.g-lista').scrollTop = sy; progressoTexto();
+    marcadas ? barraMarcadas() : h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }), LOGIN && localStorage.getItem('scopo.conta') ? h('button', { onclick: () => { abrirGaveta(false); conta(); } }, 'Minha conta') : null, h('button', { onclick: () => { abrirGaveta(false); if (grav.ativo) return aviso('Encerre a gravação para ver as dicas.'); if (nota.estado !== 'aberta') abrir(nova()); dicas(); } }, 'Ver as dicas'))); gaveta.querySelector('.g-lista').scrollTop = sy; progressoTexto();
 }
 function progressoTexto() { const b = $('.baixa'); if (b) b.textContent = baixou ? 'IA do aparelho pronta. Funciona sem internet.' : baixa ? `Baixando a IA do aparelho, ${Math.round(baixa * 100)}%` : 'A IA do aparelho ainda não foi baixada (cerca de 90 MB).'; }
 function abrir(n, ab = 'caderno') { fecharPalavra(); tocador?.parar(); if (nota?.id !== n.id) { vista = 0; tocador = null; } nota = n; lembrar(); aba = n.estado === 'aberta' ? 'caderno' : ab; els = []; pintarAbas(); if (aba === 'caderno') { montar(); mesa.scrollTop = 0; } else pintarLeitura(); cabeca(); }
@@ -500,7 +521,7 @@ async function pintarLeitura() {
       sec('Agendado', linhas(d.agendado?.length ? d.agendado : r.agendado, 'Nenhuma data foi combinada.')), sec('Você ficou de retornar', linhas(d.devo?.length ? d.devo : r.devo, r.temEu ? 'Você não prometeu nada.' : 'Marque a sua voz para ver.')), sec('Ficaram de retornar a você', linhas(d.devem?.length ? d.devem : r.devem, 'Ninguém prometeu retorno.')),
       sec('Perfil psicológico', h('p', { class: 'nada' }, d.participantes ? 'Leitura feita pela sua IA, a partir do que foi dito.' : 'Primeira leitura, só pelo que foi dito. Não é diagnóstico.'), r.perfis.map(p => perfil(p, d.participantes?.find(x => x.nome.toLowerCase() === p.nome.toLowerCase()), pessoas[p.nome])), r.perfis.length ? null : h('p', { class: 'nada' }, 'Não há outro participante nesta gravação.')), fundo(n, r)];
   }
-  tela.replaceChildren(h('article', {}, h('header', {}, miniTitulo(n), h('input', { class: 't-titulo', 'aria-label': 'Título da nota', placeholder: 'Dê um nome à nota', value: n.titulo, onchange: e => { n.titulo = e.target.value; salvar(n, true); } }), h('p', {}, [ex.dia(n.criada), ex.hora(n.criada), n.local, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', '))), ...c.filter(Boolean)));
+  tela.replaceChildren(h('article', {}, h('header', {}, miniTitulo(n), miniTitulo(n) ? null : h('input', { class: 't-titulo', 'aria-label': 'Título da nota', placeholder: 'Dê um nome à nota', value: n.nome || n.titulo, onchange: e => { if (n.nome) n.nome = e.target.value; else n.titulo = e.target.value; salvar(n, true); } }), h('p', {}, [ex.dia(n.criada), ex.hora(n.criada), n.local, n.dur ? ex.tempo(n.dur / 1000) : ''].filter(Boolean).join(', '))), ...c.filter(Boolean)));
 }
 const alt = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };
 function perfil(p, f, ant) { return h('div', { class: 'perfil' }, h('h3', {}, p.nome, f?.papel ? h('small', {}, f.papel) : null), f ? [f.perfil && h('p', {}, f.perfil), f.comunicacao && h('p', {}, h('b', {}, 'Como conversar: '), f.comunicacao), f.decide_por && h('p', {}, h('b', {}, 'Decide por: '), f.decide_por), f.cuidados && h('p', {}, h('b', {}, 'Cuidados: '), f.cuidados), f.provas.length ? h('ul', { class: 'itens' }, f.provas.map(x => h('li', {}, `“${x.frase}”`, x.minuto ? h('em', {}, x.minuto) : null))) : null] : [h('p', {}, p.ritmo), p.tracos.length ? h('ul', { class: 'itens' }, p.tracos.map(t => h('li', {}, t.t + '. ', h('q', {}, t.prova.texto), ouvir(Math.max(0, t.prova.s - 1))))) : h('p', { class: 'nada' }, 'Não apareceu traço forte nas falas.'), p.amostra === 'pequena' ? h('p', { class: 'nada' }, 'Falou pouco nesta gravação, então a base é fraca.') : null], ant?.padroes?.length ? [h('h4', {}, 'Padrões guardados'), h('ul', { class: 'itens' }, ant.padroes.map(x => h('li', {}, x)))] : null); }
