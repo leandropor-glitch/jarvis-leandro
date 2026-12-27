@@ -20,7 +20,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .mic svg{width:28px;height:28px;border:.9px solid;border-radius:50%;padding:4.5px;background:var(--papel);stroke-width:1.05}
 [data-tema=escuro] .mic{color:#fff}
 .gravando .mic svg{background:#85898c;border-color:#85898c;color:transparent}.gravando .mic svg *{stroke:none}
-.stop{height:26px;padding:0 10px;border-radius:13px;border:1px solid #000;color:#000;position:relative}[data-tema=escuro] .stop{border-color:#5d6063;color:#9a9da0;background:#000}.stop::after{content:"";position:absolute;inset:-9px -4px}
+.stop{height:26px;padding:0 10px;border-radius:13px;border:1px solid #000;color:#000;position:relative}[data-tema=escuro] .stop{border-color:#5d6063;color:#9a9da0;background:#000}.stop::after{content:"";position:absolute;inset:-10px -4px}
 .topo .indice,.g-topo .indice{width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;color:var(--tinta)}
 .indice svg{width:32px!important;height:32px;border:.8px solid var(--fraco);border-radius:50%;padding:3px;stroke-width:1.5}
 
