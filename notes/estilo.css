@@ -1,7 +1,7 @@
 @font-face{font-family:Mao;src:url(fontes/shantell-sans-latin-wght-normal.woff2) format("woff2");font-weight:300 800}
 @font-face{font-family:Texto;src:url(fontes/hanken-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
-:root{color-scheme:light;--caneta:#1b3b8c;--papel:#faf9f6;--pauta:#d8d6ce;--grade:#dfddd5;--ponto:#a9a596;--forte:#c9c6bc;--tinta:#111419;--fraco:#525866;--limao:#e0ff00;--sobre:#080a0d;--face:#fff;--verm:#c8261c;--marca:#505c00;--rec:#6b7280;--fio:#e2e0d8;--sombra:0 0 0;--at:#080a0d;--at-i:#e0ff00;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Texto,system-ui,sans-serif}
-:root[data-tema=escuro]{color-scheme:dark;--caneta:#f4f3ee;--papel:#080a0d;--pauta:#e0ff00;--grade:rgb(224 255 0/.5);--ponto:#e0ff00;--forte:#3a424d;--tinta:#f4f3ee;--fraco:#a3abb8;--face:#111419;--verm:#ff6a5f;--marca:#e0ff00;--rec:#8e95a2;--fio:#232833;--at:#e0ff00;--at-i:#080a0d}
+:root{color-scheme:light;--caneta:#1b3b8c;--papel:#faf9f6;--pauta:#d8d6ce;--grade:#dfddd5;--ponto:#a9a596;--forte:#c9c6bc;--tinta:#111419;--fraco:#525866;--limao:#e0ff00;--sobre:#080a0d;--face:#fff;--verm:#c8261c;--marca:#505c00;--rec:#6b7280;--fio:#e2e0d8;--sombra:0 0 0;--fino:1px;--rp:1px;--at:#080a0d;--at-i:#e0ff00;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Texto,system-ui,sans-serif}
+:root[data-tema=escuro]{color-scheme:dark;--caneta:#f4f3ee;--papel:#080a0d;--pauta:rgb(224 255 0/.6);--grade:rgb(224 255 0/.3);--ponto:rgb(224 255 0/.62);--fino:.5px;--rp:.7px;--forte:#3a424d;--tinta:#f4f3ee;--fraco:#a3abb8;--face:#111419;--verm:#ff6a5f;--marca:#e0ff00;--rec:#8e95a2;--fio:#232833;--at:#e0ff00;--at-i:#080a0d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--papel);color:var(--tinta);font:400 16px/1.5 var(--ui);overscroll-behavior:none}
@@ -30,7 +30,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .folha .pag{margin:0 auto}
 .pag{position:relative;overflow:hidden;background:var(--papel);flex:none}
 .pag canvas,.papel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.papel{background:linear-gradient(to top,var(--pauta) 1px,transparent 1px) 0 0/100% var(--pl) var(--papel)}
+.papel{background:linear-gradient(to top,var(--pauta) var(--fino),transparent var(--fino)) 0 0/100% var(--pl) var(--papel)}
 /* a setinha tem o cantinho dela: as linhas param antes */
 .papel::after,.volta-p::before{content:"";position:absolute;right:0;bottom:calc(var(--rb) + 53px);width:186px;height:46px;background:var(--papel)}
 .livro .papel::after,.livrinho .papel::after{bottom:0;height:calc(var(--rb) + 62px);width:176px}.esq .papel::after{right:auto;left:0}
@@ -70,13 +70,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .num{position:absolute;right:16px;bottom:calc(var(--rb) + 53px);height:46px;font:600 14px/46px var(--ui);font-variant-numeric:tabular-nums;color:var(--fraco);pointer-events:none}
 .livro .num,.livrinho .num{bottom:calc(var(--rb) + 16px)}.pag.esq .num{right:auto;left:16px}
 
-/* papel: linha, quadriculado, pontilhado (refil de fichário) ou limpo */
+/* papel: linha, quadriculado, pontilhado ou limpo */
 [data-papel=pontado]{--papel:#f3efe6}[data-tema=escuro] [data-papel=pontado]{--papel:#0d1015}
-[data-papel=pontado] .papel{background:radial-gradient(circle,var(--ponto) 1px,transparent 1.6px) calc(var(--pl)/4) calc(var(--pl)/4)/calc(var(--pl)/2) calc(var(--pl)/2) var(--papel)}
-.furos{position:absolute;inset:0;pointer-events:none;z-index:1}.furos i{position:absolute;left:max(9px,calc(env(safe-area-inset-left) - 14px));width:18px;aspect-ratio:1;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 50% 118%,#fff 56%,#8d877c 60%,#1b1a18 66%);box-shadow:0 0 0 .6px rgb(0 0 0/.25)}.furos.dir i{left:auto;right:max(9px,calc(env(safe-area-inset-right) - 14px))}
-[data-tema=escuro] .furos i{background:radial-gradient(circle at 50% 118%,#2a303a 56%,#12151a 60%,#000 66%);box-shadow:0 0 0 1px #3a424d}
+[data-papel=pontado] .papel{background:radial-gradient(circle,var(--ponto) var(--rp),transparent calc(var(--rp) + .5px)) right 0 top calc(var(--pl)/4)/calc(var(--pl)/2) calc(var(--pl)/2) var(--papel)}
+[data-papel=pontado] .esq .papel{background-position:0 calc(var(--pl)/4)}
 [data-papel=liso] .papel{background:var(--papel)}
-[data-papel=quad] .papel{background:linear-gradient(to top,var(--grade) 1px,transparent 1px) 0 0/100% calc(var(--pl)/3),linear-gradient(90deg,var(--grade) 1px,transparent 1px) 0 0/calc(var(--pl)/3) 100%,var(--papel)}
+[data-papel=quad] .papel{background:linear-gradient(to top,var(--grade) var(--fino),transparent var(--fino)) 0 0/100% calc(var(--pl)/3),linear-gradient(90deg,var(--grade) var(--fino),transparent var(--fino)) 0 0/calc(var(--pl)/3) 100%,var(--papel)}
 /* em pé: uma folha por tela */
 .folha-v{position:relative;overflow:hidden;background:var(--papel)}.folha-v .pag{background:none;overflow:visible}.folha-v>.pag>.papel{display:none}
 
