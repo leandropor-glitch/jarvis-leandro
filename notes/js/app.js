@@ -60,6 +60,8 @@ const IC = {
   seta: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   tecl: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.4" rx="1.6"/><path d="M6 9.8h.1M9 9.8h.1M12 9.8h.1M15 9.8h.1M18 9.8h.1M6 12.4h.1M9 12.4h.1M12 12.4h.1M15 12.4h.1M18 12.4h.1M8 15.2h8"/></svg>',
   cam: '<svg viewBox="0 0 24 24"><path d="M3.4 8.2h4l1.7-2.7h5.8l1.7 2.7h4v10.4H3.4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+  tela: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.600"/><path d="M9 20h6M12 16v4"/></svg>',
+  tab: '<svg viewBox="0 0 24 24"><rect x="4.600" y="3" width="14.800" height="18" rx="2"/><path d="M8.500 15.500l1-3 5-5 2 2-5 5z"/></svg>',
   elo: '<svg viewBox="0 0 24 24"><path d="M13.500 16.500H4.200V5h15.600v3.200M2.600 19h8.600"/><rect x="14.800" y="9.800" width="6.600" height="10.200" rx="1.400"/></svg>',
   clipe: '<svg viewBox="0 0 24 24"><path d="M18.6 10.8l-7.3 7.3a4 4 0 0 1-5.7-5.7l8-8a2.7 2.7 0 0 1 3.8 3.8l-7.7 7.7a1.3 1.3 0 0 1-1.9-1.9l6.6-6.6"/></svg>',
 };
@@ -107,8 +109,11 @@ const risco = () => h('i', { class: 'risco' });
 const pe = h('footer', { class: 'pe' }, h('button', { 'aria-label': 'Fotografar documento', html: IC.cam, onclick: abrirCamera }), risco(), bSw, risco(), bPapel, bTema, h('button', { 'aria-label': 'Anexar arquivo', html: IC.clipe, onclick: () => fArq.click() }), fArq);
 const gaveta = h('aside', { class: 'gaveta', 'aria-label': 'Notas' }), veu = h('div', { class: 'veu', onclick: () => abrirGaveta(false) });
 const bBusca = h('button', { class: 'lupa', 'aria-label': 'Buscar notas', html: IC.lupa, onclick: () => { abrirGaveta(true); cBusca.focus(); } });
-const bElo = h('button', { class: 'elo', 'aria-label': 'Usar dois aparelhos na mesma nota', html: IC.elo, onclick: () => painelElo() });
-const topo = h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('strong', { class: 'marca-s' }, 'Scopo'), bElo, h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop), bBusca);
+const bElo = h('button', { class: 'elo', hidden: true, html: IC.elo, onclick: () => painelElo() });
+// presencial: grava aqui mesmo. remoto: a mesma nota aberta em dois aparelhos, e quem grava é o computador
+const modoReuniao = () => localStorage.getItem('scopo.modo') === 'remoto' ? 'remoto' : 'presencial';
+const chModo = h('div', { class: 'modo-r', role: 'radiogroup', 'aria-label': 'Tipo de reunião' }, [['presencial', 'Presencial'], ['remoto', 'Remoto']].map(([m, nome]) => h('button', { role: 'radio', 'data-r': m, onclick: () => trocarReuniao(m) }, nome)));
+const topo = h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('strong', { class: 'marca-s' }, 'Scopo'), chModo, bElo, h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop), bBusca);
 $('#app').append(topo, abas, dica, mesa, tela, pe, estojo.el, estojo.letras, mPapel, veu, gaveta, sonda);
 
 // ---------- papel ----------
@@ -180,7 +185,7 @@ function pintar(P, area) {
 function limites(p) { const b = { x: 1e9, y: 1e9, X: -1e9, Y: -1e9 }; for (let i = 0; i < p.length; i += 3) { b.x = Math.min(b.x, p[i]); b.X = Math.max(b.X, p[i]); b.y = Math.min(b.y, p[i + 1]); b.Y = Math.max(b.Y, p[i + 1]); } return b; }
 const garantir = i => { while (nota.paginas.length <= i) nota.paginas.push(pagina()); };
 function montar() {
-  soltarLaco();   folha?.tirar?.(); folha = null; obs.disconnect(); geometria(); altF = mesa.clientHeight; mesa.classList.remove('curta'); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha';
+  soltarLaco();   folha?.tirar?.(); folha = null; obs.disconnect(); geometria(); altF = mesa.clientHeight; mesa.classList.remove('curta'); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha'; document.body.classList.toggle('ilha', recuo.d > 40);
   ajustar();
   if (book) { vista = Math.min(vista, (nota.paginas.length - 1) >> 1); mostrarPar(); }
   else { garantir(1); nota.paginas.forEach((_, i) => porNaFolha(i)); }
@@ -438,7 +443,7 @@ const longe = () => !grav.ativo && remoto?.id === nota?.id ? remoto : null, msLo
 const minuto = () => grav.ativo ? Math.round(grav.ms()) : longe() ? Math.round(msLonge(longe())) : null;
 function cabeca() {
   const r = longe(), g = grav.ativo || !!r, tem = nota.estado === 'aberta' && nota.audio.length > 0; document.body.classList.toggle('gravando', g); bMic.setAttribute('aria-label', r ? `Gravando no ${elo.par?.nome}. Toque para parar de gravar` : g ? 'Gravando. Toque para parar de gravar' : 'Gravar'); bMic.setAttribute('aria-pressed', String(g));
-  elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; bBusca.hidden = !bMic.hidden; topo.classList.toggle('grava', g || tem); bElo.classList.toggle('sim', !!elo?.ligado); bElo.setAttribute('aria-label', elo?.ligado ? `Ligado ao ${elo.par.nome}` : 'Usar dois aparelhos na mesma nota'); relogio();
+  elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; bBusca.hidden = !bMic.hidden; topo.classList.toggle('grava', g || tem); const lig = !!elo?.ligado, mr = modoReuniao(); chModo.hidden = nota.estado !== 'aberta' || g; for (const b of chModo.children) b.setAttribute('aria-checked', String(b.dataset.r === mr)); chModo.classList.toggle('ligado', lig); bElo.hidden = !(lig && g); bElo.classList.toggle('sim', lig); if (lig) bElo.setAttribute('aria-label', `Ligado ao ${elo.par.nome}`); relogio();
 }
 function relogio() { const m = minuto(); if (m != null) elHora.textContent = ex.hora(Date.now(), true); const t = ex.tempo((m ?? nota?.dur ?? 0) / 1000); if (elCrono.textContent !== t) elCrono.textContent = t; }
 setInterval(relogio, 250);
@@ -447,17 +452,17 @@ let ocupado = false;
 const noComputador = !nativo && !/Android|iPhone|iPad/.test(navigator.userAgent) && !!navigator.mediaDevices?.getDisplayMedia, ouveReuniao = noComputador && /Chrome\/|Chromium\//.test(navigator.userAgent);
 async function alternarMic() {
   if (ocupado) return; if (longe()) { tatil(); return elo.dizer({ t: 'pausa', id: nota.id }); }
-  if (grav.ativo || !noComputador || grav.tela) return gravarOuParar(); tatil();
-  menu(bMic, 'Que reunião é esta?', [['Reunião presencial', () => gravarOuParar(), '', 0, IC.sala], ['Reunião online', () => reuniaoOnline(), '', 0, IC.video], ...(bElo.hidden ? [] : [['Ligar outro aparelho', () => painelElo(), '', 0, IC.elo]])]);
+  if (grav.ativo || grav.tela || modoReuniao() === 'presencial') return gravarOuParar(); tatil();
+  if (noComputador) reuniaoOnline(); else if (elo.ligado) aviso(`No modo remoto quem grava é o computador. Toque no microfone dele.`); else painelElo();
 }
 async function gravarOuParar() {
   if (ocupado) return; ocupado = true; tatil();
-  try { if (grav.ativo) await grav.pausar(); else { if (!nativo && !window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); } } catch (e) { grav.largarReuniao(); aviso(e?.name === 'QuotaExceededError' ? CHEIO : 'O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
+  try { if (grav.ativo) await grav.pausar(); else { if (!nativo && !window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); if (elo.ligado && nota.sinc?.par !== elo.par.sala) levar(); } } catch (e) { grav.largarReuniao(); aviso(e?.name === 'QuotaExceededError' ? CHEIO : 'O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
 }
 function reuniaoOnline(falta) {
-  const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Gravar reunião online' }), sai = () => d.remove(), li = (n, t, x) => h('li', {}, h('i', { class: 'num-p' }, n), h('div', {}, h('b', {}, t), h('p', {}, x)));
+  const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Gravar reunião remota' }), sai = () => d.remove(), li = (n, t, x) => h('li', {}, h('i', { class: 'num-p' }, n), h('div', {}, h('b', {}, t), h('p', {}, x)));
   const vai = async () => { let ok; try { ok = await grav.escolherReuniao(); } catch (e) { if (/system/i.test(e?.message)) { sai(); aviso('O sistema não deixou o navegador captar a tela. Libere em Ajustes do Sistema, Privacidade, Gravação de Tela e Áudio.'); } return; } sai(); if (ok) await gravarOuParar(); else reuniaoOnline(true); };
-  d.append(h('div', {}, h('h1', {}, falta ? 'Faltou ligar o áudio' : 'Reunião online'), !ouveReuniao ? h('p', {}, 'Este navegador não entrega o som da reunião. Abra o Scopo no Chrome ou no Edge deste computador para gravar as duas partes, mesmo de fone.') : h('p', {}, falta ? 'O navegador compartilhou só a imagem. Escolha de novo e ligue a chave de áudio antes de compartilhar.' : 'O Scopo grava a sua voz e a dos outros, mesmo de fone. O navegador vai pedir a sua autorização.'),
+  d.append(h('div', {}, h('h1', {}, falta ? 'Faltou ligar o áudio' : 'Gravar a reunião'), !ouveReuniao ? h('p', {}, 'Este navegador não entrega o som da reunião. Abra o Scopo no Chrome ou no Edge deste computador para gravar as duas partes, mesmo de fone.') : h('p', {}, falta ? 'O navegador compartilhou só a imagem. Escolha de novo e ligue a chave de áudio antes de compartilhar.' : 'O Scopo grava a sua voz e a dos outros, mesmo de fone. O navegador vai pedir a sua autorização.'),
     ouveReuniao ? h('ul', {}, li('1', 'Escolha onde está a reunião', 'No navegador, escolha a guia dela. No aplicativo do Zoom ou do Teams, escolha a tela inteira.'), li('2', 'Ligue a chave de áudio', 'Ela fica na mesma janela, embaixo.'), li('3', 'Compartilhe', 'Só o som é guardado. Ninguém vê a sua tela.')) : null,
     ouveReuniao ? h('button', { class: 'cheio', onclick: vai }, falta ? 'Escolher de novo' : 'Escolher a reunião') : null, h('button', { class: ouveReuniao ? 'link' : 'cheio', onclick: () => { sai(); if (falta) gravarOuParar(); } }, falta ? 'Gravar só o microfone' : 'Voltar')));
   d.onkeydown = e => { if (e.key === 'Escape') sai(); }; document.body.append(d); d.querySelector('button').focus();
@@ -750,11 +755,13 @@ const CAIXA = 'scopo@uservinci.com';
 const FALHA = { codigo: 'O código não confere. Digite os 6 dígitos do último e-mail.', vencido: 'Esse código venceu ou já foi usado. Mande outro e-mail para receber um novo.', senha: 'E-mail ou senha não conferem.', espere: 'Muitas tentativas. Espere uma hora.', email: 'Confira o e-mail digitado.', calma: 'Acabei de mandar um código. Confira o seu e-mail ou espere alguns segundos.' };
 // a senha é embaralhada aqui, no aparelho; o servidor nunca a recebe
 async function embaralhar(email, senha) { const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(senha), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode('scopo|' + email.trim().toLowerCase()), iterations: 600000 }, k, 256))].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// a mesma conta em dois aparelhos gera a mesma chave, que nunca sai deles: é com ela que se acham no modo remoto
+async function guardarChave(email, senha) { localStorage.removeItem('scopo.par'); elo.par = null; try { const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(senha), 'PBKDF2', false, ['deriveBits']); localStorage.setItem('scopo.chave', [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode('scopo-par|' + email.trim().toLowerCase()), iterations: 600000 }, k, 256))].map(x => x.toString(16).padStart(2, '0')).join('')); } catch { } }
 // apagar o login (a Apple exige que dê para fazer aqui dentro); as notas do aparelho ficam
 function conta() {
   const email = localStorage.getItem('scopo.conta'), erro = h('p', { class: 'erro', role: 'alert' }), b = h('button', { class: 'borda', type: 'submit' }, 'Apagar o meu login'), sai = () => d.remove();
   const d = h('div', { class: 'consente login', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Minha conta' }, h('div', {}, h('h1', {}, 'Minha conta'), h('p', {}, h('b', {}, email)), h('p', {}, 'Suas notas, fotos e gravações ficam só neste aparelho. Apagar o login não mexe nelas.'),
-    h('form', { onsubmit: async e => { e.preventDefault(); erro.textContent = ''; b.disabled = true; try { await pedirLogin('/apagar', { email, senha: new FormData(e.target).get('senha') }); localStorage.removeItem('scopo.conta'); sai(); await login(); } catch (x) { erro.textContent = x.message; } b.disabled = false; } },
+    h('form', { onsubmit: async e => { e.preventDefault(); erro.textContent = ''; b.disabled = true; try { await pedirLogin('/apagar', { email, senha: new FormData(e.target).get('senha') }); for (const k of ['scopo.conta', 'scopo.chave', 'scopo.par']) localStorage.removeItem(k); elo.descansar?.(); elo.par = null; sai(); await login(); } catch (x) { erro.textContent = x.message; } b.disabled = false; } },
       h('label', {}, 'Para apagar, digite a sua senha', h('input', { name: 'senha', type: 'password', autocomplete: 'current-password', required: true })), erro, b), h('button', { class: 'cheio', onclick: sai }, 'Voltar ao caderno')));
   document.body.append(d);
 }
@@ -768,8 +775,8 @@ function login() {
     const cEmail = () => campo({ name: 'email', type: 'email', autocomplete: 'username', value: email, autocapitalize: 'off', spellcheck: 'false' }, 'Seu e-mail');
     const pedir = () => form(nova ? 'Crie outra senha' : 'Crie o seu acesso', 'Você recebe por e-mail um código de 6 dígitos para confirmar que ele é seu.', [cEmail()], 'Confirmar meu e-mail', async v => { email = v.email.trim(); try { await pedirLogin('/codigo', { email }); } catch (x) { if (x.cod === 'envio') return pelaCaixa(); if (x.cod !== 'calma') throw x; } codigo(); }, link(nova ? 'Lembrei a senha' : 'Já tenho conta', entrar));
     const codigo = () => { form('Digite o código', ['Mandei para ', h('b', {}, email), '. Se não chegar em um minuto, olhe no spam.'], [campo({ name: 'codigo', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, class: 'seis' }, 'Código de 6 dígitos')], 'Validar', async v => { await pedirLogin('/conferir', { email, codigo: v.codigo }); senha(v.codigo); }, link('Mandar outro código', pedir)); const i = cx.querySelector('.seis'); i.oninput = () => { i.value = i.value.replace(/\D/g, ''); if (i.value.length === 6) i.form.requestSubmit(); }; };
-    const senha = cod => form('E-mail confirmado', 'Agora crie a sua senha.', [h('input', { type: 'email', name: 'email', autocomplete: 'username', value: email, readonly: true, 'aria-label': 'E-mail', class: 'fixo' }), campo({ name: 'senha', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Senha, com 8 caracteres ou mais'), campo({ name: 'outra', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Repita a senha')], 'Criar senha e abrir', async v => { if (v.senha !== v.outra) throw new Error('As duas senhas estão diferentes.'); await pedirLogin('/criar', { email, senha: v.senha, codigo: cod }); entra(); }, link('Começar de novo', pedir));
-    const entrar = () => form('Entrar', '', [cEmail(), campo({ name: 'senha', type: 'password', autocomplete: 'current-password' }, 'Senha')], 'Entrar', async v => { email = v.email.trim(); await pedirLogin('/entrar', { email, senha: v.senha }); entra(); }, link('Esqueci a senha', () => { nova = true; pedir(); }), link('Criar acesso', () => { nova = false; pedir(); }));
+    const senha = cod => form('E-mail confirmado', 'Agora crie a sua senha.', [h('input', { type: 'email', name: 'email', autocomplete: 'username', value: email, readonly: true, 'aria-label': 'E-mail', class: 'fixo' }), campo({ name: 'senha', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Senha, com 8 caracteres ou mais'), campo({ name: 'outra', type: 'password', autocomplete: 'new-password', minlength: 8 }, 'Repita a senha')], 'Criar senha e abrir', async v => { if (v.senha !== v.outra) throw new Error('As duas senhas estão diferentes.'); await pedirLogin('/criar', { email, senha: v.senha, codigo: cod }); await guardarChave(email, v.senha); entra(); }, link('Começar de novo', pedir));
+    const entrar = () => form('Entrar', '', [cEmail(), campo({ name: 'senha', type: 'password', autocomplete: 'current-password' }, 'Senha')], 'Entrar', async v => { email = v.email.trim(); await pedirLogin('/entrar', { email, senha: v.senha }); await guardarChave(email, v.senha); entra(); }, link('Esqueci a senha', () => { nova = true; pedir(); }), link('Criar acesso', () => { nova = false; pedir(); }));
     // o envio automático está fora: a pessoa manda um e-mail e o código volta na resposta
     const pelaCaixa = () => cx.replaceChildren(h('h1', {}, 'Só mais um toque'), h('p', {}, 'Mande este e-mail para ', h('b', {}, CAIXA), ', do endereço ', h('b', {}, email), '. O código volta na resposta.'), h('a', { class: 'cheio', href: `mailto:${CAIXA}?subject=${encodeURIComponent('Quero o meu código do Scopo')}&body=${encodeURIComponent('Quero o meu código.')}` }, 'Mandar o e-mail'), h('button', { class: 'borda', onclick: codigo }, 'Já recebi o código'), link('Trocar o e-mail', pedir));
     document.body.append(d); pedir();
@@ -792,20 +799,21 @@ setInterval(() => { if (grav.ativo && elo.ligado && nota.sinc) { contarGravacao(
 // leva a nota aberta para o outro aparelho
 function levar(n = nota) { if (!elo.ligado) return; if (n.sinc?.par !== elo.par.sala) { n.sinc = { par: elo.par.sala }; bases.set(n.id, novaBase()); voo.delete(n.id); } notas.set(n.id, n); enviar(n); elo.dizer({ t: 'abre', id: n.id }); contarGravacao(); }
 const branca = () => !grav.ativo && !temAlgo(nota) && !vivo;
-async function ligarElo() {
-  if (!LOGIN || !window.RTCPeerConnection) { bElo.hidden = true; return; }
-  // o botão só aparece quando o servidor sabe apresentar os aparelhos
-  if (localStorage.getItem('scopo.elo') !== '1') { bElo.hidden = true; try { const r = await fetch(LOGIN + '/par', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }), j = await r.json(); if (j.erro !== 'pedido') return; } catch { return; } localStorage.setItem('scopo.elo', '1'); bElo.hidden = false; }
-  elo = new Elo({ url: LOGIN, aoMudar: () => { cabeca(); painelElo.pinta?.(); },
-    aoLigar: dono => { voo.clear(); for (const n of notas.values()) if (n.sinc?.par === elo.par.sala) enviar(n); buscar(); tatil(18); aviso(`Ligado ao ${elo.par.nome}.`); if (dono) levar(); else elo.dizer({ t: 'aqui', branca: branca(), id: nota.id }); },
+function ligarElo() {
+  if (!LOGIN || !window.RTCPeerConnection) return;
+  elo = new Elo({ url: LOGIN, aoMudar: () => { if (nota) cabeca(); painelElo.pinta?.(); },
+    aoLigar: dono => { voo.clear(); for (const n of notas.values()) if (n.sinc?.par === elo.par.sala) enviar(n); buscar(); tatil(18); aviso(`Ligado ao ${elo.par.nome}.`); elo.dizer({ t: 'aqui', id: nota.id, fresca: dono, forca: forca() }); },
     aoCair: () => { voo.clear(); clearTimeout(tPeca); pedida = null; }, // a gravação do outro segue: o relógio continua contando daqui
     aoOuvir: ouvirElo, aoChegar: chegou });
+  if (modoReuniao() === 'remoto') elo.comecar();
 }
+// de quem é a nota que os dois abrem: a de quem está gravando; depois, a que já tem algo; depois, a do computador
+const forca = () => (grav.ativo ? 4 : 0) + (branca() ? 0 : 2) + (noComputador ? 1 : 0);
 function ouvirElo(m) {
   if (m.t === 'op') { esperando.push(m); return aplicarFila(); }
   if (m.t === 'ok') { const e = voo.get(m.id), n = notas.get(m.id); if (e?.v !== m.v) return; voo.delete(m.id); if (n) { acertar(baseDe(n), e.op); guardarBase(n); enviar(n); } return; }
   if (m.t === 'abre') return aplicarFila(m);
-  if (m.t === 'aqui') { if (m.branca && nota.estado === 'aberta' && m.id !== nota.id && (!branca() || elo.oferece())) levar(); return; }
+  if (m.t === 'aqui') { if (nota.estado === 'aberta' && (m.id !== nota.id || !nota.sinc) && (m.fresca || elo.fresca || m.forca < 2) && (forca() > m.forca || forca() === m.forca && elo.oferece())) levar(); return; }
   if (m.t === 'solta') { const n = notas.get(m.id); voo.delete(m.id); if (n) { delete n.sinc; bases.delete(n.id); salvar(n, true); } if (remoto?.id === m.id) remoto = null; return cabeca(); }
   if (m.t === 'grava') { remoto = m.on ? { id: m.id, ms: m.ms + elo.atraso, em: performance.now() } : remoto?.id === m.id ? null : remoto; return cabeca(); }
   if (m.t === 'pausa') { if (grav.ativo && grav.nota.id === m.id) gravarOuParar(); return; }
@@ -845,25 +853,31 @@ async function buscar() {
   try { for (const n of [nota, ...notas.values()]) if (n.sinc?.par === elo.par?.sala ) for (const k of pecas(n, elo.eu)) if (!await tem('arquivos', k)) { if (!elo.ligado) return; pedida = k; elo.dizer({ t: 'quero', k }); clearTimeout(tPeca); tPeca = setTimeout(() => { pedida = null; buscar(); }, 20000); return; } } finally { buscando = false; }
 }
 async function chegou({ k, tipo }, u) { try { await gravar('arquivos', new Blob([u], { type: tipo }), k); } catch { return aviso('Sem espaço no aparelho para salvar.'); } pesos.clear(); if (pedida === k) { pedida = null; clearTimeout(tPeca); } if (aba === 'caderno') els.forEach(P => { if (P && nota.paginas[P.i]?.midias.some(m => m.arq === k)) midias(P); }); buscar(); }
-const ENDERECO = 'https://leandropor-glitch.github.io/jarvis-leandro/notes/';
-function painelElo() {
-  const cx = h('div'), d = h('div', { class: 'consente login elo-p', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dois aparelhos na mesma nota' }, cx), sai = () => { elo.parar(); painelElo.pinta = null; d.remove(); }, volta = () => h('button', { class: 'link', onclick: sai }, 'Voltar ao caderno'); let era;
+const ENDERECO = 'vinciautomacao.com/scopo';
+function trocarReuniao(m) {
+  if (m === modoReuniao()) { if (m === 'remoto') painelElo(); return; } tatil(8); localStorage.setItem('scopo.modo', m); if (m === 'presencial') { elo.parar?.(); elo.descansar?.(); remoto = null; } else { elo.comecar?.(true); painelElo(); } cabeca();
+}
+function painelElo(comCodigo) {
+  const cx = h('div'), d = h('div', { class: 'consente login elo-p', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Modo remoto' }, cx), sai = () => { elo.parar?.(); painelElo.pinta = null; d.remove(); }, volta = (t = 'Voltar ao caderno') => h('button', { class: 'cheio', onclick: sai }, t); let era;
+  const li = (n, t, x) => h('li', {}, h('i', { class: 'num-p' }, n), h('div', {}, h('b', {}, t), h('p', {}, x)));
+  const passosR = noComputador ? [li('1', 'No tablet ou no telefone', 'Abra o Scopo na mesma conta e vire a chavinha para Remoto. Esta nota abre lá também.'), li('2', 'Aqui no computador', 'Toque no microfone. A gravação que vale é a do computador.')] : [li('1', 'No computador da reunião', ['Abra o Chrome em ', h('b', {}, ENDERECO), ', entre na mesma conta e vire a chavinha para Remoto.']), li('2', 'Grave por lá', 'O microfone é o do computador. Aqui você escreve, e a nota se atualiza nos dois.')];
   const pinta = painelElo.pinta = () => {
-    const est = elo.par ? (elo.ligado ? 'on' : 'off') : 'sem'; if (est === era) return; const antes = era; era = est; if (antes === 'sem' && est === 'off') { cx.replaceChildren(h('h1', {}, `Ligando ao ${elo.par.nome}`), h('p', {}, 'Deixe o Scopo aberto nos dois. Se demorar, coloque os dois na mesma rede Wi-Fi.'), volta()); return; } if (antes && antes !== 'on' && est === 'on') return sai();
-    if (est !== 'sem') { const nm = elo.par.nome; elo.acordar(); cx.replaceChildren(h('h1', {}, est === 'on' ? `Ligado ao ${nm}` : `O ${nm} não está por perto`), h('p', {}, est === 'on' ? 'Um grava e o outro escreve, na mesma nota. Tudo vai direto de um para o outro.' : `Abra o Scopo no ${nm}. Os dois se ligam sozinhos, sem código. Se não ligar, coloque os dois na mesma rede Wi-Fi.`), est === 'on' ? h('button', { class: 'cheio', onclick: () => { levar(); sai(); } }, `Abrir esta nota no ${nm}`) : '', h('button', { class: 'borda', onclick: () => { elo.esquecer(); era = ''; pinta(); } }, `Desligar do ${nm}`), volta()); return; }
+    const est = comCodigo ? 'cod' : elo.ligado ? 'on' : elo.par ? 'off' : 'sem'; if (est === era) return; const antes = era; era = est; if (antes && est === 'on') return sai();
+    if (est === 'on') { const nm = elo.par.nome; cx.replaceChildren(h('h1', {}, `Ligado ao ${nm}`), h('p', {}, 'Os dois estão na mesma nota. Quem grava é o computador.'), h('button', { class: 'cheio', onclick: () => { levar(); sai(); } }, `Abrir esta nota no ${nm}`), h('button', { class: 'borda', onclick: () => { sai(); trocarReuniao('presencial'); } }, 'Voltar para Presencial'), h('button', { class: 'link', onclick: sai }, 'Voltar ao caderno')); return; }
+    if (est === 'off') { elo.acordar(); cx.replaceChildren(h('h1', {}, 'Modo remoto'), h('p', {}, 'A mesma nota aberta em dois aparelhos: um grava a reunião e o outro escreve.'), h('ul', {}, passosR), h('p', { class: 'nota-p procura', role: 'status' }, 'Procurando o outro aparelho. Os dois precisam estar com internet; se não ligar, use a mesma rede Wi-Fi.'), volta('Continuar no caderno'), h('button', { class: 'link', onclick: () => { comCodigo = true; pinta(); } }, 'Ligar com um código')); return; }
     const cod = h('p', { class: 'codigo', role: 'status' }, '······'), erro = h('p', { class: 'erro', role: 'alert' }), c = h('input', { class: 'seis', inputmode: 'numeric', autocomplete: 'off', maxlength: 6, 'aria-label': 'Código do outro aparelho', oninput: async () => { c.value = c.value.replace(/\D/g, ''); if (c.value.length < 6) return; c.disabled = true; erro.textContent = ''; try { await elo.digitar(c.value); } catch (e) { erro.textContent = e.cod === 'codigo' ? 'Esse código não está aberto em nenhum aparelho. Confira os números.' : e.cod === 'espere' ? 'Muitas tentativas. Espere dez minutos.' : 'Sem internet. Ela é necessária para ligar os dois.'; c.disabled = false; c.value = ''; c.focus(); } } });
-    cx.replaceChildren(h('h1', {}, 'Dois aparelhos, a mesma nota'), h('p', {}, 'Um grava a reunião e o outro escreve. No outro aparelho, abra o Scopo, toque neste mesmo botão e digite:'), cod, noComputador ? '' : h('p', { class: 'nota-p' }, 'No computador, abra o Chrome em ', h('b', {}, ENDERECO.slice(8, -1))), h('label', {}, 'Ou digite aqui o código do outro', c), erro, volta());
-    elo.mostrar(n => { cod.textContent = n ? n.slice(0, 3) + ' ' + n.slice(3) : 'Sem internet'; });
+    cx.replaceChildren(h('h1', {}, 'Modo remoto'), h('p', {}, 'No outro aparelho, abra o Scopo, vire a chavinha para Remoto e digite este código. É só na primeira vez.'), cod, noComputador ? '' : h('p', { class: 'nota-p' }, 'No computador, abra o Chrome em ', h('b', {}, ENDERECO)), h('label', {}, 'Ou digite aqui o código do outro', c), erro, volta('Continuar no caderno'));
+    elo.mostrar?.(n => { cod.textContent = n ? n.slice(0, 3) + ' ' + n.slice(3) : 'Sem internet'; });
   };
-  d.onkeydown = e => { if (e.key === 'Escape') sai(); }; document.body.append(d); fecharPalavra(); pinta();
+  d.onkeydown = e => { if (e.key === 'Escape') sai(); }; document.body.append(d); fecharPalavra(); elo.aoFechar = () => { comCodigo = false; pinta(); }; pinta();
 }
 
 // ---------- começo ----------
-const dicas = () => mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira, deitado: book }).then(() => localStorage.setItem('scopo.dicas2', '1'));
+const dicas = () => mostrarDicas({ h, IC, chave: chModo, noComputador, tatil, corTinta, glifos, L, encurvar, vira, deitado: book }).then(() => localStorage.setItem('scopo.dicas3', '1'));
 function consentimento() {
   const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'c-t' }, h('div', {}, h('h1', { id: 'c-t' }, 'Antes da primeira página'),
     h('ul', {}, [['mic', 'Microfone', 'Grava só quando você toca nele. Enquanto grava, ele fica cinza, com o cronômetro e o stop ao lado.'], ['cam', 'Câmera', 'É nossa e fotografa documentos. Abrir a câmera não interrompe o áudio.'], ['cadeado', 'Tudo no aparelho', 'Áudio, notas e transcrição não saem daqui, a menos que você mande.'], ['sala', 'Quem está na sala', 'Avisar os participantes da gravação é responsabilidade sua.'], ['vira', 'Virar a página', 'Toque na setinha, arraste a partir dela ou use dois dedos.']].map(([k, t, x]) => h('li', {}, h('i', { html: IC[k] }), h('div', {}, h('b', {}, t), h('p', {}, x))))),
-    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { if (nativo) await chamar('permitir'); const f = await navigator.mediaDevices.getUserMedia(nativo ? { video: true } : { audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); if (!nativo) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas2')) dicas(); } }, 'Concordo, abrir o caderno'), nativo ? null : h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
+    h('button', { class: 'cheio', onclick: async e => { e.target.disabled = true; try { if (nativo) await chamar('permitir'); const f = await navigator.mediaDevices.getUserMedia(nativo ? { video: true } : { audio: true, video: true }); f.getTracks().forEach(t => t.stop()); } catch { } localStorage.setItem('codice.ok', '1'); navigator.storage?.persist?.(); d.remove(); if (!nativo) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas3')) dicas(); } }, 'Concordo, abrir o caderno'), nativo ? null : h('small', {}, 'Baixa uma vez a IA do aparelho, cerca de 90 MB. Depois funciona sem internet.')));
   document.body.append(d); d.querySelector('button').focus();
 }
 let larg = innerWidth; addEventListener('resize', () => { const teclado = /INPUT|TEXTAREA/.test(document.activeElement?.tagName) && innerWidth === larg; larg = innerWidth; mesa.classList.toggle('curta', teclado && !book && mesa.clientHeight < altF - 60); if (teclado || aba !== 'caderno' || !nota) return; fecharPalavra(); vivo = null; const eb = book, i = eb ? vista * 2 : Math.round(mesa.scrollTop / altFolha()) * porFolha; vista = i >> 1; montar(); if (!book) mesa.scrollTop = Math.floor(i / porFolha) * altFolha(); });
@@ -877,4 +891,4 @@ const glifos = await (await fetch(new URL('./glifos.json', import.meta.url))).js
 for (const n of await todos('notas')) notas.set(n.id, n);
 if (!entrou()) await login();
 ligarElo(); gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length && !n.arquivada).sort((a, b) => b.criada - a.criada)[0] || [notas.get(localStorage.getItem('scopo.ultima'))].find(n => n?.estado === 'aberta' && temAlgo(n) && !n.arquivada) || nova());
-if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila' && !doOutro(n)).forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas2') && nota.estado === 'aberta' && !nota.audio.length) dicas(); }
+if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila' && !doOutro(n)).forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas3') && nota.estado === 'aberta' && !nota.audio.length) dicas(); }

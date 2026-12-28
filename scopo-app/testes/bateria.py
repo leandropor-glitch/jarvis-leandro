@@ -9,7 +9,7 @@ def T(area,nome,ok,obs=''):
 def grupo(f):
     try: f()
     except Exception as e: T(f.__name__,'grupo interrompido',False,str(e).split('\n')[0][:150])
-PRE="localStorage.setItem('scopo.dicas2','1');localStorage.setItem('codice.ok','1');localStorage.setItem('scopo.conta','teste@exemplo.com')"
+PRE="localStorage.setItem('scopo.dicas3','1');localStorage.setItem('codice.ok','1');localStorage.setItem('scopo.conta','teste@exemplo.com')"
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
     def novo(w=390,h=844,t='dark',pre=PRE,sem=False,sw='block',ctx=None):
@@ -39,8 +39,8 @@ with sync_playwright() as p:
         g,c=novo(pre="localStorage.setItem('scopo.conta','a@b.co')"); 
         T('Abertura','aviso de microfone, câmera e privacidade aparece',conta(g,'.consente')==1); g.click('.consente .cheio'); g.wait_for_selector('.dicas')
         ts=[]; 
-        for i in range(6): ts.append(g.inner_text('.pe-dica h2')); g.wait_for_timeout(250); T('Abertura',f'dica {i+1} cabe na tela sem cortar',g.evaluate("(()=>{const r=document.querySelector('.pe-dica').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()"),ts[-1]); g.click('.pe-dica .cheio')
-        T('Abertura','seis dicas diferentes e fecham no caderno',len(set(ts))==6 and conta(g,'.dicas')==0); g.reload(); g.wait_for_selector('.capa'); g.wait_for_timeout(400); T('Abertura','não repete dica nem aviso ao reabrir',conta(g,'.dicas')+conta(g,'.consente')==0)
+        for i in range(7): ts.append(g.inner_text('.pe-dica h2')); g.wait_for_timeout(250); T('Abertura',f'dica {i+1} cabe na tela sem cortar',g.evaluate("(()=>{const r=document.querySelector('.pe-dica').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()"),ts[-1]); g.click('.pe-dica .cheio')
+        T('Abertura','sete dicas diferentes e fecham no caderno',len(set(ts))==7 and conta(g,'.dicas')==0); g.reload(); g.wait_for_selector('.capa'); g.wait_for_timeout(400); T('Abertura','não repete dica nem aviso ao reabrir',conta(g,'.dicas')+conta(g,'.consente')==0)
         g.click('.topo .indice'); g.wait_for_timeout(300); g.click('text=Ver dicas'); g.wait_for_timeout(300); T('Abertura','"Ver as dicas" reabre',conta(g,'.dicas')==1); g.keyboard.press('Escape'); g.wait_for_timeout(100); T('Abertura','fecha com Esc',conta(g,'.dicas')==0); c.close()
     def semzoom():
         g,c=novo(); s=c.new_cdp_session(g)

@@ -2,7 +2,7 @@ exec(open('/home/claude/work/t4.py').read().split('with sync_playwright')[0])
 import time,sys
 RES=[];ERR=[];U='http://127.0.0.1:8123/notes/'
 def T(n,ok,o=''): RES.append(bool(ok)); print('OK  ' if ok else 'FALHA',n,'|',str(o)[:300],flush=True)
-PRE="localStorage.setItem('scopo.dicas2','1');localStorage.setItem('codice.ok','1');localStorage.setItem('scopo.conta','teste@exemplo.com')"
+PRE="localStorage.setItem('scopo.dicas3','1');localStorage.setItem('codice.ok','1');localStorage.setItem('scopo.conta','teste@exemplo.com')"
 TELA="""navigator.mediaDevices.getDisplayMedia=async o=>{window._op=o;const c=new AudioContext(),s=c.createOscillator(),d=c.createMediaStreamDestination();s.frequency.value=880;s.connect(d);s.start();const k=document.createElement('canvas');k.getContext('2d').fillRect(0,0,9,9);const v=k.captureStream(1);if(window._mudo)return v;window._tela=new MediaStream([...v.getTracks(),...d.stream.getTracks()]);return window._tela};"""
 IP='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 DB="new Promise(ok=>{const q=indexedDB.open('codice');q.onsuccess=()=>{const t=q.result.transaction('notas').objectStore('notas').getAll();t.onsuccess=()=>ok(t.result.map(n=>({id:n.id,ti:n.titulo,es:n.estado,faz:n.faz,dur:n.dur,au:n.audio.map(s=>[s.id,s.n,s.dur]),falas:(n.falas||[]).length,p:n.paginas.map(p=>[p.tracos.map(t=>JSON.stringify([t.p,t.rt])).sort(),p.texto,p.midias.length])})))}})"
@@ -21,14 +21,18 @@ with sync_playwright() as p:
         g=c.new_page(); g.on('pageerror',lambda m:(ERR.append(str(m)),print('ERRO',m))); g.goto(U); g.wait_for_selector('.capa'); g.wait_for_timeout(400); return g,c
     W=lambda g,s:g.wait_for_timeout(int(s*1000))
     pc,cp=novo(1280,800); tb,ct=novo(820,1180,IP,ip='2.2.2.2')
-    # reunião online, sem áudio e com áudio
-    pc.click('.mic'); W(pc,.3); T('menu com três opções',pc.locator('.menu-n [role=menuitem]').count()==3); pc.screenshot(path='par/1.png')
-    pc.click('text=Reunião online'); W(pc,.3); pc.screenshot(path='par/2.png'); pc.evaluate("window._mudo=1"); pc.click('text=Escolher a reunião'); W(pc,.5); T('sem áudio: avisa e oferece de novo',pc.is_visible('text=Faltou ligar o áudio')); pc.screenshot(path='par/3.png'); pc.evaluate("window._mudo=0"); pc.click('text=Escolher de novo'); W(pc,1); T('gravando a reunião',pc.evaluate("document.body.classList.contains('gravando')"))
-    # ligar os dois
-    pc.click('.elo'); W(pc,1.2); cod=pc.inner_text('.codigo').replace(' ',''); pc.screenshot(path='par/4.png'); T('código de 6 números',len(cod)==6 and cod.isdigit(),cod)
-    tb.click('.elo'); W(tb,1); tb.screenshot(path='par/5.png'); tb.fill('.elo-p .seis','000000' if cod!='000000' else '111111'); W(tb,1.2); T('código errado avisa',tb.inner_text('.elo-p .erro')!='',tb.inner_text('.elo-p .erro')); tb.fill('.elo-p .seis',cod)
-    try: tb.wait_for_function("document.querySelector('.elo.sim')",timeout=20000)
+    CONTA=len(sys.argv)>1
+    if CONTA: [g.evaluate("localStorage.setItem('scopo.chave','ab12'.repeat(16))") for g in (pc,tb)]
+    T('chavinha começa em Presencial',pc.get_attribute('[data-r=presencial]','aria-checked')=='true'); pc.screenshot(path='par/1.png')
+    pc.click('[data-r=remoto]'); W(pc,1.2); pc.screenshot(path='par/4.png')
+    if not CONTA: cod=pc.inner_text('.codigo').replace(' ',''); T('código de 6 números',len(cod)==6 and cod.isdigit(),cod)
+    tb.click('[data-r=remoto]'); W(tb,1); tb.screenshot(path='par/5.png')
+    if not CONTA: tb.fill('.elo-p .seis','000000' if cod!='000000' else '111111'); W(tb,1.2); T('código errado avisa',tb.inner_text('.elo-p .erro')!='',tb.inner_text('.elo-p .erro')); tb.fill('.elo-p .seis',cod)
+    try: tb.wait_for_function("document.querySelector('.modo-r.ligado')",timeout=20000)
     except Exception: pass
+    W(tb,1.5); T('ligados, painel fecha sozinho',pc.locator('.modo-r.ligado').count()==tb.locator('.modo-r.ligado').count()==1 and pc.locator('.elo-p').count()+tb.locator('.elo-p').count()==0); tb.screenshot(path='par/5b.png')
+    tb.click('.mic'); W(tb,.3); T('no remoto o tablet não grava, avisa',not tb.evaluate("document.body.classList.contains('gravando')") and 'computador' in tb.inner_text('.aviso'))
+    pc.click('.mic'); W(pc,.3); pc.screenshot(path='par/2.png'); pc.evaluate("window._mudo=1"); pc.click('text=Escolher a reunião'); W(pc,.5); T('sem áudio: avisa e oferece de novo',pc.is_visible('text=Faltou ligar o áudio')); pc.screenshot(path='par/3.png'); pc.evaluate("window._mudo=0"); pc.click('text=Escolher de novo'); W(pc,8); T('gravando a reunião',pc.evaluate("document.body.classList.contains('gravando')"))
     W(tb,1.5); T('ligados e na mesma nota',tb.evaluate("!!document.querySelector('.elo.sim')") and pc.evaluate("!!document.querySelector('.elo.sim')") and tb.locator('.elo-p').count()==0); T('tablet mostra o cronômetro do computador',tb.evaluate("document.body.classList.contains('gravando')"),(tb.inner_text('.crono'),pc.inner_text('.crono')))
     tb.screenshot(path='par/6.png')
     r=tb.locator('.capa').bounding_box(); palavra(tb,'cortina na sala',90,r['y']+400,30,random.Random(3)); W(tb,2); pc.screenshot(path='par/7.png')
@@ -56,6 +60,7 @@ with sync_playwright() as p:
     tb.click('.topo .indice'); W(tb,.3); tb.click('.nova'); W(tb,.5); T('nota nova no tablet continua nova',tb.input_value('.titulo')=='')
     pc.wait_for_timeout(500); 
     if pc.locator('.gaveta.on').count(): pc.click('.gaveta .indice'); W(pc,.4)
-    pc.fill('.titulo','Casa do João'); pc.click('.elo'); W(pc,.4); pc.screenshot(path='par/10.png'); pc.click('text=Abrir esta nota no iPad'); W(tb,1.5); T('levar a nota aberta',tb.input_value('.titulo')=='Casa do João',tb.input_value('.titulo'))
-    pc.click('.elo'); W(pc,.3); pc.click('text=Desligar do'); W(tb,1.5); T('desligar solta os dois',tb.locator('.elo.sim').count()==0 and tb.evaluate("localStorage.getItem('scopo.par')") is None)
+    pc.fill('.titulo','Casa do João'); pc.click('[data-r=remoto]'); W(pc,.4); pc.screenshot(path='par/10.png'); pc.click('text=Abrir esta nota no iPad'); W(tb,1.5); T('levar a nota aberta',tb.input_value('.titulo')=='Casa do João',tb.input_value('.titulo'))
+    pc.click('[data-r=presencial]'); W(tb,1.5); T('voltar para Presencial solta os dois',tb.locator('.ligado').count()==0 and pc.locator('.ligado').count()==0)
+    pc.click('.mic'); W(pc,1); T('no presencial grava direto o microfone',pc.evaluate("document.body.classList.contains('gravando')") and not pc.locator('.consente').count())
     print(sum(RES),'de',len(RES),ERR); b.close()

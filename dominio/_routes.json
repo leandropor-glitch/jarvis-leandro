@@ -1,0 +1,1 @@
+{ "version": 1, "include": ["/scopo", "/scopo/*", "/escopo", "/escopo/", "/leda", "/leda/*", "/vinci/*", "/app-assets/*", "/api/*", "/cumprimento.js", "/iris.js", "/iris-sons.js", "/esqueci-senha.js"], "exclude": [] }

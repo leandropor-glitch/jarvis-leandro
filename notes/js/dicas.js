@@ -1,8 +1,9 @@
 import { traco } from './tinta.js';
 import { corrigir } from './caligrafia.js';
-// Seis dicas na primeira abertura: a tela embaça e cada símbolo aparece apontado, no lugar real dele.
+// Sete dicas na primeira abertura: a tela embaça e cada símbolo aparece apontado, no lugar real dele.
 const TEXTOS = [
   ['Toque e comece a reunião', 'O microfone é discreto de propósito, para não tirar a atenção da conversa. Quando grava, ele fica todo cinza.'],
+  ['Presencial ou remoto?', ''],
   ['Escreva à vontade', 'A gravação e a transcrição não atrapalham a sua nota. Pode ser garrancho: eu passo a limpo, na letra que você escolher. Toque de novo no lápis para trocar finura e cor.'],
   ['Vire a página', ''],
   ['Acabou? Toque em stop', 'O áudio fica guardado. Pode fechar o aparelho e ir embora tranquilo. A transcrição continua quando você abrir de novo.'],
@@ -10,7 +11,7 @@ const TEXTOS = [
   ['Não lembra por que anotou?', 'Toque na anotação. Ela aparece como você escreveu, com o que estava sendo dito na hora, e o áudio volta 30 segundos ou 1 minuto antes.'],
 ];
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-export function mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira, deitado }) {
+export function mostrarDicas({ h, IC, chave, noComputador, tatil, corTinta, glifos, L, encurvar, vira, deitado }) {
   return new Promise(fim => {
     let n = 0, vez = 0, rel; const palco = h('div', { class: 'palco', 'aria-hidden': true }), tit = h('h2'), tx = h('p'), passos = h('div', { class: 'passos' }, TEXTOS.map(() => h('i'))), seg = h('button', { class: 'cheio' }), pula = h('button', {}, 'Pular');
     const pe = h('div', { class: 'pe-dica' }, h('div', { 'aria-live': 'polite' }, tit, tx), passos, h('div', {}, pula, seg));
@@ -85,11 +86,17 @@ export function mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira
       const v = ++vez; clearInterval(rel); palco.replaceChildren(); [tit.textContent, tx.textContent] = TEXTOS[n]; passos.childNodes.forEach((e, i) => e.classList.toggle('foi', i <= n)); seg.textContent = n === TEXTOS.length - 1 ? 'Abrir o caderno' : 'Próxima'; pula.hidden = n === TEXTOS.length - 1;
       const larg = Math.min(400, (innerWidth > innerHeight && innerHeight <= 600 ? innerWidth * .52 : innerWidth) - 44), topo = document.querySelector('.topo').getBoundingClientRect().bottom + 14;
       if (n === 0) { const p = cabecalho(['hora', 'mic', 'crono']); apontar([[p.hora, 'A hora exata, para você não precisar olhar o relógio na frente de ninguém'], [p.mic, 'O microfone'], [p.crono, 'O cronômetro liga sozinho e mostra quanto a reunião está durando']]); }
-      if (n === 1) { const m = mao(['cortina na sala', 'proposta sexta'], larg, 1); cena(topo, m.cv); if (calmo()) m.pronta(); else m.viva(() => v === vez && d.isConnected); }
-      if (n === 2) { tx.textContent = `Comece com o dedo na setinha e arraste para ${deitado ? 'a esquerda' : 'cima'}, ou só toque nela. Ela fica longe da borda para não confundir com os gestos do aparelho.`; virada(topo, () => v === vez && d.isConnected); }
-      if (n === 3) { const p = cabecalho(['stop']); apontar([[p.stop, 'Toque aqui para encerrar']]); }
-      if (n === 4) { const b = document.querySelector('.topo .indice'), r = b.getBoundingClientRect(), c = h('div', { class: 'topo', style: `position:absolute;display:block;padding:0;border:0;left:${r.left}px;top:${r.top}px;height:auto` }, h('span', { class: 'indice', html: IC.lista })); palco.append(c); const y = apontar([[c.firstChild, 'O índice das suas reuniões']]); cena(y, h('ul', { class: 'tem' }, [['foto', 'Fotos'], ['fita', 'Áudio da reunião'], ['lapis', 'Suas anotações'], ['doc', 'Arquivo para a sua IA']].map(([k, t]) => h('li', { html: IC[k] }, h('span', {}, t))))); }
-      if (n === 5) { const m = mao(['proposta sexta'], larg, .5); m.pronta(); cena(topo, m.cv, h('div', { class: 'd-fio' }, h('b'), h('small', {}, '1 min antes'), h('small', { style: 'left:44%' }, '30 s'), h('small', { style: 'left:84%' }, 'você anotou')), h('q', {}, 'Me manda a proposta até sexta que eu aprovo.')); }
+      if (n === 1) { // a chavinha de verdade, no lugar dela, virando sozinha
+        tx.textContent = 'Reunião na sala: Presencial. Reunião no computador: Remoto nos dois aparelhos, na mesma conta. O computador grava, você escreve no tablet ou no telefone, e a nota se atualiza nos dois.';
+        const r = chave.getBoundingClientRect(), c = chave.cloneNode(true); c.style.cssText = `position:absolute;margin:0;background:var(--papel);left:${r.left}px;top:${r.top}px;width:${r.width}px`; c.hidden = false; for (const b of c.children) b.tabIndex = -1; palco.append(c); const poe = m => { for (const b of c.children) b.setAttribute('aria-checked', String(b.dataset.r === m)); }; poe('presencial');
+        const y = apontar([[c, noComputador ? 'Vire aqui antes de tocar no microfone' : 'Vire aqui antes de começar']]), dup = h('div', { class: 'dupla' }, h('div', { html: IC.tela }, h('b', {}, 'Computador'), h('span', {}, 'grava a reunião')), h('i', { html: '<svg viewBox="0 0 60 20"><path d="M3 10h54M10 4l-7 6 7 6M50 4l7 6-7 6"/></svg>' }), h('div', { html: IC.tab }, h('b', {}, 'Tablet'), h('span', {}, 'escreve a nota'))); cena(y, dup);
+        const cor = m => { poe(m); dup.classList.toggle('viva', m === 'remoto'); }; if (calmo()) cor('remoto'); else { let q = false; rel = setInterval(() => { q = !q; cor(q ? 'remoto' : 'presencial'); }, 1900); }
+      }
+      if (n === 2) { const m = mao(['cortina na sala', 'proposta sexta'], larg, 1); cena(topo, m.cv); if (calmo()) m.pronta(); else m.viva(() => v === vez && d.isConnected); }
+      if (n === 3) { tx.textContent = `Comece com o dedo na setinha e arraste para ${deitado ? 'a esquerda' : 'cima'}, ou só toque nela. Ela fica longe da borda para não confundir com os gestos do aparelho.`; virada(topo, () => v === vez && d.isConnected); }
+      if (n === 4) { const p = cabecalho(['stop']); apontar([[p.stop, 'Toque aqui para encerrar']]); }
+      if (n === 5) { const b = document.querySelector('.topo .indice'), r = b.getBoundingClientRect(), c = h('div', { class: 'topo', style: `position:absolute;display:block;padding:0;border:0;left:${r.left}px;top:${r.top}px;height:auto` }, h('span', { class: 'indice', html: IC.lista })); palco.append(c); const y = apontar([[c.firstChild, 'O índice das suas reuniões']]); cena(y, h('ul', { class: 'tem' }, [['foto', 'Fotos'], ['fita', 'Áudio da reunião'], ['lapis', 'Suas anotações'], ['doc', 'Arquivo para a sua IA']].map(([k, t]) => h('li', { html: IC[k] }, h('span', {}, t))))); }
+      if (n === 6) { const m = mao(['proposta sexta'], larg, .5); m.pronta(); cena(topo, m.cv, h('div', { class: 'd-fio' }, h('b'), h('small', {}, '1 min antes'), h('small', { style: 'left:44%' }, '30 s'), h('small', { style: 'left:84%' }, 'você anotou')), h('q', {}, 'Me manda a proposta até sexta que eu aprovo.')); }
     }
     document.body.append(d); mostrar(); d.focus({ preventScroll: true });
   });

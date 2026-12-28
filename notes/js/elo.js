@@ -10,8 +10,12 @@ export class Elo {
   constructor({ url, aoLigar, aoCair, aoOuvir, aoChegar, aoMudar }) {
     Object.assign(this, { url, aoLigar, aoCair, aoOuvir, aoChegar, aoMudar }); this.eu = localStorage.getItem('scopo.eu') || sorte(16); localStorage.setItem('scopo.eu', this.eu);
     try { this.par = JSON.parse(localStorage.getItem(guarda)); } catch { } this.ligado = false; this.atraso = 0; this.dif = 0;
-    const acorda = () => { if (!document.hidden) this.acordar(); }; document.addEventListener('visibilitychange', acorda); addEventListener('online', acorda); if (this.par) this.rodar();
+    const acorda = () => { if (!document.hidden) this.acordar(); }; document.addEventListener('visibilitychange', acorda); addEventListener('online', acorda);
   }
+  // liga a procura. Com a mesma conta nos dois aparelhos não há código: a chave sai da senha, em cada um
+  async comecar(fresca) { if (fresca) this.fresca = this.primeira = true; const k = localStorage.getItem('scopo.chave'); if (!this.par && k) { this.par = { sala: await sha('sala|' + k), chave: await sha('chave|' + k), nome: 'outro aparelho', conta: true }; localStorage.setItem(guarda, JSON.stringify(this.par)); this.cripto = null; } if (this.par && !this.rodando) this.rodar(); this.acordar(); this.aoMudar(); }
+  descansar() { const era = this.ligado; this.ligado = false; this.rodando = null; if (era) this.aoCair(); this.derrubar(); this.desperta?.(); this.aoMudar(); }
+  conhecer(m) { if (m?.n && ['iPhone', 'iPad', 'telefone', 'tablet', 'computador'].includes(m.n) && this.par.nome !== m.n) { this.par.nome = m.n; localStorage.setItem(guarda, JSON.stringify(this.par)); } }
   agora() { return Date.now() + this.dif; } // hora combinada entre os dois, para "o mais recente" valer igual
   async pedir(d) { const r = await fetch(this.url + '/par', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eu: this.eu, ...d }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error('par'), { cod: j.erro || r.status }); return j.outros || []; }
 
@@ -19,7 +23,7 @@ export class Elo {
   async chaves() { const k = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']); return { k, b: JSON.stringify({ p: b64(await crypto.subtle.exportKey('raw', k.publicKey)), n: esteAparelho() }) }; }
   async fechar(k, meu, dele, cod, dono) {
     const o = JSON.parse(dele), m = JSON.parse(meu).p, pub = await crypto.subtle.importKey('raw', deb64(o.p), { name: 'ECDH', namedCurve: 'P-256' }, false, []), s = hex(await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, k.privateKey, 256)), t = `${s}|${cod}|${[m, o.p].sort().join('|')}`;
-    this.par = { sala: await sha('sala|' + t), chave: await sha('chave|' + t), nome: ['iPhone', 'iPad', 'telefone', 'tablet', 'computador'].includes(o.n) ? o.n : 'outro aparelho' }; localStorage.setItem(guarda, JSON.stringify(this.par)); this.cripto = null; this.visto = null; this.dif = 0; this.primeira = dono; this.derrubar(); this.rodar(); this.acordar(); this.aoMudar();
+    this.par = { sala: await sha('sala|' + t), chave: await sha('chave|' + t), nome: ['iPhone', 'iPad', 'telefone', 'tablet', 'computador'].includes(o.n) ? o.n : 'outro aparelho' }; localStorage.setItem(guarda, JSON.stringify(this.par)); this.cripto = null; this.visto = null; this.dif = 0; this.primeira = this.fresca = true; this.derrubar(); this.rodar(); this.acordar(); this.aoFechar?.(); this.aoMudar();
   }
   async mostrar(aoTer) { // devolve quando o outro digitou, ou quando pararam de esperar
     const vez = this.vez = {}, vale = () => this.vez === vez; while (vale()) {
@@ -30,7 +34,6 @@ export class Elo {
   }
   async digitar(cod) { const { k, b } = await this.chaves(), r = await this.pedir({ sala: await sha('cod|' + cod), b, entra: true }), o = r.find(x => x.b); if (!o) throw Object.assign(new Error('par'), { cod: 'codigo' }); this.vez = null; await this.fechar(k, b, o.b, cod, false); }
   parar() { this.vez = null; }
-  esquecer(avisar = true) { if (avisar) this.dizer({ t: 'fim' }); const era = this.ligado; this.ligado = false; if (era) this.aoCair(); setTimeout(() => this.derrubar(), 150); this.par = null; localStorage.removeItem(guarda); this.rodando = null; this.aoMudar(); }
 
   // ---- das outras vezes: os dois se procuram sozinhos ----
   acordar() { this.voltas = 0; this.desperta?.(); }
@@ -44,11 +47,11 @@ export class Elo {
       let perto = false; try {
         const o = (await this.pedir({ sala: this.par.sala, b }))[0]; if (this.rodando !== vez) return;
         if (o) {
-          perto = true; const m = o.b ? await this.abrirSelo(o.b) : null;
+          perto = true; const m = o.b ? await this.abrirSelo(o.b) : null; this.conhecer(m);
           if (this.eu < o.eu) { // quem oferece
             if (m?.t === 'a' && m.s === this.sessao && this.pc?.signalingState === 'have-local-offer') await this.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp });
-            else if (!this.pc || Date.now() - this.desde > 14000) { this.montar(); this.canal(this.pc.createDataChannel('vivo')); this.canal(this.pc.createDataChannel('carga')); await this.pc.setLocalDescription(await this.pc.createOffer()); await this.gelo(); b = await this.selar({ t: 'o', s: this.sessao, sdp: this.pc.localDescription.sdp }); continue; }
-          } else if (m?.t === 'o' && m.s !== this.visto) { this.visto = m.s; this.montar(); this.pc.ondatachannel = e => this.canal(e.channel); await this.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); await this.pc.setLocalDescription(await this.pc.createAnswer()); await this.gelo(); b = await this.selar({ t: 'a', s: m.s, sdp: this.pc.localDescription.sdp }); continue; }
+            else if (!this.pc || Date.now() - this.desde > 14000) { this.montar(); this.canal(this.pc.createDataChannel('vivo')); this.canal(this.pc.createDataChannel('carga')); await this.pc.setLocalDescription(await this.pc.createOffer()); await this.gelo(); b = await this.selar({ t: 'o', n: esteAparelho(), s: this.sessao, sdp: this.pc.localDescription.sdp }); continue; }
+          } else if (m?.t === 'o' && m.s !== this.visto) { this.visto = m.s; this.montar(); this.pc.ondatachannel = e => this.canal(e.channel); await this.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); await this.pc.setLocalDescription(await this.pc.createAnswer()); await this.gelo(); b = await this.selar({ t: 'a', n: esteAparelho(), s: m.s, sdp: this.pc.localDescription.sdp }); continue; }
         }
       } catch { }
       if (this.perto !== perto) { this.perto = perto; this.aoMudar(); } this.voltas = perto ? Math.min(this.voltas, 30) : this.voltas + 1; const v = this.voltas;
@@ -63,11 +66,11 @@ export class Elo {
     c.onopen = () => { if (pc === this.pc && !this.ligado && ['vivo', 'carga'].every(k => this.canais[k]?.c.readyState === 'open')) this.subiu(); }; c.onclose = () => { if (pc === this.pc) this.caiu(); };
     c.onmessage = e => { if (pc !== this.pc) return; const u = new Uint8Array(e.data); cx.partes.push(u.subarray(1)); if (!u[0]) return; const t = cx.partes.reduce((s, p) => s + p.length, 0), m = new Uint8Array(t); let i = 0; for (const p of cx.partes) { m.set(p, i); i += p.length; } cx.partes = []; this.visto2 = performance.now(); if (c.label === 'vivo') this.ouvir(JSON.parse(td.decode(m))); else { const n = new DataView(m.buffer).getUint32(0); this.aoChegar(JSON.parse(td.decode(m.subarray(4, 4 + n))), m.slice(4 + n)); } };
   }
-  subiu() { this.ligado = true; this.perto = true; this.visto2 = performance.now(); clearInterval(this.pulso); const bate = () => { if (performance.now() - this.visto2 > 12000) return this.caiu(); this.dizer({ t: 'eco', a: Date.now() }); }; this.pulso = setInterval(bate, 2500); bate(); const p = this.primeira; this.primeira = false; this.desperta?.(); this.aoLigar(!!p); this.aoMudar(); }
+  subiu() { this.ligado = true; this.perto = true; this.visto2 = performance.now(); clearInterval(this.pulso); const bate = () => { if (performance.now() - this.visto2 > 12000) return this.caiu(); this.dizer({ t: 'eco', a: Date.now() }); }; this.pulso = setInterval(bate, 2500); bate(); const p = this.primeira; this.primeira = false; this.desperta?.(); this.aoLigar(!!p); setTimeout(() => { this.fresca = false; }, 4000); this.aoMudar(); }
   ouvir(m) {
     if (m.t === 'eco') return this.dizer({ t: 'oce', a: m.a, d: Date.now() });
     if (m.t === 'oce') { const v = Date.now() - m.a; this.atraso = v / 2; if (!(v > this.menor)) { this.menor = v; if (this.par && !this.oferece()) this.dif = m.d - (m.a + v / 2); } return; }
-    if (m.t === 'fim') return this.esquecer(false); this.aoOuvir(m);
+    this.aoOuvir(m);
   }
   oferece() { return !this.visto; } // a hora de quem oferece é a que vale
   caiu() { const era = this.ligado; this.derrubar(); if (era) { this.aoCair(); this.aoMudar(); } this.acordar(); }

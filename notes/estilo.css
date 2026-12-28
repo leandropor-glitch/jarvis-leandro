@@ -245,9 +245,17 @@ body:has(.dicas) .pe{visibility:hidden}
 body:has(.estojo:not([hidden])) .folha .vira:not(.atras){visibility:hidden}
 body:has(.dicas) .estojo{visibility:hidden}
 @media (max-width:359px){.bola{width:32px}.finura button{width:46px}}
-/* dois aparelhos na mesma nota e reunião online */
-.elo{flex:none;margin-left:auto;width:44px;height:44px;display:grid;place-items:center;color:var(--tinta);position:relative}.elo svg{width:25px}.elo.sim::after{content:"";position:absolute;right:7px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--limao);box-shadow:0 0 0 1px rgb(8 10 13/.4)}
-.grava .elo{margin-left:0}@media (max-width:430px){.grava .elo:not(.sim){display:none}}
-.elo-p .codigo{margin:2px 0 14px;font:650 44px/1.2 var(--ui);letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--tinta);user-select:text;-webkit-user-select:text}.elo-p .nota-p{color:var(--fraco);font-size:15px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
-.consente .num-p{width:26px;height:26px;border-radius:50%;border:1.3px solid var(--forte);color:var(--tinta);display:grid;place-items:center;font:600 14px/1 var(--ui)}.consente>div>.link{display:block;width:100%;min-height:48px;text-decoration:underline;text-underline-offset:3px;color:var(--tinta)}.aguarde small .link{display:block;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--tinta)}
-.elo[hidden]{display:none}
+/* modo remoto: a mesma nota em dois aparelhos */
+.topo:has(.modo-r:not([hidden])) .marca-s{position:static;transform:none;margin:0 auto 0 4px}
+.modo-r{flex:none;display:flex;height:34px;padding:2px;margin-right:4px;border-radius:17px;box-shadow:inset 0 0 0 1px var(--forte);font-size:13px}.modo-r[hidden],.elo[hidden]{display:none}
+.modo-r button{position:relative;height:30px;padding:0 11px;border-radius:15px;color:var(--fraco);font-weight:550;white-space:nowrap}.modo-r button::before{content:"";position:absolute;inset:-7px 0}.modo-r [aria-checked=true]{background:var(--tinta);color:var(--papel);font-weight:650}
+.modo-r.ligado [data-r=remoto]{padding-right:22px}.modo-r.ligado [data-r=remoto]::after{content:"";position:absolute;right:9px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--limao);box-shadow:0 0 0 1px rgb(8 10 13/.5)}
+@media (min-width:700px){.modo-r button{padding:0 15px}}@media (max-width:349px){.topo:has(.modo-r:not([hidden])) .marca-s{display:none}.modo-r{margin-left:auto}}
+.elo{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--tinta);position:relative}.elo svg{width:25px}.elo.sim::after{content:"";position:absolute;right:7px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--limao);box-shadow:0 0 0 1px rgb(8 10 13/.4)}
+.elo-p .codigo{margin:2px 0 14px;font:650 44px/1.2 var(--ui);letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--tinta);user-select:text;-webkit-user-select:text}.elo-p .nota-p{color:var(--fraco);font-size:15px;overflow-wrap:anywhere;margin:0 0 16px}
+.consente .num-p{width:26px;height:26px;border-radius:50%;border:1.3px solid var(--forte);color:var(--tinta);display:grid;place-items:center;font:600 14px/1 var(--ui)}.consente>div>.link,.elo-p .link{display:block;width:100%;min-height:48px;text-decoration:underline;text-underline-offset:3px;color:var(--tinta)}.aguarde small .link{display:block;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--tinta)}
+.dupla{display:flex;align-items:center;justify-content:center;gap:16px;opacity:.38;transition:opacity .4s}.dupla.viva{opacity:1}.dupla>div{display:grid;justify-items:center;gap:3px;font-size:14px;color:var(--fraco)}.dupla>div svg{width:74px;height:74px;stroke-width:1.1;color:var(--tinta)}.dupla b{font-size:16px;color:var(--tinta)}.dupla>i svg{width:60px;stroke:var(--marca);stroke-width:1.8}
+@media (max-height:620px){.dupla>div svg{width:46px;height:46px}.dupla>div>span{display:none}}
+/* Duo: relógio e bateria ficam sobre a folha, no canto de cima. As linhas somem antes deles, sem recorte */
+.ilha .topo{border-bottom-color:transparent}.ilha .topo::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(to left,transparent env(safe-area-inset-right),var(--fio) calc(env(safe-area-inset-right) + 90px))}
+.ilha .dir .papel,.ilha .folha-v>.papel{--sai:linear-gradient(to left,transparent env(safe-area-inset-right),#000 calc(env(safe-area-inset-right) + 90px));-webkit-mask:var(--sai) 0 0/100% 96px no-repeat,linear-gradient(#000,#000) 0 96px/100% 100% no-repeat;mask:var(--sai) 0 0/100% 96px no-repeat,linear-gradient(#000,#000) 0 96px/100% 100% no-repeat}
