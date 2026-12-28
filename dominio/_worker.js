@@ -9,10 +9,12 @@ const FECHADO = /\.(md|ts|kt|swift|cjs|sh|py|gs|gradle|plist|jsonc|bak)$|\/\.|%2
 // Política de conteúdo: só roda programa que veio deste domínio (ou com a impressão digital conferida aqui) e só fala com os serviços da lista.
 const CDN = 'https://cdn.jsdelivr.net', REGRAS = {
   scopo: { script: `'self' 'wasm-unsafe-eval' blob:`, liga: `'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co`, img: "'self' data: blob:", som: "'self' data: blob:", letra: "'self'", estilo: "'self' 'unsafe-inline'", quadro: "'self' blob:" },
-  casa: { script: `'self' 'wasm-unsafe-eval' blob: ${CDN}/npm/ https://esm.sh/`, liga: `'self' blob: data: ${CDN}/npm/ https://esm.sh https://ia.uservinci.com https://api.open-meteo.com https://api.binance.com https://fapi.binance.com https://www.binance.com https://api.frankfurter.app https://api.coingecko.com https://script.google.com https://script.googleusercontent.com https://commons.wikimedia.org https://api.liveavatar.com https://*.livekit.cloud wss://*.livekit.cloud https://api.simli.ai https://*.simli.ai wss://*.simli.ai https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com`, img: "'self' data: blob: https:", som: "'self' data: blob: https:", letra: "'self' data: https://fonts.gstatic.com", estilo: "'self' 'unsafe-inline' https://fonts.googleapis.com", quadro: "'self'" },
+  casa: { script: `'self' 'wasm-unsafe-eval' blob:`, liga: `'self' blob: data: https://ia.uservinci.com https://api.open-meteo.com https://api.binance.com https://fapi.binance.com https://www.binance.com https://api.frankfurter.app https://api.coingecko.com https://script.google.com https://script.googleusercontent.com https://commons.wikimedia.org https://api.liveavatar.com https://*.livekit.cloud wss://*.livekit.cloud https://api.simli.ai https://*.simli.ai wss://*.simli.ai https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com`, img: "'self' data: blob: https:", som: "'self' data: blob: https:", letra: "'self' data: https://fonts.gstatic.com", estilo: "'self' 'unsafe-inline' https://fonts.googleapis.com", quadro: "'self'" },
 };
-// a biblioteca da transcrição tem versão fixa e só sai daqui se a impressão digital for exatamente esta
-const FIXO = { '/scopo/vendor/transformers.min.js': [CDN + '/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', '8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb'] };
+// bibliotecas de terceiros: versão fixa, guardadas neste mesmo site em /fixo/. Nada é buscado de fora.
+const FIXO = { '/scopo/vendor/transformers.min.js': '/fixo/transformers-4.3.2.min.js' }, TROCAS = [[CDN + '/npm/livekit-client@2.9.0/+esm', '/fixo/livekit-2.9.0.js'], ['https://esm.sh/simli-client@3.2.0', '/fixo/simli-3.2.0.js']];
+// freio por endereço de quem chama: 240 pedidos por minuto; nas entradas, 40
+const ritmo = new Map(), freio = (k, max) => { const a = Date.now(); if (ritmo.size > 20000) for (const [q, v] of ritmo) if (v.ate < a) ritmo.delete(q); const f = ritmo.get(k); if (!f || f.ate < a) { ritmo.set(k, { n: 1, ate: a + 60e3 }); return true; } return ++f.n <= max; };
 const digital = async s => "'sha256-" + btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))))) + "'";
 async function politica(html, g) {
   const dentro = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1].replace(/\r\n?/g, '\n')).filter(s => s.trim()), gestos = [...html.matchAll(/\son[a-z]+="([^"]*)"/gi)].map(m => m[1]);
@@ -21,7 +23,6 @@ async function politica(html, g) {
 }
 const diz = (s, t) => new Response(t, { status: s, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const base = h => { h.set('strict-transport-security', 'max-age=31536000'); h.set('x-content-type-options', 'nosniff'); h.set('referrer-policy', 'strict-origin-when-cross-origin'); h.set('x-frame-options', 'SAMEORIGIN'); };
-const chamar = (ligacao, pedido) => ligacao ? ligacao.fetch(pedido) : fetch(pedido, { redirect: 'manual' }); // pela ligação interna, o endereço de quem chama é mantido (é o que freia tentativas)
 
 export default {
   async fetch(r, env) {
@@ -31,21 +32,18 @@ export default {
       // só vale para página deste próprio domínio; pedido vindo de outro site é recusado aqui mesmo
       const o = r.headers.get('origin'), site = r.headers.get('sec-fetch-site'), app = deApi[0] === LOGIN ? ['scopo://localhost', 'https://appassets.androidplatform.net'].includes(o) : o === DE_FORA; // os aplicativos instalados se apresentam assim; site nenhum além do nosso consegue
       const foto = ['GET', 'HEAD'].includes(r.method) && /^\/vinci\/noticias-/.test(p); // foto de notícia é pública
-      if (o && o !== u.origin && !app && !foto || !o && !foto && (!['GET', 'HEAD'].includes(r.method) || site && site !== 'same-origin' && site !== 'none')) return diz(403, 'Origem não permitida');
+      if (o && o !== u.origin && !app && !foto || !o && !foto && (!['GET', 'HEAD'].includes(r.method) || site !== 'same-origin' && !(r.headers.get('referer') || '').startsWith(u.origin + '/'))) return diz(403, 'Origem não permitida');
+      if (deApi[0] === API && !foto) { const ip = r.headers.get('cf-connecting-ip') || '-'; if (!freio(ip, 240) || /login|senha/.test(p) && !freio('e' + ip, 40)) return diz(429, 'Muitos pedidos. Espere um minuto.'); }
       if (!/^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$/.test(r.method)) return diz(405, 'Não permitido');
       if (deApi[1].startsWith('/fila')) return diz(404, 'Não encontrado');
-      if (!deApi[2] && u.hostname.endsWith('vinciautomacao.com')) return diz(503, 'Em manutenção'); // sem a ligação interna, todos pareceriam o mesmo endereço e um travaria os outros
+      if (!deApi[2]) return diz(503, 'Em manutenção'); // sem a ligação interna, todos pareceriam o mesmo endereço e um travaria os outros
       const h = new Headers(); for (const k of app ? [...CABECALHOS, 'access-control-request-method', 'access-control-request-headers'] : CABECALHOS) if (r.headers.has(k)) h.set(k, r.headers.get(k)); if (!app) { if (o || r.method !== 'GET') h.set('origin', DE_FORA); } else h.set('origin', o);
-      const resp = await chamar(deApi[2], new Request(deApi[0] + deApi[1] + u.search, { method: r.method, headers: h, body: ['GET', 'HEAD'].includes(r.method) ? undefined : r.body, redirect: 'manual' })), s = new Headers(resp.headers);
+      const resp = await deApi[2].fetch(new Request(deApi[0] + deApi[1] + u.search, { method: r.method, headers: h, body: ['GET', 'HEAD'].includes(r.method) ? undefined : r.body, redirect: 'manual' })), s = new Headers(resp.headers);
       if (!app) for (const k of [...s.keys()]) if (k.startsWith('access-control-')) s.delete(k); s.set('cache-control', 'no-store'); s.set('x-content-type-options', 'nosniff'); return new Response(resp.body, { status: resp.status, headers: s });
     }
     const k = Object.keys(PASTAS).find(x => p.startsWith(x)); if (!k && !SOLTOS.has(p)) return env.ASSETS.fetch(r);
     if (r.method !== 'GET' && r.method !== 'HEAD') return diz(405, 'Não permitido'); let limpo; try { limpo = decodeURIComponent(p); } catch { return diz(400, 'Endereço inválido'); } if (!ABERTO.test(limpo) || FECHADO.test(p) || FECHADO.test(limpo) || /%/.test(limpo)) return diz(404, 'Não encontrado');
-    if (FIXO[p]) {
-      const f = await fetch(FIXO[p][0], { cf: { cacheTtl: 86400 } }), b = f.ok && await f.arrayBuffer(), d = b && [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
-      if (d !== FIXO[p][1]) return diz(502, 'Fora do ar por um instante. Tente de novo.');
-      const h = new Headers({ 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=604800', 'cross-origin-resource-policy': 'same-origin' }); base(h); return new Response(r.method === 'HEAD' ? null : b, { status: 200, headers: h });
-    }
+    if (FIXO[p]) { const f = await env.ASSETS.fetch(new Request(u.origin + FIXO[p])); if (!f.ok) return diz(502, 'Fora do ar por um instante. Tente de novo.'); const h = new Headers({ 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=604800', 'cross-origin-resource-policy': 'same-origin' }); base(h); return new Response(r.method === 'HEAD' ? null : f.body, { status: 200, headers: h }); }
     const f = await fetch(HOSPEDAGEM + (k ? PASTAS[k] + p.slice(k.length) : p) + u.search, { method: r.method, headers: { 'user-agent': 'vinci-dominio' }, redirect: 'manual', cf: { cacheTtl: /\/(vendor|fontes)\//.test(p) ? 86400 : 60 } });
     if (f.status >= 300 && f.status < 400) { const d0 = new URL(f.headers.get('location') || '/', HOSPEDAGEM + '/'), l = d0.origin === DE_FORA ? d0.pathname.replace(/^\/jarvis-leandro/, '') : ''; const m = Object.entries(PASTAS).find(([, d]) => l.startsWith(d)); return m ? Response.redirect(u.origin + m[0] + l.slice(m[1].length), 302) : diz(404, 'Não encontrado'); }
     if (!f.ok) return diz(f.status === 404 ? 404 : 502, f.status === 404 ? 'Não encontrado' : 'Fora do ar por um instante. Tente de novo.');
@@ -54,7 +52,7 @@ export default {
     if (!/text\/html|javascript|json/.test(tipo) || r.method === 'HEAD') return new Response(f.body, { status: 200, headers: h });
     let t = await f.text(); const O = u.origin;
     if (k === '/scopo/') t = t.replaceAll(LOGIN, O + '/scopo/api').replaceAll(HOSPEDAGEM + '/notes/', O + '/scopo/');
-    else t = t.replaceAll(API + '/api', O + '/api').replaceAll(HOSPEDAGEM + '/app-leda/', O + '/leda/').replace(new RegExp(HOSPEDAGEM.replaceAll('.', '\\.') + '/(vinci|app-assets|app)/', 'g'), O + '/$1/').replaceAll(API + '/leda/', O + '/leda/').replaceAll(API + '/felyx/', O + '/felyx/').replaceAll(API + '/vinci/', O + '/vinci/');
+    else t = t.replaceAll(API + '/api', O + '/api').replaceAll(HOSPEDAGEM + '/app-leda/', O + '/leda/').replace(new RegExp(HOSPEDAGEM.replaceAll('.', '\\.') + '/(vinci|app-assets|app)/', 'g'), O + '/$1/').replaceAll(API + '/leda/', O + '/leda/').replaceAll(API + '/felyx/', O + '/felyx/').replaceAll(API + '/vinci/', O + '/vinci/'); for (const [de, para] of TROCAS) t = t.replaceAll(de, O + para);
     if (/text\/html/.test(tipo)) h.set('content-security-policy', await politica(t, k === '/scopo/' ? REGRAS.scopo : REGRAS.casa)); else if (/javascript/.test(tipo)) h.set('content-security-policy', await politica('', k === '/scopo/' ? REGRAS.scopo : REGRAS.casa)); // vale para o que roda em segundo plano
     return new Response(t, { status: 200, headers: h });
   },
