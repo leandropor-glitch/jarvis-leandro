@@ -48,4 +48,5 @@ export function aplicar(n, op, base) {
   acertar(base, op); return r;
 }
 // o que a nota precisa ter guardado no aparelho: fotos, anexos e pedaços do áudio
-export const pecas = n => [...n.paginas.flatMap(p => p.midias.map(m => m.arq)), ...n.audio.flatMap(s => s.arquivo ? [s.arquivo] : Array.from({ length: s.n }, (_, i) => `${s.id}:${i}`))].filter(Boolean);
+// o áudio que este aparelho gravou nunca vem do outro
+export const pecas = (n, eu) => [...n.paginas.flatMap(p => p.midias.map(m => m.arq)), ...n.audio.filter(s => s.de && s.de !== eu).flatMap(s => s.arquivo ? [s.arquivo] : Array.from({ length: s.n }, (_, i) => `${s.id}:${i}`))].filter(Boolean);

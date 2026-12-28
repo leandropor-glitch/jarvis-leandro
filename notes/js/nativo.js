@@ -14,7 +14,7 @@ export class GravadorNativo extends Gravador {
     this.nota = nota; this.base = nota.dur || 0; this.cheio = false; await chamar('permitir');
     const seg = this.novo(this.base); await chamar('gravar', { id: seg.id }); this.ini = performance.now(); this.ativo = true; this.seg = seg; this.agendar(); this.aoMudar('gravando');
   }
-  novo(ini) { return { id: crypto.randomUUID(), ini, dur: 0, n: 0, tipo: 'audio/mp4' }; }
+  novo(ini) { return { id: crypto.randomUUID(), ini, dur: 0, n: 0, tipo: 'audio/mp4', de: localStorage.getItem('scopo.eu') || undefined }; }
   agendar() { clearInterval(this.troca); this.troca = setInterval(() => this.trocar(), 60e3); }
   trocar() { return this.fio = (this.fio || Promise.resolve()).then(async () => { if (!this.ativo) return; const velho = this.seg, novo = this.novo(this.ms()); await chamar('gravar', { id: novo.id }); velho.dur = novo.ini - velho.ini; this.seg = novo; await this.recolher(velho); }).catch(() => this.semEspaco()); }
   // o que não coube fica na fila e é guardado na próxima vez

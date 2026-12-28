@@ -34,7 +34,7 @@ export class Gravador {
   // disco cheio: para e avisa, em vez de seguir gravando no vazio
   semEspaco() { if (!this.ativo || this.cheio) return; this.cheio = true; this.pausar().catch(() => { }); this.aoMudar('cheio'); }
   abrirParte() {
-    const seg = { id: crypto.randomUUID(), ini: this.ms(), dur: 0, n: 0, tipo: tipo() }; this.nota.audio.push(seg);
+    const seg = { id: crypto.randomUUID(), ini: this.ms(), dur: 0, n: 0, tipo: tipo(), de: localStorage.getItem('scopo.eu') || undefined }; this.nota.audio.push(seg);
     const mr = new MediaRecorder(this.fluxo, { mimeType: seg.tipo || undefined, audioBitsPerSecond: 48000 });
     seg.tipo = mr.mimeType || seg.tipo; let fila = Promise.resolve();
     mr.ondataavailable = e => { if (e.data.size) { const k = `${seg.id}:${seg.n++}`; fila = fila.then(() => gravar('arquivos', e.data, k)).then(() => gravar('notas', this.nota)).catch(() => this.semEspaco()); } if (mr.state !== 'inactive') seg.dur = this.ms() - seg.ini; this.nota.dur = this.ms(); };

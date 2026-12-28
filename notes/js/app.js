@@ -448,7 +448,7 @@ const noComputador = !nativo && !/Android|iPhone|iPad/.test(navigator.userAgent)
 async function alternarMic() {
   if (ocupado) return; if (longe()) { tatil(); return elo.dizer({ t: 'pausa', id: nota.id }); }
   if (grav.ativo || !noComputador || grav.tela) return gravarOuParar(); tatil();
-  menu(bMic, 'Que reunião é esta?', [['Reunião presencial', () => gravarOuParar(), '', 0, IC.sala], ['Reunião online', () => reuniaoOnline(), '', 0, IC.video], ['Ligar outro aparelho', () => painelElo(), '', 0, IC.elo]]);
+  menu(bMic, 'Que reunião é esta?', [['Reunião presencial', () => gravarOuParar(), '', 0, IC.sala], ['Reunião online', () => reuniaoOnline(), '', 0, IC.video], ...(bElo.hidden ? [] : [['Ligar outro aparelho', () => painelElo(), '', 0, IC.elo]])]);
 }
 async function gravarOuParar() {
   if (ocupado) return; ocupado = true; tatil();
@@ -519,7 +519,7 @@ function lugar(alt) {
 }
 async function porMidia(blob, nome, w, alt, foto) { const arq = crypto.randomUUID(); await gravar('arquivos', blob, arq); const a = lugar(alt), k = a.alt / alt; nota.paginas[a.i].midias.push({ arq, nome, foto, x: colE(a.i) + 10, y: a.y, w: foto ? w * k : w, h: a.alt, rt: minuto() }); salvar(); const sy = mesa.scrollTop; if (book) vista = a.i >> 1; montar(); if (!book) { mesa.scrollTop = sy; irFolha(Math.floor(a.i / porFolha)); } }
 async function porFoto(b, nome) { const im = await createImageBitmap(b); const w = larguraE() * (LP < 500 ? .74 : .5); await porMidia(b, nome, w, w * im.height / im.width, true); im.close(); }
-function somarAudio(n, x) { n.audio.push({ id: crypto.randomUUID(), arquivo: x.arq, ini: n.dur, dur: x.dur, n: 0, tipo: x.tipo, nome: x.nome }); n.dur += x.dur; }
+function somarAudio(n, x) { n.audio.push({ id: crypto.randomUUID(), arquivo: x.arq, ini: n.dur, dur: x.dur, n: 0, tipo: x.tipo, nome: x.nome, de: elo.eu || undefined }); n.dur += x.dur; }
 const duracao = b => new Promise(ok => { const a = document.createElement('video'); a.preload = 'metadata'; a.onloadedmetadata = () => ok(isFinite(a.duration) ? a.duration * 1000 : 0); a.onerror = () => ok(0); a.src = URL.createObjectURL(b); });
 async function anexar(fs) {
   let som = false; for (const f of fs) {
@@ -780,7 +780,7 @@ function login() {
 // um grava e o outro escreve: cada rabisco leva o minuto do áudio de quem está gravando
 let remoto = null, elo = { ligado: false, dizer() { }, eu: '' }; const bases = new Map(), voo = new Map(), esperando = [];
 const doOutro = n => !!n.faz && n.faz !== elo.eu, baseDe = n => { let b = bases.get(n.id); if (!b) bases.set(n.id, b = abrirBase(n.sinc?.base)); return b; };
-const incompleta = async n => { for (const k of pecas(n)) if (!await tem('arquivos', k)) return true; return false; };
+const incompleta = async n => { for (const k of pecas(n, elo.eu)) if (!await tem('arquivos', k)) return true; return false; };
 const guardarBase = n => { clearTimeout(n._t); Object.defineProperty(n, '_t', { value: setTimeout(() => { if (n.sinc && !n.apagada) { n.sinc = { ...n.sinc, base: fecharBase(baseDe(n)) }; gravar('notas', n).catch(() => { }); } }, 1500), writable: true, configurable: true }); };
 const mexidas = new Map(); function mexeu(n) { if (!elo.ligado || mexidas.has(n.id)) return; mexidas.set(n.id, setTimeout(() => { mexidas.delete(n.id); enviar(n); }, 60)); }
 function enviar(n) {
@@ -792,8 +792,10 @@ setInterval(() => { if (grav.ativo && elo.ligado && nota.sinc) { contarGravacao(
 // leva a nota aberta para o outro aparelho
 function levar(n = nota) { if (!elo.ligado) return; if (n.sinc?.par !== elo.par.sala) { n.sinc = { par: elo.par.sala }; bases.set(n.id, novaBase()); voo.delete(n.id); } notas.set(n.id, n); enviar(n); elo.dizer({ t: 'abre', id: n.id }); contarGravacao(); }
 const branca = () => !grav.ativo && !temAlgo(nota) && !vivo;
-function ligarElo() {
+async function ligarElo() {
   if (!LOGIN || !window.RTCPeerConnection) { bElo.hidden = true; return; }
+  // o botão só aparece quando o servidor sabe apresentar os aparelhos
+  if (localStorage.getItem('scopo.elo') !== '1') { bElo.hidden = true; try { const r = await fetch(LOGIN + '/par', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }), j = await r.json(); if (j.erro !== 'pedido') return; } catch { return; } localStorage.setItem('scopo.elo', '1'); bElo.hidden = false; }
   elo = new Elo({ url: LOGIN, aoMudar: () => { cabeca(); painelElo.pinta?.(); },
     aoLigar: dono => { voo.clear(); for (const n of notas.values()) if (n.sinc?.par === elo.par.sala) enviar(n); buscar(); tatil(18); aviso(`Ligado ao ${elo.par.nome}.`); if (dono) levar(); else elo.dizer({ t: 'aqui', branca: branca(), id: nota.id }); },
     aoCair: () => { voo.clear(); clearTimeout(tPeca); pedida = null; }, // a gravação do outro segue: o relógio continua contando daqui
@@ -840,7 +842,7 @@ function mostrarMudanca(n, r, antes) {
 let pedida = null, tPeca, buscando = false;
 async function buscar() {
   if (pedida || buscando || !elo.ligado) return; buscando = true;
-  try { for (const n of [nota, ...notas.values()]) if (n.sinc?.par === elo.par?.sala ) for (const k of pecas(grav.ativo && grav.nota === n ? { ...n, audio: [] } : n)) if (!await tem('arquivos', k)) { if (!elo.ligado) return; pedida = k; elo.dizer({ t: 'quero', k }); clearTimeout(tPeca); tPeca = setTimeout(() => { pedida = null; buscar(); }, 20000); return; } } finally { buscando = false; }
+  try { for (const n of [nota, ...notas.values()]) if (n.sinc?.par === elo.par?.sala ) for (const k of pecas(n, elo.eu)) if (!await tem('arquivos', k)) { if (!elo.ligado) return; pedida = k; elo.dizer({ t: 'quero', k }); clearTimeout(tPeca); tPeca = setTimeout(() => { pedida = null; buscar(); }, 20000); return; } } finally { buscando = false; }
 }
 async function chegou({ k, tipo }, u) { try { await gravar('arquivos', new Blob([u], { type: tipo }), k); } catch { return aviso('Sem espaço no aparelho para salvar.'); } pesos.clear(); if (pedida === k) { pedida = null; clearTimeout(tPeca); } if (aba === 'caderno') els.forEach(P => { if (P && nota.paginas[P.i]?.midias.some(m => m.arq === k)) midias(P); }); buscar(); }
 const ENDERECO = 'https://leandropor-glitch.github.io/jarvis-leandro/notes/';
