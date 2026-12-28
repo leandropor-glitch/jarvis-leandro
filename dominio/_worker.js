@@ -29,11 +29,12 @@ export default {
     const deApi = p.startsWith('/scopo/api/') ? [LOGIN, p.slice(10), env.LOGIN] : p.startsWith('/api/') || /^\/vinci\/noticias-(fotos\.json$|prints\/)/.test(p) ? [API, p, env.IA] : null; // as fotos das notícias são do servidor, atualizadas o dia todo
     if (deApi) {
       // só vale para página deste próprio domínio; pedido vindo de outro site é recusado aqui mesmo
-      const o = r.headers.get('origin'), site = r.headers.get('sec-fetch-site'), app = ['scopo://localhost', 'https://appassets.androidplatform.net'].includes(o) && deApi[0] === LOGIN; if (o && o !== u.origin && !app || !o && (!['GET', 'HEAD'].includes(r.method) || site && site !== 'same-origin' && site !== 'none')) return diz(403, 'Origem não permitida');
+      const o = r.headers.get('origin'), site = r.headers.get('sec-fetch-site'), app = deApi[0] === LOGIN ? ['scopo://localhost', 'https://appassets.androidplatform.net'].includes(o) : o === DE_FORA; // os aplicativos instalados se apresentam assim; site nenhum além do nosso consegue
+      if (o && o !== u.origin && !app || !o && (!['GET', 'HEAD'].includes(r.method) || site && site !== 'same-origin' && site !== 'none')) return diz(403, 'Origem não permitida');
       if (!/^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$/.test(r.method)) return diz(405, 'Não permitido');
       if (deApi[1].startsWith('/fila')) return diz(404, 'Não encontrado');
       if (!deApi[2] && u.hostname.endsWith('vinciautomacao.com')) return diz(503, 'Em manutenção'); // sem a ligação interna, todos pareceriam o mesmo endereço e um travaria os outros
-      const h = new Headers(); for (const k of CABECALHOS) if (r.headers.has(k)) h.set(k, r.headers.get(k)); if (!app) { if (o || r.method !== 'GET') h.set('origin', DE_FORA); } else h.set('origin', o);
+      const h = new Headers(); for (const k of app ? [...CABECALHOS, 'access-control-request-method', 'access-control-request-headers'] : CABECALHOS) if (r.headers.has(k)) h.set(k, r.headers.get(k)); if (!app) { if (o || r.method !== 'GET') h.set('origin', DE_FORA); } else h.set('origin', o);
       const resp = await chamar(deApi[2], new Request(deApi[0] + deApi[1] + u.search, { method: r.method, headers: h, body: ['GET', 'HEAD'].includes(r.method) ? undefined : r.body, redirect: 'manual' })), s = new Headers(resp.headers);
       if (!app) for (const k of [...s.keys()]) if (k.startsWith('access-control-')) s.delete(k); s.set('cache-control', 'no-store'); s.set('x-content-type-options', 'nosniff'); return new Response(resp.body, { status: resp.status, headers: s });
     }
