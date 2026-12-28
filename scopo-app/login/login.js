@@ -32,6 +32,8 @@ async function novoCodigo(env, email) {
   return ok ? c : null;
 }
 const conta = async (env, id, dura, max) => { const t = Date.now(), f = await um(env, 'INSERT INTO freio (id, n, ate) VALUES (?1, 1, ?2) ON CONFLICT(id) DO UPDATE SET n = CASE WHEN ate < ?3 THEN 1 ELSE n + 1 END, ate = CASE WHEN ate < ?3 THEN ?2 ELSE ate END RETURNING n', id, t + dura, t); return f.n <= max; };
+// freio de memória para as conferidas frequentes dos dois aparelhos: por endereço, 300 por minuto
+const ritmo = new Map(), calma = (ip, max) => { const t = Date.now(); if (ritmo.size > 5000) ritmo.clear(); const f = ritmo.get(ip); if (!f || f.ate < t) { ritmo.set(ip, { n: 1, ate: t + 60e3 }); return true; } return ++f.n <= max; };
 const FLUXO = 'https://script.google.com/macros/s/AKfycbxdeNFDZKWy_MSddmCucOJcDj1szSXHP7t6RGoOTbR4_HfSZ8ERSICBKjH72fTLU5UX/exec'; // carteiro.gs publicado
 const ORIGENS = ['https://www.vinciautomacao.com', 'https://leandropor-glitch.github.io', 'scopo://localhost', 'https://appassets.androidplatform.net'];
 
@@ -40,6 +42,7 @@ export default {
   async email(m, env) {
     const cab = await cabecalho(m.raw), pega = n => cab.find(c => c[0] === n)?.[1] || '';
     const de = (pega('from').match(/<([^<>]+)>\s*$/)?.[1] || pega('from')).trim().toLowerCase(), env0 = m.from.trim().toLowerCase();
+    if (cab.filter(c => c[0] === 'from').length !== 1) return;
     if (/^(mailer-daemon|postmaster|no-?reply)/.test(env0) || !env0 || (pega('auto-submitted') || 'no').toLowerCase() !== 'no' || /bulk|junk|list/i.test(pega('precedence'))) return;
     const prova = pega('authentication-results'); if (!/^mx\.cloudflare\.net\s*;/i.test(prova) || !/;\s*dmarc=pass\b/i.test(prova) || de !== env0) return m.setReject('Nao foi possivel confirmar que este e-mail e seu. Tente de outro endereco.');
     await banco(env); const c = await novoCodigo(env, de); if (c) await m.reply({ from: { email: m.to, name: 'Scopo' }, ...carta(c) });
@@ -55,7 +58,7 @@ export default {
     const email = String(d.email || '').trim().toLowerCase(), chave = String(d.chave || ''), rota = new URL(r.url).pathname, t = Date.now();
     // apresenta dois aparelhos da mesma pessoa: guarda por um minuto um bilhete que só eles abrem. A nota e o áudio vão direto entre eles
     if (rota === '/par') {
-      const sala = String(d.sala || ''), eu = String(d.eu || ''), b = String(d.b || ''); if (!/^[0-9a-f]{64}$/.test(sala) || !/^[0-9a-f]{32}$/.test(eu) || b.length > 8000) return nao(400, 'pedido'); await banco(env);
+      const sala = String(d.sala || ''), eu = String(d.eu || ''), b = String(d.b || ''); if (!/^[0-9a-f]{64}$/.test(sala) || !/^[0-9a-f]{32}$/.test(eu) || b.length > 8000) return nao(400, 'pedido'); if (!calma(r.headers.get('CF-Connecting-IP') || '-', 300)) return nao(429, 'espere'); await banco(env);
       if (d.fim) { await env.BANCO.prepare('DELETE FROM par WHERE sala = ?1 AND EXISTS (SELECT 1 FROM par WHERE sala = ?1 AND eu = ?2)').bind(sala, eu).run(); return diz(200, { ok: true }); }
       if (d.entra) { // digitou os seis números: poucas tentativas, e só vale se alguém estiver mostrando esse código agora
         const ip = await sha('ip|' + (r.headers.get('CF-Connecting-IP') || '-')); if (!await conta(env, 'p' + ip, 600e3, 10) || !await conta(env, 'pares', 3600e3, 600)) return nao(429, 'espere');
@@ -81,7 +84,7 @@ export default {
     }
     if (rota === '/criar') {
       // conta a tentativa antes de conferir, para ninguém testar códigos em paralelo
-      const k = await um(env, 'UPDATE conta SET cerros = cerros + 1 WHERE id = ?1 AND cate > ?2 AND cerros < 8 AND cod IS NOT NULL RETURNING cod, csal', id, t); if (!k) return nao(401, 'vencido');
+      const k = await um(env, 'UPDATE conta SET cerros = cerros + 1 WHERE id = ?1 AND cate > ?2 AND cerros < 6 AND cod IS NOT NULL RETURNING cod, csal', id, t); if (!k) return nao(401, 'vencido');
       if (!igual(await sha(k.csal + String(d.codigo || '')), k.cod)) return nao(401, 'codigo');
       const sal = sorteio(16), u = await um(env, 'UPDATE conta SET sen = ?2, ssal = ?3, cod = NULL, erros = 0 WHERE id = ?1 AND cod = ?4 RETURNING id', id, await sha(sal + chave), sal, k.cod); return u ? diz(200, { ok: true }) : nao(401, 'vencido');
     }

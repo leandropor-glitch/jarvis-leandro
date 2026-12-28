@@ -27,7 +27,7 @@ export class Elo {
   }
   async mostrar(aoTer) { // devolve quando o outro digitou, ou quando pararam de esperar
     const vez = this.vez = {}, vale = () => this.vez === vez; while (vale()) {
-      let n; do n = crypto.getRandomValues(new Uint32Array(1))[0]; while (n >= 4294000000); const cod = String(n % 1e6).padStart(6, '0'), sala = await sha('cod|' + cod), { k, b } = await this.chaves(), ate = Date.now() + 600e3; let falhas = 0; if (!vale()) return;
+      let n; do n = crypto.getRandomValues(new Uint32Array(1))[0]; while (n >= 4294000000); const cod = String(n % 1e6).padStart(6, '0'), sala = await sha('cod|' + cod), { k, b } = await this.chaves(), ate = Date.now() + 180e3; let falhas = 0; if (!vale()) return;
       while (vale() && Date.now() < ate) { let r; try { r = await this.pedir({ sala, b }); aoTer(cod); falhas = 0; } catch { if (++falhas > 1) aoTer(null); } const o = r?.find(x => x.b); if (!vale()) break; if (o) { this.vez = null; this.pedir({ sala, fim: true }).catch(() => { }); return this.fechar(k, b, o.b, cod, true); } await dorme(1500); }
       this.pedir({ sala, fim: true }).catch(() => { });
     }
@@ -64,7 +64,7 @@ export class Elo {
   canal(c) {
     const pc = this.pc; c.binaryType = 'arraybuffer'; c.bufferedAmountLowThreshold = 2e5; const cx = this.canais[c.label] = { c, fila: Promise.resolve(), partes: [] };
     c.onopen = () => { if (pc === this.pc && !this.ligado && ['vivo', 'carga'].every(k => this.canais[k]?.c.readyState === 'open')) this.subiu(); }; c.onclose = () => { if (pc === this.pc) this.caiu(); };
-    c.onmessage = e => { if (pc !== this.pc) return; const u = new Uint8Array(e.data); cx.partes.push(u.subarray(1)); if (!u[0]) return; const t = cx.partes.reduce((s, p) => s + p.length, 0), m = new Uint8Array(t); let i = 0; for (const p of cx.partes) { m.set(p, i); i += p.length; } cx.partes = []; this.visto2 = performance.now(); if (c.label === 'vivo') this.ouvir(JSON.parse(td.decode(m))); else { const n = new DataView(m.buffer).getUint32(0); this.aoChegar(JSON.parse(td.decode(m.subarray(4, 4 + n))), m.slice(4 + n)); } };
+    c.onmessage = e => { if (pc !== this.pc) return; const u = new Uint8Array(e.data); cx.partes.push(u.subarray(1)); cx.peso = (cx.peso || 0) + u.length; if (cx.peso > (c.label === 'vivo' ? 6e7 : 2.2e8)) { cx.partes = []; cx.peso = 0; return this.caiu(); } if (!u[0]) return; cx.peso = 0; const t = cx.partes.reduce((s, p) => s + p.length, 0), m = new Uint8Array(t); let i = 0; for (const p of cx.partes) { m.set(p, i); i += p.length; } cx.partes = []; this.visto2 = performance.now(); if (c.label === 'vivo') { let j; try { j = JSON.parse(td.decode(m)); } catch { return; } this.ouvir(j); } else { const n = new DataView(m.buffer).getUint32(0); this.aoChegar(JSON.parse(td.decode(m.subarray(4, 4 + n))), m.slice(4 + n)); } };
   }
   subiu() { this.ligado = true; this.perto = true; this.visto2 = performance.now(); clearInterval(this.pulso); const bate = () => { if (performance.now() - this.visto2 > 12000) return this.caiu(); this.dizer({ t: 'eco', a: Date.now() }); }; this.pulso = setInterval(bate, 2500); bate(); const p = this.primeira; this.primeira = false; this.desperta?.(); this.aoLigar(!!p); setTimeout(() => { this.fresca = false; }, 4000); this.aoMudar(); }
   ouvir(m) {
