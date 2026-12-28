@@ -83,7 +83,7 @@ let tSalvar; function salvar(n = nota, ja) { if (n.sinc) mexeu(n); if (n.apagada
 const mesa = h('main', { id: 'mesa' }), tela = h('section', { id: 'leitura', hidden: true }), abas = h('nav', { class: 'abas', hidden: true });
 const sonda = h('i', { class: 'sonda', 'aria-hidden': true });
 const dica = h('p', { class: 'dica', hidden: true }, 'Toque na anotação para ouvir aquele minuto.');
-const elHora = h('span', { class: 'hora' }), elCrono = h('span', { class: 'crono' });
+const elFixo = h('span', { class: 'modo-f', hidden: true }), elHora = h('span', { class: 'hora' }), elCrono = h('span', { class: 'crono' });
 const bMic = h('button', { class: 'mic', 'aria-label': 'Gravar', html: IC.mic, onclick: alternarMic }), bStop = h('button', { class: 'stop', 'aria-label': 'Encerrar a reunião', onclick: encerrar }, 'stop');
 const MODOS = [['lapis', 'Lápis', IC.lapis], ['borracha', 'Borracha', IC.borr], ['teclado', 'Teclado', IC.tecl]];
 const bSw = h('div', { class: 'chave tres', role: 'radiogroup', 'aria-label': 'Lápis, borracha ou teclado', 'data-modo': 'lapis' }, h('b'), MODOS.map(([m, nome, html]) => h('button', { role: 'radio', 'aria-checked': String(m === 'lapis'), 'aria-label': nome, 'data-m': m, html, onclick: () => tocarModo(m) })));
@@ -102,7 +102,7 @@ const bTema = h('button', { onclick: () => { const t = ehEscuro() ? 'claro' : 'e
 function pintarTema(t) {
   const mudou = raiz.dataset.tema !== t; raiz.dataset.tema = t; $('meta[name=theme-color]').content = t === 'escuro' ? '#000000' : '#faf9f6';
   bTema.innerHTML = t === 'escuro' ? IC.sol : IC.lua; bTema.setAttribute('aria-label', t === 'escuro' ? 'Usar tela clara' : 'Usar tela escura'); if (nativo) Promise.resolve(chamar('tema', { escuro: t === 'escuro' })).catch(() => { });
-  estojo.pintar(); pontoCor(); if (mudou && nota) { if (aba === 'caderno') els.forEach(P => P?.pint && pintar(P)); else pintarLeitura(); }
+  estojo.pintar(); pontoCor(); if (nota) areaDaIlha(); if (mudou && nota) { if (aba === 'caderno') els.forEach(P => P?.pint && pintar(P)); else pintarLeitura(); }
 }
 const fArq = h('input', { type: 'file', multiple: true, hidden: true, onchange: e => { anexar([...e.target.files]); e.target.value = ''; } });
 const risco = () => h('i', { class: 'risco' });
@@ -113,7 +113,7 @@ const bElo = h('button', { class: 'elo', hidden: true, html: IC.elo, onclick: ()
 // presencial: grava aqui mesmo. remoto: a mesma nota aberta em dois aparelhos, e quem grava é o computador
 const modoReuniao = () => localStorage.getItem('scopo.modo') === 'remoto' ? 'remoto' : 'presencial';
 const chModo = h('div', { class: 'modo-r', role: 'radiogroup', 'aria-label': 'Tipo de reunião' }, [['presencial', 'Presencial'], ['remoto', 'Remoto']].map(([m, nome]) => h('button', { role: 'radio', 'data-r': m, onclick: () => trocarReuniao(m) }, nome)));
-const topo = h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('strong', { class: 'marca-s' }, 'Scopo'), chModo, bElo, h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop), bBusca);
+const topo = h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('strong', { class: 'marca-s' }, 'Scopo'), chModo, bElo, h('div', { class: 'grav' }, elFixo, elHora, bMic, elCrono, bStop), bBusca);
 $('#app').append(topo, abas, dica, mesa, tela, pe, estojo.el, estojo.letras, mPapel, veu, gaveta, sonda);
 
 // ---------- papel ----------
@@ -184,8 +184,17 @@ function pintar(P, area) {
 }
 function limites(p) { const b = { x: 1e9, y: 1e9, X: -1e9, Y: -1e9 }; for (let i = 0; i < p.length; i += 3) { b.x = Math.min(b.x, p[i]); b.X = Math.max(b.X, p[i]); b.y = Math.min(b.y, p[i + 1]); b.Y = Math.max(b.Y, p[i + 1]); } return b; }
 const garantir = i => { while (nota.paginas.length <= i) nota.paginas.push(pagina()); };
+// Duo: relógio e bateria ficam na vertical, sobre o canto da folha, e o sistema desfoca o que passa atrás. A pauta se apaga antes deles
+// (desenho do Gemini, 28/12/2026): zona vazia de 18 pt em volta, canto arredondado e esmaecimento contínuo nos dois eixos
+let ilhaDe = ''; const FIM_ILHA = 118;
+function areaDaIlha() {
+  const tem = recuo.d > 40 && recuo.e < 20; document.body.classList.toggle('ilha', tem); if (!tem) return; const esc2 = ehEscuro(), k = [recuo.d, innerWidth, innerHeight, esc2].join(); if (k === ilhaDe) return; ilhaDe = k;
+  const fechado = innerWidth < 600, F = fechado ? 63 : 84, FX = innerWidth < innerHeight ? 63 : F, R = fechado ? 32 : 42, topoH = mesa.getBoundingClientRect().top, nx = recuo.d + 18, ny = Math.max(R, FIM_ILHA + 18 - topoH), W = nx + FX, H = ny + F, D = 2, c = h('canvas', { width: W * D, height: H * D }), g = c.getContext('2d'), im = g.createImageData(c.width, c.height);
+  for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) { const x = (i + .5) / D, y = (j + .5) / D, qx = Math.max(0, FX + R - x) / FX, qy = Math.max(0, y - (ny - R)) / F, t = Math.max(0, Math.min(1, (Math.hypot(qx, qy) - R / Math.max(FX, F)))), a = t * t * t * (t * (6 * t - 15) + 10); im.data[(j * c.width + i) * 4 + 3] = 255 * (esc2 ? a ** 1.2 : a); }
+  g.putImageData(im, 0, 0); for (const [n, v] of [['--i-img', `url(${c.toDataURL()})`], ['--i-l', W + 'px'], ['--i-a', H + 'px'], ['--i-n', nx + 'px'], ['--i-f', FX + 'px']]) raiz.style.setProperty(n, v);
+}
 function montar() {
-  soltarLaco();   folha?.tirar?.(); folha = null; obs.disconnect(); geometria(); altF = mesa.clientHeight; mesa.classList.remove('curta'); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha'; document.body.classList.toggle('ilha', recuo.d > 40);
+  soltarLaco();   folha?.tirar?.(); folha = null; obs.disconnect(); geometria(); altF = mesa.clientHeight; mesa.classList.remove('curta'); els = []; mesa.replaceChildren(); mesa.className = book ? 'livro' : 'folha'; areaDaIlha();
   ajustar();
   if (book) { vista = Math.min(vista, (nota.paginas.length - 1) >> 1); mostrarPar(); }
   else { garantir(1); nota.paginas.forEach((_, i) => porNaFolha(i)); }
@@ -443,7 +452,7 @@ const longe = () => !grav.ativo && remoto?.id === nota?.id ? remoto : null, msLo
 const minuto = () => grav.ativo ? Math.round(grav.ms()) : longe() ? Math.round(msLonge(longe())) : null;
 function cabeca() {
   const r = longe(), g = grav.ativo || !!r, tem = nota.estado === 'aberta' && nota.audio.length > 0; document.body.classList.toggle('gravando', g); bMic.setAttribute('aria-label', r ? `Gravando no ${elo.par?.nome}. Toque para parar de gravar` : g ? 'Gravando. Toque para parar de gravar' : 'Gravar'); bMic.setAttribute('aria-pressed', String(g));
-  elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; bBusca.hidden = !bMic.hidden; topo.classList.toggle('grava', g || tem); const lig = !!elo?.ligado, mr = modoReuniao(); chModo.hidden = nota.estado !== 'aberta' || g; for (const b of chModo.children) b.setAttribute('aria-checked', String(b.dataset.r === mr)); chModo.classList.toggle('ligado', lig); bElo.hidden = !(lig && g); bElo.classList.toggle('sim', lig); if (lig) bElo.setAttribute('aria-label', `Ligado ao ${elo.par.nome}`); relogio();
+  elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; bBusca.hidden = !bMic.hidden; topo.classList.toggle('grava', g || tem); const lig = !!elo?.ligado, mr = modoReuniao(); chModo.hidden = nota.estado !== 'aberta' || g; elFixo.hidden = !g; elFixo.textContent = mr === 'remoto' ? 'Remoto' : 'Presencial'; for (const b of chModo.children) b.setAttribute('aria-checked', String(b.dataset.r === mr)); chModo.classList.toggle('ligado', lig); bElo.hidden = !(lig && g); bElo.classList.toggle('sim', lig); if (lig) bElo.setAttribute('aria-label', `Ligado ao ${elo.par.nome}`); relogio();
 }
 function relogio() { const m = minuto(); if (m != null) elHora.textContent = ex.hora(Date.now(), true); const t = ex.tempo((m ?? nota?.dur ?? 0) / 1000); if (elCrono.textContent !== t) elCrono.textContent = t; }
 setInterval(relogio, 250);

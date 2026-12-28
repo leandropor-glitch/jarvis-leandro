@@ -5,7 +5,7 @@ options:
 settings:
   base:
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "11"
+    CURRENT_PROJECT_VERSION: "12"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: J3WX42F6Y7
@@ -32,6 +32,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationQueriesSchemes: [obsidian]
         NSMicrophoneUsageDescription: "O Scopo grava a reunião quando você toca no microfone, para transcrever e ligar o áudio às suas anotações. O áudio fica no aparelho."
+        NSLocalNetworkUsageDescription: "No modo remoto, o Scopo liga este aparelho ao seu computador para a mesma nota ficar aberta nos dois."
         NSCameraUsageDescription: "O Scopo usa a câmera para fotografar documentos e anexar à nota. As fotos ficam no aparelho."
         NSPhotoLibraryAddUsageDescription: "O Scopo salva na sua galeria a foto que você escolher compartilhar."
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
