@@ -1,11 +1,24 @@
-// Porta de entrada dos aplicativos no domínio da Vinci: www.vinciautomacao.com/scopo e /leda.
+// Porta de entrada dos aplicativos no domínio da Vinci: www.vinciautomacao.com/scopo, /leda e /felyx.
 // Quem abre vê só este domínio. As páginas são buscadas na hospedagem e as chamadas passam por aqui, na mesma origem.
 const HOSPEDAGEM = 'https://leandropor-glitch.github.io/jarvis-leandro', DE_FORA = 'https://leandropor-glitch.github.io', API = 'https://ia.uservinci.com', LOGIN = 'https://scopo-login.leandropor.workers.dev';
 const PASTAS = { '/scopo/': '/notes/', '/leda/': '/app-leda/', '/felyx/': '/app/', '/vinci/': '/vinci/', '/app-assets/': '/app-assets/', '/app/': '/app/' };
 const ATALHOS = { '/scopo': '/scopo/', '/escopo': '/scopo/', '/escopo/': '/scopo/', '/leda': '/leda/', '/felyx': '/felyx/', '/felix': '/felyx/', '/felix/': '/felyx/' }, SOLTOS = new Set(['/cumprimento.js', '/iris.js', '/iris-sons.js', '/esqueci-senha.js']);
 // só sai o que é página, estilo, imagem, som, letra ou modelo; documento e código de servidor nunca
 const ABERTO = /(\/|\.(html|js|mjs|css|json|webmanifest|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|wasm|onnx|bin|glb|gltf|hdr|mp3|m4a|wav|mp4|webm))$/i, CABECALHOS = ['content-type', 'authorization', 'accept', 'accept-language', 'user-agent', 'x-requested-with', 'x-vinci-session', 'idempotency-key', 'cf-connecting-ip'];
-const FECHADO = /\.(md|ts|kt|swift|cjs|sh|py|gs|gradle|plist|jsonc|bak)$|\/\.|%2e|\.\.|backup|antes-|package(-lock)?\.json|CLAUDE|AGENTS|GEMINI|CONTINUAR/i;
+const FECHADO = /\.(md|ts|kt|swift|cjs|sh|py|gs|gradle|plist|jsonc|bak)$|\/\.|%2e|\.\.|backup|antes-|previa-controle|next-update|package(-lock)?\.json|CLAUDE|AGENTS|GEMINI|CONTINUAR/i;
+// Política de conteúdo: só roda programa que veio deste domínio (ou com a impressão digital conferida aqui) e só fala com os serviços da lista.
+const CDN = 'https://cdn.jsdelivr.net', REGRAS = {
+  scopo: { script: `'self' 'wasm-unsafe-eval' blob:`, liga: `'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co`, img: "'self' data: blob:", som: "'self' data: blob:", letra: "'self'", estilo: "'self' 'unsafe-inline'", quadro: "'self' blob:" },
+  casa: { script: `'self' 'wasm-unsafe-eval' blob: ${CDN}/npm/ https://esm.sh/`, liga: `'self' blob: data: ${CDN}/npm/ https://esm.sh https://ia.uservinci.com https://api.open-meteo.com https://api.binance.com https://fapi.binance.com https://www.binance.com https://api.frankfurter.app https://api.coingecko.com https://script.google.com https://script.googleusercontent.com https://commons.wikimedia.org https://api.liveavatar.com https://*.livekit.cloud wss://*.livekit.cloud https://api.simli.ai https://*.simli.ai wss://*.simli.ai https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com`, img: "'self' data: blob: https:", som: "'self' data: blob: https:", letra: "'self' data: https://fonts.gstatic.com", estilo: "'self' 'unsafe-inline' https://fonts.googleapis.com", quadro: "'self'" },
+};
+// a biblioteca da transcrição tem versão fixa e só sai daqui se a impressão digital for exatamente esta
+const FIXO = { '/scopo/vendor/transformers.min.js': [CDN + '/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', '8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb'] };
+const digital = async s => "'sha256-" + btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))))) + "'";
+async function politica(html, g) {
+  const dentro = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1].replace(/\r\n?/g, '\n')).filter(s => s.trim()), gestos = [...html.matchAll(/\son[a-z]+="([^"]*)"/gi)].map(m => m[1]);
+  const d = await Promise.all([...new Set([...dentro, ...gestos])].map(digital));
+  return `default-src 'none'; script-src ${g.script} ${gestos.length ? "'unsafe-hashes' " : ''}${d.join(' ')}; connect-src ${g.liga}; img-src ${g.img}; media-src ${g.som}; font-src ${g.letra}; style-src ${g.estilo}; frame-src ${g.quadro}; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests`;
+}
 const diz = (s, t) => new Response(t, { status: s, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const base = h => { h.set('strict-transport-security', 'max-age=31536000'); h.set('x-content-type-options', 'nosniff'); h.set('referrer-policy', 'strict-origin-when-cross-origin'); h.set('x-frame-options', 'SAMEORIGIN'); };
 const chamar = (ligacao, pedido) => ligacao ? ligacao.fetch(pedido) : fetch(pedido, { redirect: 'manual' }); // pela ligação interna, o endereço de quem chama é mantido (é o que freia tentativas)
@@ -26,6 +39,11 @@ export default {
     }
     const k = Object.keys(PASTAS).find(x => p.startsWith(x)); if (!k && !SOLTOS.has(p)) return env.ASSETS.fetch(r);
     if (r.method !== 'GET' && r.method !== 'HEAD') return diz(405, 'Não permitido'); let limpo; try { limpo = decodeURIComponent(p); } catch { return diz(400, 'Endereço inválido'); } if (!ABERTO.test(limpo) || FECHADO.test(p) || FECHADO.test(limpo) || /%/.test(limpo)) return diz(404, 'Não encontrado');
+    if (FIXO[p]) {
+      const f = await fetch(FIXO[p][0], { cf: { cacheTtl: 86400 } }), b = f.ok && await f.arrayBuffer(), d = b && [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+      if (d !== FIXO[p][1]) return diz(502, 'Fora do ar por um instante. Tente de novo.');
+      const h = new Headers({ 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=604800', 'cross-origin-resource-policy': 'same-origin' }); base(h); return new Response(r.method === 'HEAD' ? null : b, { status: 200, headers: h });
+    }
     const f = await fetch(HOSPEDAGEM + (k ? PASTAS[k] + p.slice(k.length) : p) + u.search, { method: r.method, headers: { 'user-agent': 'vinci-dominio' }, redirect: 'manual', cf: { cacheTtl: /\/(vendor|fontes)\//.test(p) ? 86400 : 60 } });
     if (f.status >= 300 && f.status < 400) { const d0 = new URL(f.headers.get('location') || '/', HOSPEDAGEM + '/'), l = d0.origin === DE_FORA ? d0.pathname.replace(/^\/jarvis-leandro/, '') : ''; const m = Object.entries(PASTAS).find(([, d]) => l.startsWith(d)); return m ? Response.redirect(u.origin + m[0] + l.slice(m[1].length), 302) : diz(404, 'Não encontrado'); }
     if (!f.ok) return diz(f.status === 404 ? 404 : 502, f.status === 404 ? 'Não encontrado' : 'Fora do ar por um instante. Tente de novo.');
@@ -35,6 +53,7 @@ export default {
     let t = await f.text(); const O = u.origin;
     if (k === '/scopo/') t = t.replaceAll(LOGIN, O + '/scopo/api').replaceAll(HOSPEDAGEM + '/notes/', O + '/scopo/');
     else t = t.replaceAll(API + '/api', O + '/api').replaceAll(HOSPEDAGEM + '/app-leda/', O + '/leda/').replace(new RegExp(HOSPEDAGEM.replaceAll('.', '\\.') + '/(vinci|app-assets|app)/', 'g'), O + '/$1/').replaceAll(API + '/leda/', O + '/leda/').replaceAll(API + '/felyx/', O + '/felyx/').replaceAll(API + '/vinci/', O + '/vinci/');
+    if (/text\/html/.test(tipo)) h.set('content-security-policy', await politica(t, k === '/scopo/' ? REGRAS.scopo : REGRAS.casa)); else if (/javascript/.test(tipo)) h.set('content-security-policy', await politica('', k === '/scopo/' ? REGRAS.scopo : REGRAS.casa)); // vale para o que roda em segundo plano
     return new Response(t, { status: 200, headers: h });
   },
 };

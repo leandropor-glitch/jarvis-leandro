@@ -1,8 +1,8 @@
 self.guardadas = []; self.onmessage = e => self.guardadas.push(e); // pedidos que chegam enquanto a biblioteca carrega
 // Transcrição e separação de vozes no próprio aparelho. Os modelos são baixados uma vez e ficam guardados.
-// No app das lojas tudo vem dentro do pacote (?local); na web, vem uma vez da internet e fica guardado.
+// No app das lojas tudo vem dentro do pacote (?local); na web, a biblioteca vem deste mesmo endereço (nada de programa de fora) e só os modelos são baixados, uma vez.
 const LOCAL = location.search === '?local';
-const { pipeline, AutoModel, AutoProcessor, env } = await import(LOCAL ? '../vendor/transformers.min.js' : 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
+const { pipeline, AutoModel, AutoProcessor, env } = await import(LOCAL || !location.hostname.endsWith('github.io') ? '../vendor/transformers.min.js' : 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
 env.allowLocalModels = LOCAL; env.allowRemoteModels = !LOCAL; env.useBrowserCache = !LOCAL; if (LOCAL) env.localModelPath = '/modelos/'; // endereço completo com https faz a biblioteca pular os arquivos de texto do modelo
 const V = new URL('../vendor/', import.meta.url).href;
 env.backends.onnx.wasm.wasmPaths = { mjs: V + 'ort-wasm-simd-threaded.asyncify.mjs', wasm: V + 'ort-wasm-simd-threaded.asyncify.wasm' };
