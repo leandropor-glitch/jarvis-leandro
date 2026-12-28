@@ -11,6 +11,7 @@ const quem = email => sha('scopo|' + email.trim().toLowerCase());
 let pronto; const banco = env => pronto ||= env.BANCO.batch([
   env.BANCO.prepare('CREATE TABLE IF NOT EXISTS conta (id TEXT PRIMARY KEY, envio INTEGER DEFAULT 0, envios INTEGER DEFAULT 0, janela INTEGER DEFAULT 0, cod TEXT, csal TEXT, cate INTEGER DEFAULT 0, cerros INTEGER DEFAULT 0, sen TEXT, ssal TEXT, erros INTEGER DEFAULT 0, eate INTEGER DEFAULT 0)'),
   env.BANCO.prepare('CREATE TABLE IF NOT EXISTS fila (id TEXT PRIMARY KEY, email TEXT, cod TEXT, ate INTEGER)'),
+  env.BANCO.prepare('CREATE TABLE IF NOT EXISTS par (sala TEXT, eu TEXT, b TEXT, em INTEGER, PRIMARY KEY (sala, eu))'),
   env.BANCO.prepare('CREATE TABLE IF NOT EXISTS freio (id TEXT PRIMARY KEY, n INTEGER, ate INTEGER)'),
 ]).catch(e => { pronto = null; throw e; });
 const um = (env, q, ...v) => env.BANCO.prepare(q).bind(...v).first();
@@ -50,8 +51,19 @@ export default {
     const ped = r.method === 'GET' && new URL(r.url).pathname.match(/^\/fila\/([0-9a-f]{32})$/);
     if (ped) { await banco(env); const x = await um(env, 'DELETE FROM fila WHERE id = ?1 RETURNING email, cod, ate', ped[1]); return x && x.ate > Date.now() ? diz(200, { email: x.email, codigo: x.cod }) : nao(404, 'nada'); }
     if (r.method === 'OPTIONS') return new Response(null, { status: 204, headers: cab }); if (r.method !== 'POST' || !ORIGENS.includes(o)) return nao(404, 'nada');
-    let d; try { const t = await r.text(); if (t.length > 1500) throw 0; d = JSON.parse(t); } catch { return nao(400, 'pedido'); }
+    let d; try { const t = await r.text(); if (t.length > (new URL(r.url).pathname === '/par' ? 9000 : 1500)) throw 0; d = JSON.parse(t); } catch { return nao(400, 'pedido'); }
     const email = String(d.email || '').trim().toLowerCase(), chave = String(d.chave || ''), rota = new URL(r.url).pathname, t = Date.now();
+    // apresenta dois aparelhos da mesma pessoa: guarda por um minuto um bilhete que só eles abrem. A nota e o áudio vão direto entre eles
+    if (rota === '/par') {
+      const sala = String(d.sala || ''), eu = String(d.eu || ''), b = String(d.b || ''); if (!/^[0-9a-f]{64}$/.test(sala) || !/^[0-9a-f]{32}$/.test(eu) || b.length > 8000) return nao(400, 'pedido'); await banco(env);
+      if (d.fim) { await env.BANCO.prepare('DELETE FROM par WHERE sala = ?1 AND EXISTS (SELECT 1 FROM par WHERE sala = ?1 AND eu = ?2)').bind(sala, eu).run(); return diz(200, { ok: true }); }
+      if (d.entra) { // digitou os seis números: poucas tentativas, e só vale se alguém estiver mostrando esse código agora
+        const ip = await sha('ip|' + (r.headers.get('CF-Connecting-IP') || '-')); if (!await conta(env, 'p' + ip, 600e3, 10) || !await conta(env, 'pares', 3600e3, 600)) return nao(429, 'espere');
+        if (!await um(env, 'SELECT 1 AS s FROM par WHERE sala = ?1 AND eu <> ?2 AND em > ?3', sala, eu, t - 20e3)) return nao(404, 'codigo');
+      }
+      const q = [env.BANCO.prepare('INSERT INTO par (sala, eu, b, em) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(sala, eu) DO UPDATE SET b = ?3, em = ?4 WHERE b <> ?3 OR em < ?4 - 8000').bind(sala, eu, b, t), env.BANCO.prepare('SELECT eu, b FROM par WHERE sala = ?1 AND eu <> ?2 AND em > ?3 ORDER BY em DESC LIMIT 2').bind(sala, eu, t - 45e3)];
+      if (Math.random() < .03) q.push(env.BANCO.prepare('DELETE FROM par WHERE em < ?1').bind(t - 60e3)); return diz(200, { outros: (await env.BANCO.batch(q))[1].results });
+    }
     if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return nao(400, 'email'); if (['/criar', '/entrar', '/apagar'].includes(rota) && !/^[0-9a-f]{64}$/.test(chave)) return nao(400, 'pedido');
     await banco(env); const ip = await sha('ip|' + (r.headers.get('CF-Connecting-IP') || '-'));
     if (!await conta(env, ip, 3600e3, 60)) return nao(429, 'espere');

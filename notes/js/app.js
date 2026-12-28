@@ -1,13 +1,15 @@
 import { apagar, desenhar, Lapis, LARGURAS, Pena } from './tinta.js';
 import { atual, criarEstojo, familia, medirTexto, pincel } from './pincel.js';
 import * as cal from './caligrafia.js';
-import { apagarTudo, ler, todos, gravar } from './banco.js';
+import { apagarTudo, ler, tem, todos, gravar } from './banco.js';
 import { Gravador, Tocador, blobDe, pcm16k } from './audio.js';
 import { analisar, sugerirNomes } from './analise.js';
 import { fotografar } from './camera.js';
 import * as ex from './exportar.js';
 import { mostrarDicas } from './dicas.js';
 import { nativo, chamar, GravadorNativo, entregar } from './nativo.js';
+import { Elo } from './elo.js';
+import { abrirBase, acertar, aplicar, diferenca, fecharBase, juntar, novaBase, pecas } from './sinc.js';
 
 const L = 34, PAUTA = L * 1.5, MARGEM = 6; // PAUTA: a distância entre as linhas
 // o papel ocupa a tela inteira. LP e AP: largura e altura da página na tela; recuo: o entalhe do aparelho
@@ -58,6 +60,7 @@ const IC = {
   seta: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   tecl: '<svg viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.4" rx="1.6"/><path d="M6 9.8h.1M9 9.8h.1M12 9.8h.1M15 9.8h.1M18 9.8h.1M6 12.4h.1M9 12.4h.1M12 12.4h.1M15 12.4h.1M18 12.4h.1M8 15.2h8"/></svg>',
   cam: '<svg viewBox="0 0 24 24"><path d="M3.4 8.2h4l1.7-2.7h5.8l1.7 2.7h4v10.4H3.4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+  elo: '<svg viewBox="0 0 24 24"><path d="M13.500 16.500H4.200V5h15.600v3.200M2.600 19h8.600"/><rect x="14.800" y="9.800" width="6.600" height="10.200" rx="1.400"/></svg>',
   clipe: '<svg viewBox="0 0 24 24"><path d="M18.6 10.8l-7.3 7.3a4 4 0 0 1-5.7-5.7l8-8a2.7 2.7 0 0 1 3.8 3.8l-7.7 7.7a1.3 1.3 0 0 1-1.9-1.9l6.6-6.6"/></svg>',
 };
 // Só toque tátil, nunca som.
@@ -72,7 +75,7 @@ const pagina = () => ({ tracos: [], texto: '', tl: {}, midias: [] });
 const temAlgo = n => n.titulo || n.local || n.audio.length || n.paginas.some(p => p.tracos.length || p.texto || p.midias.length);
 // a nota em que a pessoa estava volta aberta, com ou sem áudio, até ela pedir uma nova
 const lembrar = () => { try { nota.estado === 'aberta' && temAlgo(nota) ? localStorage.setItem('scopo.ultima', nota.id) : localStorage.removeItem('scopo.ultima'); } catch { } };
-let tSalvar; function salvar(n = nota, ja) { if (n.apagada || !temAlgo(n) && !notas.has(n.id)) return; notas.set(n.id, n); if (n === nota) lembrar(); if (ja) return gravar('notas', n); clearTimeout(tSalvar); tSalvar = setTimeout(() => n.apagada || gravar('notas', n).catch(() => aviso('Sem espaço no aparelho para salvar.')), 350); }
+let tSalvar; function salvar(n = nota, ja) { if (n.sinc) mexeu(n); if (n.apagada || !temAlgo(n) && !notas.has(n.id)) return; notas.set(n.id, n); if (n === nota) lembrar(); if (ja) return gravar('notas', n); clearTimeout(tSalvar); tSalvar = setTimeout(() => n.apagada || gravar('notas', n).catch(() => aviso('Sem espaço no aparelho para salvar.')), 350); }
 
 // ---------- estrutura ----------
 const mesa = h('main', { id: 'mesa' }), tela = h('section', { id: 'leitura', hidden: true }), abas = h('nav', { class: 'abas', hidden: true });
@@ -104,7 +107,8 @@ const risco = () => h('i', { class: 'risco' });
 const pe = h('footer', { class: 'pe' }, h('button', { 'aria-label': 'Fotografar documento', html: IC.cam, onclick: abrirCamera }), risco(), bSw, risco(), bPapel, bTema, h('button', { 'aria-label': 'Anexar arquivo', html: IC.clipe, onclick: () => fArq.click() }), fArq);
 const gaveta = h('aside', { class: 'gaveta', 'aria-label': 'Notas' }), veu = h('div', { class: 'veu', onclick: () => abrirGaveta(false) });
 const bBusca = h('button', { class: 'lupa', 'aria-label': 'Buscar notas', html: IC.lupa, onclick: () => { abrirGaveta(true); cBusca.focus(); } });
-const topo = h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('strong', { class: 'marca-s' }, 'Scopo'), h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop), bBusca);
+const bElo = h('button', { class: 'elo', 'aria-label': 'Usar dois aparelhos na mesma nota', html: IC.elo, onclick: () => painelElo() });
+const topo = h('header', { class: 'topo' }, h('button', { class: 'indice', 'aria-label': 'Abrir o índice de notas', html: IC.lista, onclick: () => abrirGaveta(true) }), h('strong', { class: 'marca-s' }, 'Scopo'), bElo, h('div', { class: 'grav' }, elHora, bMic, elCrono, bStop), bBusca);
 $('#app').append(topo, abas, dica, mesa, tela, pe, estojo.el, estojo.letras, mPapel, veu, gaveta, sonda);
 
 // ---------- papel ----------
@@ -279,7 +283,7 @@ function comecar(e, { P, r }) {
   if (palavra) { const b = palavra.b, longe = palavra.P !== P || x > b.X + L * .62 || x < b.x - L * .62 || y > b.Y + L * .8 || y < b.y - L * .8; if (longe) fecharPalavra(); else clearTimeout(tPal); }
   if (!P.pint) pintar(P); const k = esc * dpr();
   const q = atual(), t = {}; if (pincel.f !== 'lapis') t.k = pincel.f; if (q.c) t.c = q.c; if (pincel.f !== 'lapis' || q.n !== 1) t.l = LARGURAS[pincel.f][q.n]; if (q.o < 1) t.o = q.o; if (pincel.regua) t.reta = true;
-  vivo = { id: e.pointerId, P, r, p: [], item: t, lp: ponta(P, t, k), t: e.timeStamp, u: null, rt: grav.ativo ? Math.round(grav.ms()) : null }; ultimoVivo = P; ponto(e);
+  vivo = { id: e.pointerId, P, r, p: [], item: t, lp: ponta(P, t, k), t: e.timeStamp, u: null, rt: minuto() }; ultimoVivo = P; ponto(e);
 }
 // lápis e caneta riscam direto na folha; marca-texto, transparência e régua são refeitos por cima a cada passo
 function ponta(P, t, k) { const c = P.cv.getContext('2d'), cor = t.c || corTinta(), k0 = t.k || 'lapis'; if (t.reta || k0 === 'marca' || k0 !== 'lapis' && t.o) return null; return k0 === 'lapis' ? new Lapis(c, cor, k, t.l || 2.3, t.o ?? 1) : new Pena(c, cor, k, t.l, k0 === 'fina'); }
@@ -423,27 +427,45 @@ function digitou(i, ta) {
     let c = Math.max(ta.value.lastIndexOf(' ', ta.value.length - 2), ta.value.lastIndexOf('\n', ta.value.length - 1)); if (c < 0) c = ta.value.length - 1; const sobra = ta.value.slice(c + 1); ta.value = ta.value.slice(0, c); p.texto = ta.value; ta.scrollTop = 0;
     garantir(i + 1); if (book && i % 2) { vista++; mostrarPar(); } else if (!els[i + 1]) { book ? par(i + 1) : crescer(i); } const P = els[i + 1]; P.ta.value = sobra + (P.ta.value ? '\n' + P.ta.value : ''); nota.paginas[i + 1].texto = P.ta.value; P.ta.focus(); P.ta.setSelectionRange(sobra.length, sobra.length); if (!book && innerHeight === visualViewport?.height) irFolha(Math.floor((i + 1) / porFolha)); else P.el.scrollIntoView({ block: 'nearest' });
   } else p.texto = ta.value;
-  if (grav.ativo) { const l = ta.value.slice(0, ta.selectionStart).split('\n').length - 1; p.tl[l] ??= Math.round(grav.ms()); } salvar();
+  const agora = minuto(); if (agora != null) { const l = ta.value.slice(0, ta.selectionStart).split('\n').length - 1; p.tl[l] ??= agora; } salvar();
 }
 
 // ---------- gravação ----------
 const CHEIO = 'O aparelho está sem espaço. A gravação parou aqui e o que já foi gravado está guardado. Libere espaço e toque no microfone para continuar.';
-const grav = new (nativo ? GravadorNativo : Gravador)(est => { if (est === 'caiu') aviso('O sistema tomou o microfone. Toque nele para continuar gravando.'); if (est === 'cheio') aviso(CHEIO); cabeca(); });
+const grav = new (nativo ? GravadorNativo : Gravador)(est => { if (est === 'caiu') aviso('O sistema tomou o microfone. Toque nele para continuar gravando.'); if (est === 'cheio') aviso(CHEIO); if (est === 'semreuniao') aviso('O som da reunião parou. Continuo gravando só o seu microfone.'); if (est === 'semmic') aviso('Sem microfone: estou gravando só o som da reunião.'); cabeca(); contarGravacao(); });
+// gravando aqui, ou no outro aparelho com esta mesma nota aberta
+const longe = () => !grav.ativo && remoto?.id === nota?.id ? remoto : null, msLonge = r => r.ms + performance.now() - r.em;
+const minuto = () => grav.ativo ? Math.round(grav.ms()) : longe() ? Math.round(msLonge(longe())) : null;
 function cabeca() {
-  const g = grav.ativo, tem = nota.estado === 'aberta' && nota.audio.length > 0; document.body.classList.toggle('gravando', g); bMic.setAttribute('aria-label', g ? 'Gravando. Toque para parar de gravar' : 'Gravar'); bMic.setAttribute('aria-pressed', String(g));
-  elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; bBusca.hidden = !bMic.hidden; topo.classList.toggle('grava', g || tem); relogio();
+  const r = longe(), g = grav.ativo || !!r, tem = nota.estado === 'aberta' && nota.audio.length > 0; document.body.classList.toggle('gravando', g); bMic.setAttribute('aria-label', r ? `Gravando no ${elo.par?.nome}. Toque para parar de gravar` : g ? 'Gravando. Toque para parar de gravar' : 'Gravar'); bMic.setAttribute('aria-pressed', String(g));
+  elHora.hidden = !g; elCrono.hidden = bStop.hidden = !(g || tem); bMic.hidden = nota.estado !== 'aberta'; bBusca.hidden = !bMic.hidden; topo.classList.toggle('grava', g || tem); bElo.classList.toggle('sim', !!elo?.ligado); bElo.setAttribute('aria-label', elo?.ligado ? `Ligado ao ${elo.par.nome}` : 'Usar dois aparelhos na mesma nota'); relogio();
 }
-function relogio() { if (grav.ativo) elHora.textContent = ex.hora(Date.now(), true); const t = ex.tempo((grav.ativo ? grav.ms() : nota?.dur || 0) / 1000); if (elCrono.textContent !== t) elCrono.textContent = t; }
+function relogio() { const m = minuto(); if (m != null) elHora.textContent = ex.hora(Date.now(), true); const t = ex.tempo((m ?? nota?.dur ?? 0) / 1000); if (elCrono.textContent !== t) elCrono.textContent = t; }
 setInterval(relogio, 250);
 let ocupado = false;
+// só o Chrome e o Edge do computador entregam o som da reunião; Safari e Firefox entregam só a imagem
+const noComputador = !nativo && !/Android|iPhone|iPad/.test(navigator.userAgent) && !!navigator.mediaDevices?.getDisplayMedia, ouveReuniao = noComputador && /Chrome\/|Chromium\//.test(navigator.userAgent);
 async function alternarMic() {
+  if (ocupado) return; if (longe()) { tatil(); return elo.dizer({ t: 'pausa', id: nota.id }); }
+  if (grav.ativo || !noComputador || grav.tela) return gravarOuParar(); tatil();
+  menu(bMic, 'Que reunião é esta?', [['Reunião presencial', () => gravarOuParar(), '', 0, IC.sala], ['Reunião online', () => reuniaoOnline(), '', 0, IC.video], ['Ligar outro aparelho', () => painelElo(), '', 0, IC.elo]]);
+}
+async function gravarOuParar() {
   if (ocupado) return; ocupado = true; tatil();
-  try { if (grav.ativo) await grav.pausar(); else { if (!nativo && !window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); } } catch (e) { aviso(e?.name === 'QuotaExceededError' ? CHEIO : 'O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
+  try { if (grav.ativo) await grav.pausar(); else { if (!nativo && !window.MediaRecorder) throw 0; await grav.iniciar(nota); salvar(nota, true); } } catch (e) { grav.largarReuniao(); aviso(e?.name === 'QuotaExceededError' ? CHEIO : 'O microfone está bloqueado. Libere o microfone para este site nos ajustes do navegador.'); } finally { ocupado = false; cabeca(); }
+}
+function reuniaoOnline(falta) {
+  const d = h('div', { class: 'consente', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Gravar reunião online' }), sai = () => d.remove(), li = (n, t, x) => h('li', {}, h('i', { class: 'num-p' }, n), h('div', {}, h('b', {}, t), h('p', {}, x)));
+  const vai = async () => { let ok; try { ok = await grav.escolherReuniao(); } catch (e) { if (/system/i.test(e?.message)) { sai(); aviso('O sistema não deixou o navegador captar a tela. Libere em Ajustes do Sistema, Privacidade, Gravação de Tela e Áudio.'); } return; } sai(); if (ok) await gravarOuParar(); else reuniaoOnline(true); };
+  d.append(h('div', {}, h('h1', {}, falta ? 'Faltou ligar o áudio' : 'Reunião online'), !ouveReuniao ? h('p', {}, 'Este navegador não entrega o som da reunião. Abra o Scopo no Chrome ou no Edge deste computador para gravar as duas partes, mesmo de fone.') : h('p', {}, falta ? 'O navegador compartilhou só a imagem. Escolha de novo e ligue a chave de áudio antes de compartilhar.' : 'O Scopo grava a sua voz e a dos outros, mesmo de fone. O navegador vai pedir a sua autorização.'),
+    ouveReuniao ? h('ul', {}, li('1', 'Escolha onde está a reunião', 'No navegador, escolha a guia dela. No aplicativo do Zoom ou do Teams, escolha a tela inteira.'), li('2', 'Ligue a chave de áudio', 'Ela fica na mesma janela, embaixo.'), li('3', 'Compartilhe', 'Só o som é guardado. Ninguém vê a sua tela.')) : null,
+    ouveReuniao ? h('button', { class: 'cheio', onclick: vai }, falta ? 'Escolher de novo' : 'Escolher a reunião') : null, h('button', { class: ouveReuniao ? 'link' : 'cheio', onclick: () => { sai(); if (falta) gravarOuParar(); } }, falta ? 'Gravar só o microfone' : 'Voltar')));
+  d.onkeydown = e => { if (e.key === 'Escape') sai(); }; document.body.append(d); d.querySelector('button').focus();
 }
 async function encerrar() {
-  if (ocupado) return; ocupado = true; tatil(18); fecharPalavra(); const n = nota;
+  if (ocupado) return; if (elo.ligado && nota.sinc && (longe() || !grav.ativo && await incompleta(nota))) { tatil(18); fecharPalavra(); return elo.dizer({ t: 'encerra', id: nota.id }); } if (!grav.ativo && await incompleta(nota)) return aviso(`Parte do áudio ainda está no ${elo.par?.nome || 'outro aparelho'}. Abra o Scopo nele para terminar.`); ocupado = true; tatil(18); fecharPalavra(); const n = nota;
   const f = h('div', { class: 'fim', role: 'status', 'aria-label': 'Reunião guardada', html: '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46"/><path d="M40 61.5l14 14.5 27-31"/></svg>' }); document.body.append(f);
-  try { await grav.pausar(); for (const x of n.extras || []) somarAudio(n, x); n.extras = []; n.estado = 'fila'; await salvar(n, true); } catch { n.estado = 'aberta'; f.remove(); aviso(CHEIO); cabeca(); return; } finally { ocupado = false; }
+  try { await grav.pausar(); grav.largarReuniao(); for (const x of n.extras || []) somarAudio(n, x); n.extras = []; n.estado = 'fila'; n.faz = n.sinc ? elo.eu : undefined; await salvar(n, true); } catch { n.estado = 'aberta'; f.remove(); aviso(CHEIO); cabeca(); return; } finally { ocupado = false; }
   processar(n); setTimeout(() => { tatil(18); }, 900); setTimeout(() => { abrir(nova()); abrirGaveta(true); f.classList.add('sai'); setTimeout(() => f.remove(), 300); }, 1750);
 }
 
@@ -477,7 +499,7 @@ async function processarJa(n) {
 }
 function situacao(n) {
   const a = anda[n.id]; if (a) return !baixou ? `Baixando a IA do aparelho, ${Math.round(baixa * 100)}%` : `Transcrevendo, ${Math.min(99, Math.round((a.k + a.p) / a.n * 100))}%`;
-  return n.estado === 'fila' ? 'Na fila para transcrever' : n.estado === 'erro' ? 'A transcrição falhou. Toque para tentar de novo' : n.estado === 'pronta' ? (n.validada ? 'Resumo validado' : 'Resumo pronto') : n.estado === 'aberta' && !n.audio.length ? 'Salva, sem áudio' : '';
+  return n.estado === 'fila' && doOutro(n) ? `Transcrevendo no ${elo.par?.nome || 'outro aparelho'}` : n.estado === 'fila' ? 'Na fila para transcrever' : n.estado === 'erro' ? 'A transcrição falhou. Toque para tentar de novo' : n.estado === 'pronta' ? (n.validada ? 'Resumo validado' : 'Resumo pronto') : n.estado === 'aberta' && !n.audio.length ? 'Salva, sem áudio' : '';
 }
 function progresso() { if (gaveta.classList.contains('on') && !puxa?.foi) listar(); if (nota && nota.estado !== 'aberta' && nota.estado !== 'pronta') pintarLeitura(); progressoTexto(); }
 function anotacoes(n) {
@@ -495,7 +517,7 @@ function lugar(alt) {
   let i = book ? vista * 2 : Math.max(0, els.findIndex(P => P.el.getBoundingClientRect().bottom > mesa.getBoundingClientRect().top + mesa.clientHeight * .35)); const H = (AP - reserva()) / esc; alt = Math.min(alt, H - L);
   for (; ; i++) { garantir(i); const p = nota.paginas[i]; let y = i ? L * .4 : PAUTA * 2.1; for (const t of p.tracos) y = Math.max(y, limites(t.p).Y + 8); for (const m of p.midias) y = Math.max(y, m.y + m.h + 10); if (p.texto) y = Math.max(y, iniTexto(i) + p.texto.split('\n').length * PAUTA + 8); if (y + alt <= H - 4) return { i, y, alt }; }
 }
-async function porMidia(blob, nome, w, alt, foto) { const arq = crypto.randomUUID(); await gravar('arquivos', blob, arq); const a = lugar(alt), k = a.alt / alt; nota.paginas[a.i].midias.push({ arq, nome, foto, x: colE(a.i) + 10, y: a.y, w: foto ? w * k : w, h: a.alt, rt: grav.ativo ? Math.round(grav.ms()) : null }); salvar(); const sy = mesa.scrollTop; if (book) vista = a.i >> 1; montar(); if (!book) { mesa.scrollTop = sy; irFolha(Math.floor(a.i / porFolha)); } }
+async function porMidia(blob, nome, w, alt, foto) { const arq = crypto.randomUUID(); await gravar('arquivos', blob, arq); const a = lugar(alt), k = a.alt / alt; nota.paginas[a.i].midias.push({ arq, nome, foto, x: colE(a.i) + 10, y: a.y, w: foto ? w * k : w, h: a.alt, rt: minuto() }); salvar(); const sy = mesa.scrollTop; if (book) vista = a.i >> 1; montar(); if (!book) { mesa.scrollTop = sy; irFolha(Math.floor(a.i / porFolha)); } }
 async function porFoto(b, nome) { const im = await createImageBitmap(b); const w = larguraE() * (LP < 500 ? .74 : .5); await porMidia(b, nome, w, w * im.height / im.width, true); im.close(); }
 function somarAudio(n, x) { n.audio.push({ id: crypto.randomUUID(), arquivo: x.arq, ini: n.dur, dur: x.dur, n: 0, tipo: x.tipo, nome: x.nome }); n.dur += x.dur; }
 const duracao = b => new Promise(ok => { const a = document.createElement('video'); a.preload = 'metadata'; a.onloadedmetadata = () => ok(isFinite(a.duration) ? a.duration * 1000 : 0); a.onerror = () => ok(0); a.src = URL.createObjectURL(b); });
@@ -551,11 +573,11 @@ function deslizar(item, n) {
   item.lastElementChild.addEventListener('focus', e => { if (e.target.matches(':focus-visible')) abre(true); });
 }
 async function apagarNota(n) {
-  if (grav.ativo && grav.nota === n) return aviso('Encerre a gravação antes de excluir esta reunião.');
+  if (grav.ativo && grav.nota === n || remoto?.id === n.id) return aviso('Encerre a gravação antes de excluir esta reunião.');
   const ms = n.paginas.flatMap(p => p.midias.map(m => m.arq)), sons = n.audio.filter(s => !s.arquivo).map(s => s.id), arqs = [...ms, ...n.audio.map(s => s.arquivo), ...(n.extras || []).map(x => x.arq)].filter(Boolean);
   if (nota === n) { fecharPalavra(); tocador?.parar(); } n.apagada = true;
   try { await apagarTudo(n.id, arqs, sons); } catch { delete n.apagada; return aviso('Não consegui excluir. Tente de novo.'); }
-  tatil(18); notas.delete(n.id); abertos.delete(n.id); deslizada = null; if (nota === n) abrir(nova()); listar();
+  if (n.sinc) elo.dizer({ t: 'solta', id: n.id }); tatil(18); notas.delete(n.id); abertos.delete(n.id); deslizada = null; if (nota === n) abrir(nova()); listar();
 }
 // ---------- grupos, menu da nota e arquivo ----------
 const GR = 'scopo.grupos'; let grupos = JSON.parse(localStorage.getItem(GR) || 'null') || [{ id: 'trabalho', nome: 'Trabalho', pai: null }, { id: 'pessoal', nome: 'Pessoal', pai: null }], verArquivadas = false;
@@ -627,7 +649,7 @@ function listar() {
     marcadas ? barraMarcadas() : h('div', { class: 'g-pe' }, h('small', { class: 'baixa' }), LOGIN && localStorage.getItem('scopo.conta') ? h('button', { onclick: () => { abrirGaveta(false); conta(); } }, h('i', { html: IC.pessoa }), 'Minha conta') : null, h('button', { onclick: () => { abrirGaveta(false); if (grav.ativo) return aviso('Encerre a gravação para ver as dicas.'); if (nota.estado !== 'aberta') abrir(nova()); dicas(); } }, h('i', { html: IC.lampada }), 'Ver dicas'))].filter(Boolean)); progressoTexto();
 }
 function progressoTexto() { const b = $('.baixa'); if (b) { b.textContent = baixou ? 'IA no aparelho · Offline' : baixa ? `Baixando a IA, ${Math.round(baixa * 100)}%` : 'IA ainda não baixada'; b.classList.toggle('sim', baixou); } }
-function abrir(n, ab = 'caderno') { fecharPalavra(); tocador?.parar(); if (nota?.id !== n.id) { vista = 0; tocador = null; passos = []; voltas = []; linhasLidas.clear(); frase = null; } nota = n; porLetra(); setas(); lembrar(); aba = n.estado === 'aberta' ? 'caderno' : ab; els = []; pintarAbas(); if (aba === 'caderno') { montar(); mesa.scrollTop = 0; } else pintarLeitura(); cabeca(); }
+function abrir(n, ab = 'caderno') { fecharPalavra(); if (nota && nota !== n && !grav.ativo) grav.largarReuniao(); tocador?.parar(); if (nota?.id !== n.id) { vista = 0; tocador = null; passos = []; voltas = []; linhasLidas.clear(); frase = null; } nota = n; porLetra(); setas(); lembrar(); aba = n.estado === 'aberta' ? 'caderno' : ab; els = []; pintarAbas(); if (aba === 'caderno') { montar(); mesa.scrollTop = 0; } else pintarLeitura(); cabeca(); }
 const ABAS = { caderno: 'Caderno', resumo: 'Resumo', transcricao: 'Transcrição', relatorio: 'Relatório' };
 function pintarAbas() {
   const tem = nota.estado !== 'aberta'; abas.hidden = !tem; document.body.classList.toggle('com-abas', tem); const cad = aba === 'caderno'; mesa.hidden = !cad; pe.hidden = !cad; if (!cad) estojo.abrir(false); tela.hidden = cad; dica.hidden = !(cad && nota.estado === 'pronta' && anotacoes(nota).length);
@@ -667,7 +689,7 @@ const quandoTx = q => Array.isArray(q) ? q.join(', ') : q || '';
 const linhas = (xs, vazio) => xs?.length ? h('ul', { class: 'itens' }, xs.map(x => typeof x === 'string' ? h('li', {}, x) : h('li', {}, x.quem ? h('b', {}, x.quem + ' ') : null, x.texto, quandoTx(x.quando) ? h('em', {}, quandoTx(x.quando)) : null, x.s != null ? ouvir(Math.max(0, x.s - 1)) : null))) : h('p', { class: 'nada' }, vazio);
 async function pintarLeitura() {
   if (aba === 'caderno') return; const n = nota;
-  if (n.estado !== 'pronta') { tela.replaceChildren(h('div', { class: 'aguarde' }, h('p', {}, situacao(n)), n.estado === 'erro' && !anda[n.id] ? h('div', {}, h('button', { class: 'cheio', onclick: () => { n.estado = 'fila'; processar(n); } }, 'Tentar de novo'), h('small', {}, `O áudio está guardado. Motivo: ${n.erro}`)) : h('small', {}, 'O áudio já está guardado. Deixe o aplicativo aberto até terminar.'))); return; }
+  if (n.estado !== 'pronta') { tela.replaceChildren(h('div', { class: 'aguarde' }, h('p', {}, situacao(n)), n.estado === 'erro' && !anda[n.id] ? h('div', {}, h('button', { class: 'cheio', onclick: () => { n.estado = 'fila'; processar(n); } }, 'Tentar de novo'), h('small', {}, `O áudio está guardado. Motivo: ${n.erro}`)) : doOutro(n) ? h('small', {}, 'O resultado aparece aqui assim que ficar pronto. ', h('button', { class: 'link', onclick: async () => { if (await incompleta(n)) return aviso('O áudio ainda não chegou inteiro neste aparelho.'); n.faz = elo.eu; salvar(n, true); processar(n); } }, 'Transcrever neste aparelho')) : h('small', {}, 'O áudio já está guardado. Deixe o aplicativo aberto até terminar.'))); return; }
   const r = relatorio(n), d = n.fundo || {}, pessoas = Object.fromEntries((await todos('pessoas')).map(p => [p.nome, p])); if (nota !== n || aba === 'caderno') return;
   const refazer = () => { const novo = relatorio(n); if (!n.fundo && !n.validada && !n.resumoEditado) n.resumo = textoResumo(n, novo); salvar(n, true); pintarLeitura(); };
   const partes = h('div', { class: 'vozes' }, r.participantes.map(p => { const f = [...n.falas].filter(x => x.v === p.v).sort((a, b) => b.texto.length - a.texto.length)[0]; return h('div', { class: p.eu ? 'eu' : '' }, h('input', { 'aria-label': 'Nome do participante', value: p.nome, onchange: e => { const nm = e.target.value.trim(); if (!nm) return; const velho = n.vozes[p.v].nome; n.vozes[p.v].nome = nm; if (n.resumo) n.resumo = n.resumo.split('\n').map(l => l.startsWith(velho + ':') ? nm + l.slice(velho.length) : l).join('\n'); refazer(); } }), h('button', { class: 'sou', 'aria-pressed': String(p.eu), onclick: () => { for (const v in n.vozes) n.vozes[v].eu = v === p.v && !p.eu; refazer(); } }, p.eu ? 'Sou eu' : 'Esta voz é a minha'), h('p', {}, `“${f.texto}”`, ouvir(f.s, f.e + .4))); }));
@@ -754,6 +776,86 @@ function login() {
   });
 }
 
+// ---------- dois aparelhos na mesma nota ----------
+// um grava e o outro escreve: cada rabisco leva o minuto do áudio de quem está gravando
+let remoto = null, elo = { ligado: false, dizer() { }, eu: '' }; const bases = new Map(), voo = new Map(), esperando = [];
+const doOutro = n => !!n.faz && n.faz !== elo.eu, baseDe = n => { let b = bases.get(n.id); if (!b) bases.set(n.id, b = abrirBase(n.sinc?.base)); return b; };
+const incompleta = async n => { for (const k of pecas(n)) if (!await tem('arquivos', k)) return true; return false; };
+const guardarBase = n => { clearTimeout(n._t); Object.defineProperty(n, '_t', { value: setTimeout(() => { if (n.sinc && !n.apagada) { n.sinc = { ...n.sinc, base: fecharBase(baseDe(n)) }; gravar('notas', n).catch(() => { }); } }, 1500), writable: true, configurable: true }); };
+const mexidas = new Map(); function mexeu(n) { if (!elo.ligado || mexidas.has(n.id)) return; mexidas.set(n.id, setTimeout(() => { mexidas.delete(n.id); enviar(n); }, 60)); }
+function enviar(n) {
+  if (!elo.ligado || !n.sinc || n.sinc.par !== elo.par.sala || n.apagada || voo.has(n.id)) return; const b = baseDe(n), op = diferenca(n, b, elo.agora()); if (!op) return;
+  const v = crypto.randomUUID(); voo.set(n.id, { v, op }); elo.dizer({ t: 'op', id: n.id, v, op: JSON.parse(JSON.stringify(op)), nova: !Object.keys(b.c).length });
+}
+function contarGravacao() { if (elo.ligado && grav.nota?.sinc) elo.dizer({ t: 'grava', id: grav.nota.id, on: grav.ativo, ms: grav.ms() }); }
+setInterval(() => { if (grav.ativo && elo.ligado && nota.sinc) { contarGravacao(); mexeu(nota); } }, 2000);
+// leva a nota aberta para o outro aparelho
+function levar(n = nota) { if (!elo.ligado) return; if (n.sinc?.par !== elo.par.sala) { n.sinc = { par: elo.par.sala }; bases.set(n.id, novaBase()); voo.delete(n.id); } notas.set(n.id, n); enviar(n); elo.dizer({ t: 'abre', id: n.id }); contarGravacao(); }
+const branca = () => !grav.ativo && !temAlgo(nota) && !vivo;
+function ligarElo() {
+  if (!LOGIN || !window.RTCPeerConnection) { bElo.hidden = true; return; }
+  elo = new Elo({ url: LOGIN, aoMudar: () => { cabeca(); painelElo.pinta?.(); },
+    aoLigar: dono => { voo.clear(); for (const n of notas.values()) if (n.sinc?.par === elo.par.sala) enviar(n); buscar(); tatil(18); aviso(`Ligado ao ${elo.par.nome}.`); if (dono) levar(); else elo.dizer({ t: 'aqui', branca: branca(), id: nota.id }); },
+    aoCair: () => { voo.clear(); clearTimeout(tPeca); pedida = null; }, // a gravação do outro segue: o relógio continua contando daqui
+    aoOuvir: ouvirElo, aoChegar: chegou });
+}
+function ouvirElo(m) {
+  if (m.t === 'op') { esperando.push(m); return aplicarFila(); }
+  if (m.t === 'ok') { const e = voo.get(m.id), n = notas.get(m.id); if (e?.v !== m.v) return; voo.delete(m.id); if (n) { acertar(baseDe(n), e.op); guardarBase(n); enviar(n); } return; }
+  if (m.t === 'abre') return aplicarFila(m);
+  if (m.t === 'aqui') { if (m.branca && nota.estado === 'aberta' && m.id !== nota.id && (!branca() || elo.oferece())) levar(); return; }
+  if (m.t === 'solta') { const n = notas.get(m.id); voo.delete(m.id); if (n) { delete n.sinc; bases.delete(n.id); salvar(n, true); } if (remoto?.id === m.id) remoto = null; return cabeca(); }
+  if (m.t === 'grava') { remoto = m.on ? { id: m.id, ms: m.ms + elo.atraso, em: performance.now() } : remoto?.id === m.id ? null : remoto; return cabeca(); }
+  if (m.t === 'pausa') { if (grav.ativo && grav.nota.id === m.id) gravarOuParar(); return; }
+  if (m.t === 'encerra') { if (nota.id === m.id && nota.estado === 'aberta') encerrar(); else { const n = notas.get(m.id); if (n?.estado === 'aberta' && !grav.ativo) { n.estado = 'fila'; n.faz = elo.eu; salvar(n, true); processar(n); } } return; }
+  if (m.t === 'ocupado') return aviso(`O ${elo.par.nome} está gravando outra nota.`);
+  if (m.t === 'quero') return ler('arquivos', m.k).then(b => b ? elo.levar({ k: m.k, tipo: b.type }, b) : elo.dizer({ t: 'naotem', k: m.k }));
+  if (m.t === 'naotem' && pedida === m.k) { pedida = null; clearTimeout(tPeca); tPeca = setTimeout(buscar, 3000); }
+}
+// o que chega entra entre um traço e outro, nunca no meio
+let tFila; function aplicarFila(abre) {
+  if (abre) esperando.push(abre); clearTimeout(tFila); if (vivo || apaga || laco || folha || pan) { tFila = setTimeout(aplicarFila, 60); return; }
+  for (const m of esperando.splice(0)) {
+    let n = notas.get(m.id);
+    if (m.t === 'abre') { if (!n || n === nota) continue; if (grav.ativo) { elo.dizer({ t: 'ocupado' }); continue; } document.querySelectorAll('.menu-n').forEach(e => e.remove()); abrirGaveta(false); abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); continue; }
+    if (!n && !m.nova) { elo.dizer({ t: 'solta', id: m.id }); continue; }
+    if (!n) { n = { ...nova(), id: m.id }; notas.set(n.id, n); } if (n.sinc?.par !== elo.par?.sala) { n.sinc = { par: elo.par?.sala }; bases.set(n.id, novaBase()); }
+    const antes = n.estado, r = aplicar(n, m.op, baseDe(n)); elo.dizer({ t: 'ok', id: n.id, v: m.v }); gravar('notas', n).catch(() => aviso('Sem espaço no aparelho para salvar.')); guardarBase(n); enviar(n); if (n === nota) mostrarMudanca(n, r, antes); buscar();
+    if (gaveta.classList.contains('on') && !puxa?.foi && !marcadas && (r.campos.size || r.audio)) listar();
+  }
+}
+function mostrarMudanca(n, r, antes) {
+  if (n.estado !== antes) { if (n.estado !== 'aberta') { remoto = remoto?.id === n.id ? null : remoto; estojo.abrir(false); } return abrir(n, n.estado === 'aberta' ? 'caderno' : 'resumo'); }
+  for (const [i, m] of r.pags) if (m.antes) { // o desfazer daqui não apaga o que o outro escreveu
+    const mapa = new Map([[m.antes, n.paginas[i].tracos]]), troca = l => { if (!mapa.has(l)) mapa.set(l, juntar(l, m.d.mais, m.d.menos, m.sabia)); return mapa.get(l); }; for (const s of [...passos, ...voltas]) if (s.i === i) { s.de = troca(s.de); s.para = troca(s.para); }
+    if (preso?.P.i === i && [...preso.ts].some(t => !n.paginas[i].tracos.includes(t))) soltarLaco();
+  }
+  if (aba !== 'caderno') { if (r.campos.size && !tela.contains(document.activeElement)) pintarLeitura(); return cabeca(); }
+  const md = medida(n), cabe = md.X * esc <= LP + 1 && md.Y * esc <= AP + 1; if (!cabe || r.campos.has('papel') || r.campos.has('fonte')) { const q = book ? 0 : folhaAtual(); montar(); if (!book) mesa.scrollTop = q * altF; return cabeca(); }
+  if (!book) while (els.length < n.paginas.length) porNaFolha(els.length);
+  for (const [i, m] of r.pags) { const P = els[i]; if (!P) continue; if (m.texto) { const [a, b] = [P.ta.selectionStart, P.ta.selectionEnd], foco = document.activeElement === P.ta; P.ta.value = n.paginas[i].texto; if (foco) P.ta.setSelectionRange(a, b); } if (m.midias) midias(P); if (m.antes) { if (P.pint) pintar(P); marcaTitulo(i); } }
+  const c = els[0]?.el; for (const [k, q] of [['titulo', '.titulo'], ['local', '.meta input']]) if (r.campos.has(k) && c) { const e = c.querySelector(q); if (e && document.activeElement !== e) e.value = n[k] || ''; } cabeca();
+}
+// fotos, anexos e áudio vêm um por vez, sem atrapalhar os rabiscos
+let pedida = null, tPeca, buscando = false;
+async function buscar() {
+  if (pedida || buscando || !elo.ligado) return; buscando = true;
+  try { for (const n of [nota, ...notas.values()]) if (n.sinc?.par === elo.par?.sala ) for (const k of pecas(grav.ativo && grav.nota === n ? { ...n, audio: [] } : n)) if (!await tem('arquivos', k)) { if (!elo.ligado) return; pedida = k; elo.dizer({ t: 'quero', k }); clearTimeout(tPeca); tPeca = setTimeout(() => { pedida = null; buscar(); }, 20000); return; } } finally { buscando = false; }
+}
+async function chegou({ k, tipo }, u) { try { await gravar('arquivos', new Blob([u], { type: tipo }), k); } catch { return aviso('Sem espaço no aparelho para salvar.'); } pesos.clear(); if (pedida === k) { pedida = null; clearTimeout(tPeca); } if (aba === 'caderno') els.forEach(P => { if (P && nota.paginas[P.i]?.midias.some(m => m.arq === k)) midias(P); }); buscar(); }
+const ENDERECO = 'https://leandropor-glitch.github.io/jarvis-leandro/notes/';
+function painelElo() {
+  const cx = h('div'), d = h('div', { class: 'consente login elo-p', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dois aparelhos na mesma nota' }, cx), sai = () => { elo.parar(); painelElo.pinta = null; d.remove(); }, volta = () => h('button', { class: 'link', onclick: sai }, 'Voltar ao caderno'); let era;
+  const pinta = painelElo.pinta = () => {
+    const est = elo.par ? (elo.ligado ? 'on' : 'off') : 'sem'; if (est === era) return; const antes = era; era = est; if (antes === 'sem' && est === 'off') { cx.replaceChildren(h('h1', {}, `Ligando ao ${elo.par.nome}`), h('p', {}, 'Deixe o Scopo aberto nos dois. Se demorar, coloque os dois na mesma rede Wi-Fi.'), volta()); return; } if (antes && antes !== 'on' && est === 'on') return sai();
+    if (est !== 'sem') { const nm = elo.par.nome; elo.acordar(); cx.replaceChildren(h('h1', {}, est === 'on' ? `Ligado ao ${nm}` : `O ${nm} não está por perto`), h('p', {}, est === 'on' ? 'Um grava e o outro escreve, na mesma nota. Tudo vai direto de um para o outro.' : `Abra o Scopo no ${nm}. Os dois se ligam sozinhos, sem código. Se não ligar, coloque os dois na mesma rede Wi-Fi.`), est === 'on' ? h('button', { class: 'cheio', onclick: () => { levar(); sai(); } }, `Abrir esta nota no ${nm}`) : '', h('button', { class: 'borda', onclick: () => { elo.esquecer(); era = ''; pinta(); } }, `Desligar do ${nm}`), volta()); return; }
+    const cod = h('p', { class: 'codigo', role: 'status' }, '······'), erro = h('p', { class: 'erro', role: 'alert' }), c = h('input', { class: 'seis', inputmode: 'numeric', autocomplete: 'off', maxlength: 6, 'aria-label': 'Código do outro aparelho', oninput: async () => { c.value = c.value.replace(/\D/g, ''); if (c.value.length < 6) return; c.disabled = true; erro.textContent = ''; try { await elo.digitar(c.value); } catch (e) { erro.textContent = e.cod === 'codigo' ? 'Esse código não está aberto em nenhum aparelho. Confira os números.' : e.cod === 'espere' ? 'Muitas tentativas. Espere dez minutos.' : 'Sem internet. Ela é necessária para ligar os dois.'; c.disabled = false; c.value = ''; c.focus(); } } });
+    cx.replaceChildren(h('h1', {}, 'Dois aparelhos, a mesma nota'), h('p', {}, 'Um grava a reunião e o outro escreve. No outro aparelho, abra o Scopo, toque neste mesmo botão e digite:'), cod, noComputador ? '' : h('p', { class: 'nota-p' }, 'No computador, abra o Chrome em ', h('b', {}, ENDERECO.slice(8, -1))), h('label', {}, 'Ou digite aqui o código do outro', c), erro, volta());
+    elo.mostrar(n => { cod.textContent = n ? n.slice(0, 3) + ' ' + n.slice(3) : 'Sem internet'; });
+  };
+  d.onkeydown = e => { if (e.key === 'Escape') sai(); }; document.body.append(d); fecharPalavra(); pinta();
+}
+
 // ---------- começo ----------
 const dicas = () => mostrarDicas({ h, IC, tatil, corTinta, glifos, L, encurvar, vira, deitado: book }).then(() => localStorage.setItem('scopo.dicas2', '1'));
 function consentimento() {
@@ -772,5 +874,5 @@ if (!nativo && 'serviceWorker' in navigator) { try { await navigator.serviceWork
 const glifos = await (await fetch(new URL('./glifos.json', import.meta.url))).json(); cal.preparar(glifos); try { await document.fonts.load('20px Mao'); } catch { } pintarTema(raiz.dataset.tema);
 for (const n of await todos('notas')) notas.set(n.id, n);
 if (!entrou()) await login();
-gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length && !n.arquivada).sort((a, b) => b.criada - a.criada)[0] || [notas.get(localStorage.getItem('scopo.ultima'))].find(n => n?.estado === 'aberta' && temAlgo(n) && !n.arquivada) || nova());
-if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila').forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas2') && nota.estado === 'aberta' && !nota.audio.length) dicas(); }
+ligarElo(); gaveta.inert = true; abrir([...notas.values()].filter(n => n.estado === 'aberta' && n.audio.length && !n.arquivada).sort((a, b) => b.criada - a.criada)[0] || [notas.get(localStorage.getItem('scopo.ultima'))].find(n => n?.estado === 'aberta' && temAlgo(n) && !n.arquivada) || nova());
+if (localStorage.getItem('codice.ok') !== '1') consentimento(); else { [...notas.values()].filter(n => n.estado === 'fila' && !doOutro(n)).forEach(processar); if (!baixou) trabalhador().postMessage({ t: 'carregar' }); if (!localStorage.getItem('scopo.dicas2') && nota.estado === 'aberta' && !nota.audio.length) dicas(); }

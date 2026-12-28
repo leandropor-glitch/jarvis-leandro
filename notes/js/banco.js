@@ -7,6 +7,7 @@ const abrir = () => db ||= new Promise((ok, no) => {
 });
 const op = async (loja, modo, f) => { const d = await abrir(); return new Promise((ok, no) => { const t = d.transaction(loja, modo), r = f(t.objectStore(loja)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
 export const ler = (l, k) => op(l, 'readonly', s => s.get(k));
+export const tem = (l, k) => op(l, 'readonly', s => s.count(k));
 export const todos = l => op(l, 'readonly', s => s.getAll());
 export const gravar = (l, v, k) => op(l, 'readwrite', s => k === undefined ? s.put(v) : s.put(v, k));
 // apaga a nota e tudo o que é dela (áudio, fotos e anexos) de uma vez só: ou some tudo, ou nada

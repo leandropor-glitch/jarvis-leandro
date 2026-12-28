@@ -6,11 +6,20 @@ const tipo = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t 
 export class Gravador {
   constructor(aoMudar) { this.aoMudar = aoMudar; this.ativo = false; this.base = 0; }
   ms() { return this.base + (this.ativo ? performance.now() - this.ini : 0); }
+  // reunião online: o som que sai no computador (guia ou tela que a pessoa escolher). A imagem é descartada.
+  async escolherReuniao() {
+    this.largarReuniao(); const f = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 1 }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false }, systemAudio: 'include', windowAudio: 'system', monitorTypeSurfaces: 'include', selfBrowserSurface: 'exclude', surfaceSwitching: 'include' });
+    f.getVideoTracks().forEach(t => t.enabled = false); if (!f.getAudioTracks().length) { f.getTracks().forEach(t => t.stop()); return false; }
+    this.tela = f; const cai = () => { if (this.tela !== f) return; this.largarReuniao(); if (this.ativo) this.aoMudar('semreuniao'); }; f.getTracks().forEach(t => t.onended = cai); return true;
+  }
+  largarReuniao() { const f = this.tela; this.tela = null; f?.getTracks().forEach(t => { t.onended = null; t.stop(); }); }
   async microfone() {
-    this.fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
-    const t = this.fluxo.getAudioTracks()[0];
+    let mic; try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !!this.tela, noiseSuppression: true, autoGainControl: true } }); } catch (e) { if (!this.tela) throw e; this.aoMudar('semmic'); }
+    this.mic = mic; this.mesa?.close().catch(() => { }); this.mesa = null;
     // se o sistema derrubar o microfone (ligação, outro app), retoma sozinho
-    t.onended = () => { if (this.ativo) this.retomar(); };
+    if (mic) mic.getAudioTracks()[0].onended = () => { if (this.ativo) this.retomar(); };
+    if (!this.tela) { this.fluxo = mic; return; }
+    const c = this.mesa = new AudioContext(), d = c.createMediaStreamDestination(); d.channelCount = 1; for (const f of [mic, new MediaStream(this.tela.getAudioTracks())]) if (f) c.createMediaStreamSource(f).connect(d); if (c.state !== 'running') await c.resume(); this.fluxo = d.stream;
   }
   async retomar() {
     try { this.fecharParte(); await this.microfone(); if (!this.ativo) { this.soltar(); return; } this.abrirParte(); }
@@ -34,7 +43,7 @@ export class Gravador {
     this.troca = setTimeout(() => { if (this.ativo) { const v = this.fecharParte(); this.abrirParte(); return v; } }, PARTE);
   }
   fecharParte() { clearTimeout(this.troca); const mr = this.mr; if (!mr) return; this.seg.dur = this.ms() - this.seg.ini; if (mr.state !== 'inactive') mr.stop(); this.mr = null; return this.ultima = mr.fim; }
-  soltar() { this.fluxo?.getTracks().forEach(t => { t.onended = null; t.stop(); }); this.fluxo = null; this.trava?.release?.().catch(() => { }); this.trava = null; }
+  soltar() { for (const f of [this.fluxo, this.mic]) f?.getTracks().forEach(t => { t.onended = null; t.stop(); }); this.fluxo = this.mic = null; this.mesa?.close().catch(() => { }); this.mesa = null; this.trava?.release?.().catch(() => { }); this.trava = null; }
   async pausar() { if (!this.ativo) { await this.ultima; return; } const f = this.fecharParte(); this.base = this.ms(); this.ativo = false; this.nota.dur = this.base; this.soltar(); this.aoMudar('pausado'); await f; await gravar('notas', this.nota); }
 }
 export async function blobDe(seg) {
