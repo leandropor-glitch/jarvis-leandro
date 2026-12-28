@@ -30,7 +30,8 @@ export default {
     if (deApi) {
       // só vale para página deste próprio domínio; pedido vindo de outro site é recusado aqui mesmo
       const o = r.headers.get('origin'), site = r.headers.get('sec-fetch-site'), app = deApi[0] === LOGIN ? ['scopo://localhost', 'https://appassets.androidplatform.net'].includes(o) : o === DE_FORA; // os aplicativos instalados se apresentam assim; site nenhum além do nosso consegue
-      if (o && o !== u.origin && !app || !o && (!['GET', 'HEAD'].includes(r.method) || site && site !== 'same-origin' && site !== 'none')) return diz(403, 'Origem não permitida');
+      const foto = ['GET', 'HEAD'].includes(r.method) && /^\/vinci\/noticias-/.test(p); // foto de notícia é pública
+      if (o && o !== u.origin && !app && !foto || !o && !foto && (!['GET', 'HEAD'].includes(r.method) || site && site !== 'same-origin' && site !== 'none')) return diz(403, 'Origem não permitida');
       if (!/^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$/.test(r.method)) return diz(405, 'Não permitido');
       if (deApi[1].startsWith('/fila')) return diz(404, 'Não encontrado');
       if (!deApi[2] && u.hostname.endsWith('vinciautomacao.com')) return diz(503, 'Em manutenção'); // sem a ligação interna, todos pareceriam o mesmo endereço e um travaria os outros
