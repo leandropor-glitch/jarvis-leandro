@@ -31,8 +31,9 @@ async function novoCodigo(env, email) {
   const ok = await um(env, `INSERT INTO conta (id, envio, envios, janela, cod, csal, cate, cerros) VALUES (?1, ?2, 1, ?2, ?3, ?4, ?5, 0) ON CONFLICT(id) DO UPDATE SET envio = ?2, envios = CASE WHEN ?2 - janela > 3600000 THEN 1 ELSE envios + 1 END, janela = CASE WHEN ?2 - janela > 3600000 THEN ?2 ELSE janela END, cod = ?3, csal = ?4, cate = ?5, cerros = 0 WHERE ?2 - envio > 20000 AND (?2 - janela > 3600000 OR envios < 6) RETURNING id`, id, t, await sha(sal + c), sal, t + 900e3);
   return ok ? c : null;
 }
-const conta = async (env, id, dura, max) => { const t = Date.now(), f = await um(env, 'INSERT INTO freio (id, n, ate) VALUES (?1, 1, ?2) ON CONFLICT(id) DO UPDATE SET n = CASE WHEN ate < ?3 THEN 1 ELSE n + 1 END, ate = CASE WHEN ate < ?3 THEN ?2 ELSE ate END RETURNING n', id, t + dura, t); return f.n <= max; };
-// freio de memória para as conferidas frequentes dos dois aparelhos: por endereço, 300 por minuto
+// quem já passou do limite é recusado só com leitura: ataque não gasta gravação do banco
+const conta = async (env, id, dura, max) => { const t = Date.now(), v = await um(env, 'SELECT n, ate FROM freio WHERE id = ?1', id); if (v && v.ate >= t && v.n >= max) return false; const f = await um(env, 'INSERT INTO freio (id, n, ate) VALUES (?1, 1, ?2) ON CONFLICT(id) DO UPDATE SET n = CASE WHEN ate < ?3 THEN 1 ELSE n + 1 END, ate = CASE WHEN ate < ?3 THEN ?2 ELSE ate END RETURNING n', id, t + dura, t); return f.n <= max; };
+// freio de memória para as conferidas frequentes dos dois aparelhos: por endereço, 150 por minuto
 const ritmo = new Map(), calma = (ip, max) => { const t = Date.now(); if (ritmo.size > 5000) ritmo.clear(); const f = ritmo.get(ip); if (!f || f.ate < t) { ritmo.set(ip, { n: 1, ate: t + 60e3 }); return true; } return ++f.n <= max; };
 const FLUXO = 'https://script.google.com/macros/s/AKfycbxdeNFDZKWy_MSddmCucOJcDj1szSXHP7t6RGoOTbR4_HfSZ8ERSICBKjH72fTLU5UX/exec'; // carteiro.gs publicado
 const ORIGENS = ['https://www.vinciautomacao.com', 'https://leandropor-glitch.github.io', 'scopo://localhost', 'https://appassets.androidplatform.net'];
@@ -52,18 +53,20 @@ export default {
     const o = r.headers.get('Origin') || '', cab = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin', ...(ORIGENS.includes(o) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '86400' } : {}) }, diz = (s, e) => new Response(JSON.stringify(e), { status: s, headers: cab }), nao = (s, e) => diz(s, { erro: e });
     // o carteiro busca aqui o que entregar: o pedido vale uma leitura e um minuto, e quem não tem o número dele não lê nada
     const ped = r.method === 'GET' && new URL(r.url).pathname.match(/^\/fila\/([0-9a-f]{32})$/);
-    if (ped) { await banco(env); const x = await um(env, 'DELETE FROM fila WHERE id = ?1 RETURNING email, cod, ate', ped[1]); return x && x.ate > Date.now() ? diz(200, { email: x.email, codigo: x.cod }) : nao(404, 'nada'); }
+    if (ped) { if (!calma('f' + (r.headers.get('CF-Connecting-IP') || '-'), 60)) return nao(429, 'espere'); await banco(env); const x = await um(env, 'DELETE FROM fila WHERE id = ?1 RETURNING email, cod, ate', ped[1]); return x && x.ate > Date.now() ? diz(200, { email: x.email, codigo: x.cod }) : nao(404, 'nada'); }
     if (r.method === 'OPTIONS') return new Response(null, { status: 204, headers: cab }); if (r.method !== 'POST' || !ORIGENS.includes(o)) return nao(404, 'nada');
     let d; try { const t = await r.text(); if (t.length > (new URL(r.url).pathname === '/par' ? 9000 : 1500)) throw 0; d = JSON.parse(t); } catch { return nao(400, 'pedido'); }
     const email = String(d.email || '').trim().toLowerCase(), chave = String(d.chave || ''), rota = new URL(r.url).pathname, t = Date.now();
     // apresenta dois aparelhos da mesma pessoa: guarda por um minuto um bilhete que só eles abrem. A nota e o áudio vão direto entre eles
     if (rota === '/par') {
-      const sala = String(d.sala || ''), eu = String(d.eu || ''), b = String(d.b || ''); if (!/^[0-9a-f]{64}$/.test(sala) || !/^[0-9a-f]{32}$/.test(eu) || b.length > 8000) return nao(400, 'pedido'); if (!calma(r.headers.get('CF-Connecting-IP') || '-', 300)) return nao(429, 'espere'); await banco(env);
+      const sala = String(d.sala || ''), eu = String(d.eu || ''), b = String(d.b || ''); if (!/^[0-9a-f]{64}$/.test(sala) || !/^[0-9a-f]{32}$/.test(eu) || b.length > 8000) return nao(400, 'pedido'); if (!calma(r.headers.get('CF-Connecting-IP') || '-', 150)) return nao(429, 'espere'); await banco(env);
       if (d.fim) { await env.BANCO.prepare('DELETE FROM par WHERE sala = ?1 AND EXISTS (SELECT 1 FROM par WHERE sala = ?1 AND eu = ?2)').bind(sala, eu).run(); return diz(200, { ok: true }); }
       if (d.entra) { // digitou os seis números: poucas tentativas, e só vale se alguém estiver mostrando esse código agora
         const ip = await sha('ip|' + (r.headers.get('CF-Connecting-IP') || '-')); if (!await conta(env, 'p' + ip, 600e3, 10) || !await conta(env, 'pares', 3600e3, 600)) return nao(429, 'espere');
         if (!await um(env, 'SELECT 1 AS s FROM par WHERE sala = ?1 AND eu <> ?2 AND em > ?3', sala, eu, t - 20e3)) return nao(404, 'codigo');
       }
+      // bilhete novo grava no banco: 40 por endereço a cada 10 minutos; renovar um que já existe não conta
+      if (!await um(env, 'SELECT 1 AS s FROM par WHERE sala = ?1 AND eu = ?2', sala, eu) && !await conta(env, 'n' + await sha('ip|' + (r.headers.get('CF-Connecting-IP') || '-')), 600e3, 40)) return nao(429, 'espere');
       const q = [env.BANCO.prepare('INSERT INTO par (sala, eu, b, em) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(sala, eu) DO UPDATE SET b = ?3, em = ?4 WHERE b <> ?3 OR em < ?4 - 8000').bind(sala, eu, b, t), env.BANCO.prepare('SELECT eu, b FROM par WHERE sala = ?1 AND eu <> ?2 AND em > ?3 ORDER BY em DESC LIMIT 2').bind(sala, eu, t - 45e3)];
       if (Math.random() < .03) q.push(env.BANCO.prepare('DELETE FROM par WHERE em < ?1').bind(t - 60e3)); return diz(200, { outros: (await env.BANCO.batch(q))[1].results });
     }

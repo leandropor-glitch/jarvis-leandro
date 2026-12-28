@@ -33,11 +33,13 @@ export default {
       const o = r.headers.get('origin'), site = r.headers.get('sec-fetch-site'), app = deApi[0] === LOGIN ? ['scopo://localhost', 'https://appassets.androidplatform.net'].includes(o) : o === DE_FORA; // os aplicativos instalados se apresentam assim; site nenhum além do nosso consegue
       const foto = ['GET', 'HEAD'].includes(r.method) && /^\/vinci\/noticias-/.test(p); // foto de notícia é pública
       if (o && o !== u.origin && !app && !foto || !o && !foto && (!['GET', 'HEAD'].includes(r.method) || site !== 'same-origin' && !(r.headers.get('referer') || '').startsWith(u.origin + '/'))) return diz(403, 'Origem não permitida');
-      if (deApi[0] === API && !foto) { const ip = r.headers.get('cf-connecting-ip') || '-'; if (!freio(ip, 240) || /login|senha/.test(p) && !freio('e' + ip, 40)) return diz(429, 'Muitos pedidos. Espere um minuto.'); }
+      if (deApi[0] === API && !foto) { const ip = r.headers.get('cf-connecting-ip') || '-'; if (!freio(ip, 240) || /login|senha|\/app\/?$/.test(p) && !freio('e' + ip, 150)) return diz(429, 'Muitos pedidos. Espere um minuto.'); }
       if (!/^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$/.test(r.method)) return diz(405, 'Não permitido');
       if (deApi[1].startsWith('/fila')) return diz(404, 'Não encontrado');
       if (!deApi[2]) return diz(503, 'Em manutenção'); // sem a ligação interna, todos pareceriam o mesmo endereço e um travaria os outros
       const h = new Headers(); for (const k of app ? [...CABECALHOS, 'access-control-request-method', 'access-control-request-headers'] : CABECALHOS) if (r.headers.has(k)) h.set(k, r.headers.get(k)); if (!app) { if (o || r.method !== 'GET') h.set('origin', DE_FORA); } else h.set('origin', o);
+      // o servidor da casa só enxerga o endereço da Cloudflare; aqui vai o de quem chamou, para o freio de lá contar pessoa por pessoa
+      if (deApi[0] === API) h.set('user-agent', (h.get('user-agent') || 'vinci').replace(/ ?vcli\/\S*/g, '').slice(0, 400) + ' vcli/' + (r.headers.get('cf-connecting-ip') || '0.0.0.0'));
       const resp = await deApi[2].fetch(new Request(deApi[0] + deApi[1] + u.search, { method: r.method, headers: h, body: ['GET', 'HEAD'].includes(r.method) ? undefined : r.body, redirect: 'manual' })), s = new Headers(resp.headers);
       if (!app) for (const k of [...s.keys()]) if (k.startsWith('access-control-')) s.delete(k); s.set('cache-control', 'no-store'); s.set('x-content-type-options', 'nosniff'); return new Response(resp.body, { status: resp.status, headers: s });
     }
