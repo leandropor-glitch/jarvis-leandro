@@ -4,7 +4,7 @@ const HOSPEDAGEM = 'https://leandropor-glitch.github.io/jarvis-leandro', DE_FORA
 const PASTAS = { '/scopo/': '/notes/', '/leda/': '/app-leda/', '/felyx/': '/app/', '/vinci/': '/vinci/', '/app-assets/': '/app-assets/', '/app/': '/app/' };
 const ATALHOS = { '/scopo': '/scopo/', '/escopo': '/scopo/', '/escopo/': '/scopo/', '/leda': '/leda/', '/felyx': '/felyx/', '/felix': '/felyx/', '/felix/': '/felyx/' }, SOLTOS = new Set(['/cumprimento.js', '/iris.js', '/iris-sons.js', '/esqueci-senha.js']);
 // só sai o que é página, estilo, imagem, som, letra ou modelo; documento e código de servidor nunca
-const ABERTO = /(\/|\.(html|js|mjs|css|json|webmanifest|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|wasm|onnx|bin|glb|gltf|hdr|mp3|m4a|wav|mp4|webm))$/i, CABECALHOS = ['content-type', 'authorization', 'accept', 'accept-language', 'user-agent', 'x-requested-with', 'x-vinci-session', 'idempotency-key', 'cf-connecting-ip'];
+const ABERTO = /(\/|\.(html|js|mjs|css|json|webmanifest|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|wasm|onnx|bin|glb|gltf|hdr|mp3|m4a|wav|mp4|webm))$/i, CABECALHOS = ['content-type', 'authorization', 'accept', 'accept-language', 'user-agent', 'x-requested-with', 'x-vinci-session', 'x-vinci-app', 'x-vinci-casa', 'x-vinci-planta', 'x-file-size', 'idempotency-key', 'cf-connecting-ip'];
 const FECHADO = /\.(md|ts|kt|swift|cjs|sh|py|gs|gradle|plist|jsonc|bak)$|\/\.|%2e|\.\.|backup|antes-|previa-controle|next-update|package(-lock)?\.json|CLAUDE|AGENTS|GEMINI|CONTINUAR/i;
 // Política de conteúdo: só roda programa que veio deste domínio (ou com a impressão digital conferida aqui) e só fala com os serviços da lista.
 const CDN = 'https://cdn.jsdelivr.net', REGRAS = {
