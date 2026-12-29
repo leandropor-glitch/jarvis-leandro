@@ -13,6 +13,7 @@ Leia este arquivo inteiro antes de qualquer coisa. Ele resume a conversa anterio
 ## Infraestrutura
 - **n8n:** vinciautomacao.app.n8n.cloud, projeto O92IYnPANXQV7ZNk.
 - **Repositório:** github.com/leandropor-glitch/jarvis-leandro (GitHub Pages).
+  - **Projeto FX (29/12/2026):** o site www.vinciautomacao.com (/felyx, /leda, /scopo e /vinci) passou a buscar as páginas em https://felyx-vinci.github.io/projeto-fx/ (pasta `projeto-fx/` do repositório felyx-vinci/felyx-vinci.github.io). Mudança de página para o site entra lá. Este repositório fica como ponte para apps antigos.
   - Site do Felyx: `felyx.html` e `felyx-hud.html`.
   - App: `app/`. Projetos nativos: `apple/` e `android/`.
 - **Mac Mini:** usuário leandroportella, macOS 27, Xcode 27.1 e Android Studio instalados. Acesso pelo Desktop Commander.
