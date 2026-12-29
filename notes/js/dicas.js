@@ -4,7 +4,7 @@ import { corrigir } from './caligrafia.js';
 const TEXTOS = [
   ['Toque e comece a reunião', 'O microfone é discreto de propósito, para não tirar a atenção da conversa. Quando grava, ele fica todo cinza.'],
   ['Presencial ou remoto?', ''],
-  ['Escreva à vontade', 'A gravação e a transcrição não atrapalham a sua nota. Pode ser garrancho: eu passo a limpo, na letra que você escolher. Toque de novo no lápis para trocar finura e cor.'],
+  ['Escreva à vontade', 'A gravação e a transcrição não atrapalham a sua nota. Pode ser garrancho: eu passo a limpo, na letra que você escolher. Errou? Rabisque por cima e some. Faltou espaço? Segure a caneta parada e arraste.'],
   ['Vire a página', ''],
   ['Acabou? Toque em stop', 'O áudio fica guardado. Pode fechar o aparelho e ir embora tranquilo. A transcrição continua quando você abrir de novo.'],
   ['Tudo fica guardado aqui', 'Mande o arquivo compilado para a IA da sua preferência. Ela devolve o relatório pronto: os participantes, o perfil psicológico de cada um, o que você prometeu e o que prometeram a você.'],

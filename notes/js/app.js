@@ -1,4 +1,5 @@
 import { apagar, desenhar, Lapis, LARGURAS, Pena } from './tinta.js';
+import { rabiscou, vizinhos } from './gestos.js';
 import { atual, criarEstojo, familia, medirTexto, pincel } from './pincel.js';
 import * as cal from './caligrafia.js';
 import { apagarTudo, ler, tem, todos, gravar } from './banco.js';
@@ -277,7 +278,7 @@ mesa.addEventListener('pointerdown', e => {
   if (e.button > 0) return; e.preventDefault(); document.activeElement?.blur?.();
   const a = alvo(e), dedo = e.pointerType === 'touch';
   if (dedo && !a && naBorda(e)) { dedos.delete(e.pointerId); return; } // começou na borda: é gesto do aparelho
-  if (dedo && (dedos.size > 1 || penVista || !a)) { if (vivo) { vivo = null; if (els[pan?.pag]) 0; redesenharVivo(); } desfazerApaga(); const m = centro(); pan = { x: m.x, y: m.y, t: e.timeStamp, sy: mesa.scrollTop, v: 0 }; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); return; }
+  if (dedo && (dedos.size > 1 || penVista || !a)) { if (vivo) { vivo = null; if (els[pan?.pag]) 0; redesenharVivo(); } desfazerApaga(); cancelarEspaco(); const m = centro(); pan = { x: m.x, y: m.y, t: e.timeStamp, sy: mesa.scrollTop, v: 0 }; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); return; }
   if (!a || pan) return; cancelAnimationFrame(inercia); mesa.setPointerCapture(e.pointerId); if (pincel.f === 'laco' && !borracha) return lacar(e, a); if (borracha) { if (!apaga) { fecharPalavra(); apaga = { id: e.pointerId, ...a, antes: nota.paginas[a.P.i].tracos, anel: h('i', { class: 'anel', style: `width:${RB * 2 * esc}px;height:${RB * 2 * esc}px` }) }; a.P.el.append(apaga.anel); esfregar(e); } return; } comecar(e, a);
 });
 // ---------- borracha ----------
@@ -298,6 +299,39 @@ function comecar(e, { P, r }) {
   if (!P.pint) pintar(P); const k = esc * dpr();
   const q = atual(), t = {}; if (pincel.f !== 'lapis') t.k = pincel.f; if (q.c) t.c = q.c; if (pincel.f !== 'lapis' || q.n !== 1) t.l = LARGURAS[pincel.f][q.n]; if (q.o < 1) t.o = q.o; if (pincel.regua) t.reta = true;
   vivo = { id: e.pointerId, P, r, p: [], item: t, lp: ponta(P, t, k), t: e.timeStamp, u: null, rt: minuto() }; ultimoVivo = P; ponto(e);
+  if (!t.reta && t.k !== 'marca') { const V = vivo; setTimeout(() => { if (vivo === V && !V.andou) abrirEspaco(V, x, y); }, 550); }
+}
+// rabiscar por cima: some o que estava embaixo e o próprio rabisco; o desfazer traz de volta
+function apagarRabisco(P, some) {
+  mudar(P.i, nota.paginas[P.i].tracos.filter(t => !some.has(t))); pintar(P); limparFaixa(P); marcaTitulo(P.i); tatil(10); clearTimeout(tPal);
+  if (palavra) { palavra.t = palavra.t.filter(t => !some.has(t)); if (palavra.t.length) { palavra.b = palavra.t.map(t => limites(t.p)).reduce(uneB); tPal = setTimeout(fecharPalavra, 900); } else palavra = null; } salvar();
+}
+// segurar parado e arrastar: para o lado, o resto da linha anda; para baixo ou para cima, andam as linhas de baixo
+let espaco = null;
+function abrirEspaco(V, x, y) {
+  const P = V.P, ver = () => vizinhos(nota.paginas[P.i].tracos, x, y, PAUTA, limites), z = ver(); if (!z.lado.size && !z.baixo.size) return;
+  vivo = null; fecharPalavra(); clearTimeout(tFrase); pintar(P); limparFaixa(P);
+  espaco = { id: V.id, V, P, n: nota, x, y, z: ver(), d: 0, eixo: '', sinal: h('i', { class: 'abre-espaco', style: `left:${x * esc}px;top:${(y - PAUTA * .42) * esc}px;height:${PAUTA * .84 * esc}px` }) }; P.el.append(espaco.sinal); tatil(14);
+}
+function moverEspaco(e) {
+  const E = espaco, { z, P } = E, dx = (e.clientX - E.V.r.left) / esc - E.x, dy = (e.clientY - E.V.r.top) / esc - E.y;
+  if (!E.eixo) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return; E.eixo = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'; if (!z[E.eixo === 'x' ? 'lado' : 'baixo'].size) { E.eixo = ''; return; }
+    E.ts = E.eixo === 'x' ? z.lado : z.baixo; const cs = faixa(P), c = cs.getContext('2d'); c.clearRect(0, 0, cs.width, cs.height); for (const m of [true, false]) for (const t of E.ts) if ((t.k === 'marca') === m) desenhar(c, t, corTinta(), esc * dpr(), letraDa(nota)); P.fora = E.ts; pintar(P); E.sinal.classList.add(E.eixo);
+  }
+  // a linha nunca sai da folha nem passa por cima do que ficou; para baixo, anda de linha em linha
+  const passo = nota.papel === 'liso' ? 1 : PAUTA, lim = (v, a, b) => Math.max(Math.min(0, a), Math.min(Math.max(0, b), v));
+  E.d = E.eixo === 'x' ? lim(dx, Math.max(z.esq, colE(P.i)) + 5 - z.ini, LP / esc - dirE(P.i) - z.dir) : lim(Math.round(dy / passo) * passo, Math.ceil((z.cima + 4 - z.teto) / passo) * passo, Math.floor(((AP - reserva()) / esc - z.fundo) / passo) * passo);
+  P.cs.style.transform = E.eixo === 'x' ? `translateX(${E.d * esc}px)` : `translateY(${E.d * esc}px)`; E.sinal.style.transform = P.cs.style.transform;
+}
+function fecharEspaco() { const E = espaco; espaco = null; E.sinal.remove(); E.P.fora = null; if (E.P.cs) E.P.cs.style.transform = ''; limparFaixa(E.P); if (frase) tFrase = setTimeout(lerFrase, 450); return E; }
+function cancelarEspaco() { if (espaco) pintar(fecharEspaco().P); }
+// devolve falso quando a pessoa só segurou, sem arrastar: aí era um ponto mesmo
+function largarEspaco() {
+  const E = fecharEspaco(), P = E.P; if (!E.eixo && E.n === nota) { vivo = E.V; vivo.lp = null; return false; }
+  const pg = nota.paginas[P.i]; if (E.n !== nota || Math.abs(E.d) < 1 || ![...E.ts].every(t => pg.tracos.includes(t))) { pintar(P); return true; }
+  const novos = deslocar(E.ts, E.eixo === 'x' ? E.d : 0, E.eixo === 'y' ? E.d : 0); if (frase?.P === P) { frase.t = frase.t.map(t => novos.get(t) || t); frase.b = frase.t.map(t => limites(t.p)).reduce(uneB); }
+  mudar(P.i, pg.tracos.map(t => novos.get(t) || t)); pintar(P); marcaTitulo(P.i); tatil(8); salvar(); return true;
 }
 // lápis e caneta riscam direto na folha; marca-texto, transparência e régua são refeitos por cima a cada passo
 function ponta(P, t, k) { const c = P.cv.getContext('2d'), cor = t.c || corTinta(), k0 = t.k || 'lapis'; if (t.reta || k0 === 'marca' || k0 !== 'lapis' && t.o) return null; return k0 === 'lapis' ? new Lapis(c, cor, k, t.l || 2.3, t.o ?? 1) : new Pena(c, cor, k, t.l, k0 === 'fina'); }
@@ -306,13 +340,14 @@ function porCima() { const V = vivo; if (!V || V.quadro) return; V.quadro = requ
 function reta(a, x, y) { let d = Math.hypot(x - a[0], y - a[1]), g = Math.atan2(y - a[1], x - a[0]); const q = Math.round(g / (Math.PI / 4)) * Math.PI / 4; if (Math.abs(g - q) < .07) g = q; const n = Math.max(1, Math.ceil(d / 5)), p = []; for (let i = 0; i <= n; i++) p.push(+(a[0] + Math.cos(g) * d * i / n).toFixed(1), +(a[1] + Math.sin(g) * d * i / n).toFixed(1), .6); return p; }
 function ponto(e) {
   const V = vivo, x = (e.clientX - V.r.left) / esc, y = (e.clientY - V.r.top) / esc; let v = 0;
-  if (V.u) { const d = Math.hypot(x - V.u[0], y - V.u[1]); if (d < .5) return; v = d / Math.max(1, e.timeStamp - V.u[3]); }
+  if (V.p.length && Math.hypot(x - V.p[0], y - V.p[1]) > 4) V.andou = true; if (V.u) { const d = Math.hypot(x - V.u[0], y - V.u[1]); if (d < .5) return; v = d / Math.max(1, e.timeStamp - V.u[3]); }
   if (e.clientY > innerHeight - reserva() - 20 && !book || book && e.clientY > innerHeight - 96) pe.classList.add('longe'); if (!estojo.el.hidden && e.clientY > estojo.el.getBoundingClientRect().top - 24) { estojo.el.classList.add('longe'); pe.classList.add('longe'); } let pr = pressao(e, v); if (V.u) pr = V.u[2] * .7 + pr * .3; V.u = [x, y, pr, e.timeStamp]; if (V.item.reta) { V.a ||= [x, y]; V.p = reta(V.a, x, y); } else V.p.push(+x.toFixed(1), +y.toFixed(1), +pr.toFixed(2)); if (V.lp) V.lp.ponto(x, y, pr); else porCima();
 }
 mesa.addEventListener('pointermove', e => {
   if (dedos.has(e.pointerId)) dedos.set(e.pointerId, e);
   if (vivo?.id === e.pointerId) { const c = e.getCoalescedEvents?.(); for (const q of c?.length ? c : [e]) ponto(q); return; }
   if (laco?.id === e.pointerId) return moverLaco(e);
+  if (espaco?.id === e.pointerId) return moverEspaco(e);
   if (apaga?.id === e.pointerId) { const c = e.getCoalescedEvents?.(); for (const q of c?.length ? c : [e]) esfregar(q); return; }
   if (!pan || !dedos.has(e.pointerId)) return; const m = centro(); pan.foi = Math.max(pan.foi || 0, Math.hypot(m.x - pan.x, m.y - pan.y));
   if (book) { const dx = m.x - pan.x; if (!folha && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(m.y - pan.y)) { fecharPalavra(); pegarFolha(dx < 0 ? 1 : -1); } if (folha) girar(-folha.d * dx / folha.w); pan.vx = Math.abs(dx) / Math.max(1, e.timeStamp - pan.t); }
@@ -320,17 +355,17 @@ mesa.addEventListener('pointermove', e => {
 });
 let inercia = 0;
 const soltou = e => {
-  pe.classList.remove('longe'); estojo.el.classList.remove('longe'); dedos.delete(e.pointerId); if (laco?.id === e.pointerId) return largarLaco(e); if (apaga?.id === e.pointerId) return largarBorracha();
+  pe.classList.remove('longe'); estojo.el.classList.remove('longe'); dedos.delete(e.pointerId); if (laco?.id === e.pointerId) return largarLaco(e); if (espaco?.id === e.pointerId && largarEspaco()) return; if (apaga?.id === e.pointerId) return largarBorracha();
   if (vivo?.id === e.pointerId) {
     const V = vivo;
     if (nota.estado === 'pronta' && e.timeStamp - V.t < 350 && Math.hypot(V.u[0] - V.p[0], V.u[1] - V.p[1]) < 6) { const a = anotacaoEm(V.P.i, V.p[0], V.p[1]); if (a) { vivo = null; pintar(V.P); limparFaixa(V.P); abrirMomento(a); return; } }
-    vivo = null; V.lp?.fim(); const { reta: rg, ...est } = V.item, t = { p: V.p, rt: V.rt, ...est }, pg = nota.paginas[V.P.i]; mudar(V.P.i, [...pg.tracos, t]); marcaTitulo(V.P.i);
+    vivo = null; V.lp?.fim(); const { reta: rg, ...est } = V.item, t = { p: V.p, rt: V.rt, ...est }, pg = nota.paginas[V.P.i], some = !rg && t.k !== 'marca' && rabiscou(t.p, pg.tracos); if (some) return apagarRabisco(V.P, some); mudar(V.P.i, [...pg.tracos, t]); marcaTitulo(V.P.i);
     const b = limites(t.p); if (!V.lp) { const g = (t.l || 3) + 3; limparFaixa(V.P); pintar(V.P, { x: b.x - g, y: b.y - g, X: b.X + g, Y: b.Y + g }); } if (rg || t.k === 'marca') { crescer(V.P.i); salvar(); return; } if (!palavra) palavra = { P: V.P, t: [], b }; else palavra.b = { x: Math.min(palavra.b.x, b.x), y: Math.min(palavra.b.y, b.y), X: Math.max(palavra.b.X, b.X), Y: Math.max(palavra.b.Y, b.Y) }; palavra.t.push(t);
     clearTimeout(tPal); tPal = setTimeout(fecharPalavra, 900); crescer(V.P.i); salvar(); return;
   }
   if (pan && !dedos.size) { const q = pan; pan = null; if (folha) { if (e.type === 'pointercancel') { folha.volta = true; } return soltarFolha(q.vx || 0); } if (q.seta && e.type === 'pointerup' && (q.foi || 0) < 10) virar(q.seta); }
 };
-mesa.addEventListener('pointerup', soltou); mesa.addEventListener('pointercancel', e => { if (laco?.id === e.pointerId) { laco.sai = true; } if (apaga?.id === e.pointerId) desfazerApaga(); if (vivo?.id === e.pointerId) { vivo = null; redesenharVivo(); } soltou(e); });
+mesa.addEventListener('pointerup', soltou); mesa.addEventListener('pointercancel', e => { if (laco?.id === e.pointerId) { laco.sai = true; } if (apaga?.id === e.pointerId) desfazerApaga(); if (espaco?.id === e.pointerId) cancelarEspaco(); if (vivo?.id === e.pointerId) { vivo = null; redesenharVivo(); } soltou(e); });
 mesa.addEventListener('scroll', () => { const u = els[els.length - 1]; if (!book && u && mesa.scrollTop + mesa.clientHeight * 1.6 > mesa.scrollHeight) crescer(nota.paginas.length - 1);   if (!lapisOn && !book && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { clearTimeout(tParou); tParou = setTimeout(() => { if (!pan && !dedos.size) irFolha(Math.round(mesa.scrollTop / altFolha())); }, 140); }
 }, { passive: true }); let tParou;
 addEventListener('keydown', e => { if (book && aba === 'caderno' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { if (e.key === 'ArrowRight') virar(1); if (e.key === 'ArrowLeft') virar(-1); } });
@@ -413,11 +448,14 @@ function moverLaco(e) {
   if (K.leva) { K.dx = x - K.x; K.dy = y - K.y; K.P.cs.style.transform = preso.cx.style.transform = `translate(${K.dx * esc}px,${K.dy * esc}px)`; return; }
   K.pts.push([x, y]); const cs = faixa(K.P), c = cs.getContext('2d'), k = esc * dpr(); c.clearRect(0, 0, cs.width, cs.height); c.strokeStyle = corTinta(); c.lineWidth = 1.6 * dpr(); c.setLineDash([7 * dpr(), 5 * dpr()]); c.beginPath(); K.pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a * k, b * k)); c.stroke(); c.setLineDash([]);
 }
+function deslocar(ts, dx, dy) {
+  const gs = new Map(); return new Map([...ts].map(t => { const p = t.p.map((v, i) => i % 3 === 0 ? +(v + dx).toFixed(1) : i % 3 === 1 ? +(v + dy).toFixed(1) : v), q = { ...t, p, b: null }; if (t.txt != null) { if (!gs.has(t.g)) gs.set(t.g, crypto.randomUUID()); q.g = gs.get(t.g); q.x = +(t.x + dx).toFixed(1); q.y = +(t.y + dy).toFixed(1); } return [t, q]; }));
+}
 function largarLaco() {
   const K = laco, P = K.P, pg = nota.paginas[P.i]; laco = null; if (P.cs) P.cs.style.transform = ''; limparFaixa(P);
   if (K.leva) {
     P.fora = null; const ts = preso.ts, foi = !K.sai && Math.hypot(K.dx, K.dy) > 1; if (!foi) { preso.cx.style.transform = ''; return pintar(P); }
-    const gs = new Map(), novos = new Map([...ts].map(t => { const p = t.p.map((v, i) => i % 3 === 0 ? +(v + K.dx).toFixed(1) : i % 3 === 1 ? +(v + K.dy).toFixed(1) : v), q = { ...t, p, b: null }; if (t.txt != null) { if (!gs.has(t.g)) gs.set(t.g, crypto.randomUUID()); q.g = gs.get(t.g); q.x = +(t.x + K.dx).toFixed(1); q.y = +(t.y + K.dy).toFixed(1); } return [t, q]; }));
+    const novos = deslocar(ts, K.dx, K.dy);
     mudar(P.i, pg.tracos.map(t => novos.get(t) || t)); pintar(P); marcaTitulo(P.i); prender(P, new Set(novos.values())); return salvar();
   }
   const q = K.pts; if (K.sai || q.length < 4) return; const dentro = (x, y) => { let d = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > y) !== (q[j][1] > y) && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) d = !d; return d; };
