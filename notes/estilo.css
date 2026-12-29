@@ -262,3 +262,5 @@ body:has(.dicas) .estojo{visibility:hidden}
 .ilha .dir .papel,.ilha .folha-v>.papel{--m:var(--i-img) right top/var(--i-l) var(--i-a) no-repeat,linear-gradient(#000,#000) left top/calc(100% - var(--i-l)) var(--i-a) no-repeat,linear-gradient(#000,#000) 0 var(--i-a)/100% 100% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
 .ilha .papel{background-color:transparent!important}
 .ilha [data-papel=liso] .papel{-webkit-mask:none;mask:none}
+/* abrir espaço: a marca que aparece quando a caneta fica parada */
+.abre-espaco{position:absolute;z-index:3;width:3px;margin-left:-1.5px;border-radius:2px;background:#d0a52e;pointer-events:none}.abre-espaco::before,.abre-espaco::after{content:'';position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border:solid #d0a52e;border-width:2px 2px 0 0}.abre-espaco::before{left:-14px;transform:rotate(-135deg)}.abre-espaco::after{right:-14px;transform:rotate(45deg)}.abre-espaco.y::before{left:-3px;top:-12px;margin:0;transform:rotate(-45deg)}.abre-espaco.y::after{left:-3px;right:auto;top:auto;bottom:-12px;margin:0;transform:rotate(135deg)}
